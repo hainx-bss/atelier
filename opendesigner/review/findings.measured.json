@@ -1,0 +1,168 @@
+{
+  "made": "2026-12-28T22:29:32",
+  "system": "Phối",
+  "probes": 4,
+  "inputs": [
+    "probe1440.json",
+    "probe360.json",
+    "probe390.json",
+    "probe768.json"
+  ],
+  "findings": [
+    {
+      "id": "M-MS08-3364",
+      "case": "MS-08",
+      "severity": "warn",
+      "basis": "measured",
+      "title": "Bg colors that are not in the palette (10)",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "#fffaf0 x1 (closest token --ds-color-danger-light-2); #65704b x1 (closest token --ds-color-neutral-light-10); #242529 x1 (closest token --ds-color-neutral-dark-3); #25354e x1 (closest token --ds-color-info-dark-5); #c1a47c x1 (closest token --ds-color-warning-dark-9)",
+      "expected": "colors from the tokens",
+      "evidence": [
+        "div:nth-of-type(1) > button.selected:nth-of-type(1) > span.swatch",
+        "div:nth-of-type(2) > button:nth-of-type(1) > span.swatch",
+        "div:nth-of-type(3) > button:nth-of-type(1) > span.swatch"
+      ],
+      "fix": "use a color token; check dark mode too",
+      "standard": "tokens",
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-EN09-0433",
+      "case": "EN-09",
+      "severity": "info",
+      "basis": "measured",
+      "title": "Before launch: share image, favicon or indexing",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "missing a share image (og:image), a favicon, a meta description",
+      "expected": "a public page has a share image, a favicon and a description; noindex only on drafts",
+      "evidence": [],
+      "fix": null,
+      "standard": null,
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-MS01-0303",
+      "case": "MS-01",
+      "severity": "info",
+      "basis": "measured",
+      "title": "Spacing off the ladder (3 value(s), 23 of 323 uses)",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "89.41px x11 (nearest 96); 89.39px x11 (nearest 96); 986.16px x1 (nearest 96)",
+      "expected": "steps: 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96",
+      "evidence": [
+        "div:nth-of-type(1) > button.selected:nth-of-type(1) > span.swatch",
+        "header > small"
+      ],
+      "fix": "use the spacing tokens; 1-2 px values are usually borders or browser defaults",
+      "standard": "tokens",
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-MS02-3693",
+      "case": "MS-02",
+      "severity": "info",
+      "basis": "measured",
+      "title": "Font sizes off the type scale (1 value(s), 1 of 65 text elements)",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "16px x1 (nearest 14)",
+      "expected": "sizes from the scale: 12, 14, 19, 25, 33",
+      "evidence": [
+        "aside > div.row:nth-of-type(1) > button.dark:nth-of-type(3)"
+      ],
+      "fix": "use a text style; a browser default (buttons 13.33 px, h3 18.72 px) means the element does not inherit",
+      "standard": "tokens",
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-MS08-1758",
+      "case": "MS-08",
+      "severity": "info",
+      "basis": "measured",
+      "title": "3 color families on one page",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "green (#183626, #254936) x3; orange (#c1a47c, #754329, #805438) x3; blue (#25354e, #456480) x2",
+      "expected": "grays, one accent with one job, and status colors (DC-L01-08), with the danger color only on the part that is going wrong (making.md section 12: \"More visual\" means more information, not more colour)",
+      "evidence": [
+        "header > strong",
+        "div:nth-of-type(2) > button:nth-of-type(1) > span.swatch",
+        "div:nth-of-type(1) > button.selected:nth-of-type(1) > span.swatch"
+      ],
+      "fix": "pick the one accent; turn decorative colors gray; keep status colors for status, and red only on the part that is going wrong",
+      "standard": "DC-L01-08",
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-ST01-8541",
+      "case": "ST-01",
+      "severity": "info",
+      "basis": "measured",
+      "title": "Most controls have no :hover style",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "30 of 57 have none in the stylesheets I can read",
+      "expected": "a hover cue on pointer devices (and nothing that only appears on hover)",
+      "evidence": [
+        "header > a",
+        "main > figure > button",
+        "aside > section > button"
+      ],
+      "fix": "confirm by hovering a few; touch-only products can skip this",
+      "standard": null,
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-TM05-3836",
+      "case": "TM-05",
+      "severity": "info",
+      "basis": "measured",
+      "title": "canvas on the page: its motion is not in the animation list",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "1 found",
+      "expected": "sample frames over time and look at them; the probe cannot read this motion",
+      "evidence": [],
+      "fix": null,
+      "standard": null,
+      "status": "confirmed",
+      "decided": "rule"
+    }
+  ]
+}

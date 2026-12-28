@@ -1,0 +1,34 @@
+# Phối — Hướng dẫn giao diện
+
+## Mục tiêu
+
+Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Giữ mannequin nam chính diện, mặt giản lược, ánh sáng mềm, bóng dưới chân và nếp gấp theo phom. Mỗi món có màu thật do người dùng chọn. Mẫu vẽ dùng chung hình dáng cho từng loại.
+
+## Nguồn giá trị
+
+OpenDesigner quản lý giao diện trong opendesigner/tokens/. Chạy engine.py build sau khi cập nhật bằng engine.py set. Trang nhập opendesigner/build/css/tokens.css trước app.css. DESIGN.md mô tả hệ thống và overview.html cho xem các mẫu. Dùng biến ngữ nghĩa để giao diện thích ứng sáng và tối. Đọc màu món từ dữ liệu, giữ nguyên khi đổi chủ đề.
+
+| Vai trò | Biến CSS |
+| --- | --- |
+| Nền, lớp nổi, hộp thoại | --ds-color-surface-base, --ds-color-surface-raised, --ds-color-surface-overlay |
+| Chữ, chú thích | --ds-color-text-primary, --ds-color-text-secondary |
+| Hành động chính | --ds-color-bg-action-primary, --ds-color-text-on-action |
+| Món đang mặc | --ds-color-bg-accent-subtle, --ds-color-border-focus |
+| Cảnh báo, xóa | --ds-color-text-danger |
+| Logo, tiêu đề, nhóm | --ds-text-headline-sm, --ds-text-title-lg, --ds-text-title-md |
+| Nội dung, ghi chú | --ds-text-body-md, --ds-text-body-sm |
+
+Dùng system-ui, thân chữ 14 px, tiêu đề nhóm 19 px, tiêu đề trang 25 px và thương hiệu 33 px. Chữ nhập liệu và hành động chính 16 px. Dùng độ đậm 400 cho nội dung, 600 cho tiêu đề và hành động chính. Khoảng cách theo thang 4, 8, 12, 16, 24, 48 px. Bo góc 8 px cho nút, 16 px cho hộp thoại và 20 px cho khung xem.
+
+## Bố cục và trạng thái
+
+- Trên 960 px, chia khung xem và công cụ theo tỷ lệ 2:3. Giữ khung xem trong tầm mắt khi cuộn. Tủ có ba cột.
+- Từ 761 đến 960 px, dùng hai cột cho tủ. Từ 760 px trở xuống, xếp khung xem trên công cụ và đưa khung xem vào tầm mắt khi chọn món.
+- Mỗi ô có tên và mẫu màu. Viền xanh và aria-pressed cho món đang mặc. Nút tim đánh dấu yêu thích. Dùng nhãn chữ cho sửa và xóa. Khi lọc trống, hiện thông báo ngay tại tủ.
+- Dùng vùng chạm tối thiểu 44 px. Giữ viền bàn phím rõ và nhãn cho điều khiển. Hộp thoại dùng dialog, hỗ trợ Escape. Khi xóa, nêu số bộ bị ảnh hưởng trước khi xác nhận.
+- Ưu tiên một nút chính mỗi vùng. Dùng động từ ngắn, tiếng Việt có dấu. Tránh chuyển động tự phát.
+- Bảng màu quần áo gồm trắng, kem, be, xám, đen, navy, rêu và nâu. Các màu này là dữ liệu trang phục, độc lập với màu giao diện.
+
+## Kiểm tra
+
+Chạy kiểm tra ở 360, 390, 768 và 1440 px. Xem cả hai chủ đề, phóng to chữ, thử tên dài, bàn phím, lọc trống và khôi phục dữ liệu. Đối chiếu ảnh trước và sau. Kiểm tra lại chiều ngang và vùng chạm sau mỗi thay đổi.

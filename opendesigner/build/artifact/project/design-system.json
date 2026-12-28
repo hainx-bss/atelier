@@ -1,0 +1,25 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T15:25:59Z"
+ },
+ "title": "Phối",
+ "namespace": "Phi",
+ "libraries": [],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "OpenDesigner",
+  "at": "2026-12-28T15:29:42Z",
+  "via": "engine.py export --format artifact",
+  "note": "Rebuilt from the system's tokens"
+ }
+}

@@ -1,0 +1,208 @@
+let selected=[0,0,0,1],archiveData=[],settings={}
+const key='phoi-v2'
+const types=['Áo thun','Sơ mi','Quần dài','Giày','Áo khoác']
+const typeGroups=[0,0,1,2,3]
+const itemMeta=names.map((a,g)=>a.map((n,i)=>({shirt:g===0&&i===1,favorite:false})))
+let editing=null,filterGroup='all',query='',favoritesOnly=false
+function validColor(c){
+ if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c.slice(1).split('').map(v=>v+v).join('')
+ if(/^#[0-9a-f]{3}$/i.test(c))return c.replace(/([0-9a-f])/gi,'$1$1');return /^#[0-9a-f]{6}$/i.test(c)?c:c==='transparent'?c:'#777777'
+}
+colors.forEach(a=>a.forEach((c,i)=>{a[i]=validColor(c)}))
+function normalizedSelection(s){
+ return names.map((a,g)=>Number.isInteger(s?.[g])&&s[g]>=0&&s[g]<a.length?s[g]:0)
+}
+function insert(item){
+ const g=item.group
+ if(!Number.isInteger(g)||g<0||g>3||typeof item.name!=='string'||!item.name.trim())return
+ names[g].push(item.name.trim().slice(0,40))
+ colors[g].push(validColor(item.color))
+ itemMeta[g].push({shirt:!!item.shirt,favorite:!!item.favorite})
+}
+function persist(){
+ try{
+ localStorage.setItem(key,JSON.stringify({names,colors,itemMeta,archiveData,preference:favorite.value,selected,settings}))
+ }catch{
+ if(!document.querySelector('[role="alert"]')){
+ const warning=document.createElement('p')
+ warning.setAttribute('role','alert')
+ warning.textContent='Trình duyệt không lưu được dữ liệu. Các thay đổi chỉ có trong phiên này.'
+ document.querySelector('header').after(warning)
+ }
+ }
+}
+try{
+ const data=JSON.parse(localStorage.getItem(key)||'null')
+ if(data){
+ if(Array.isArray(data.names)&&Array.isArray(data.colors)&&Array.isArray(data.itemMeta)&&names.every((a,g)=>data.names[g]?.length>=1&&data.colors[g]?.length===data.names[g].length&&data.itemMeta[g]?.length===data.names[g].length)){
+ names.forEach((a,g)=>{
+ a.splice(0,a.length,...data.names[g])
+ colors[g].splice(0,colors[g].length,...data.colors[g].map(validColor))
+ itemMeta[g]=data.itemMeta[g]
+ })
+ }else (data.items||[]).forEach(insert)
+ archiveData=Array.isArray(data.archiveData)?data.archiveData.filter(o=>Array.isArray(o.selected)).map(o=>({selected:normalizedSelection(o.selected),settings:o.settings||{}})):[]
+ selected=normalizedSelection(data.selected)
+ settings=data.settings||{}
+ if(/^#[0-9a-f]{6}$/i.test(data.preference))favorite.value=data.preference
+ }else{
+ const old=JSON.parse(localStorage.getItem('phoi-v1')||'null')
+ if(old){
+ ;(old.custom||[]).forEach(insert)
+ archiveData=(old.archiveData||[]).filter(o=>Array.isArray(o.selected)).map(o=>({selected:normalizedSelection(o.selected),settings:o.settings||{}}))
+ selected=normalizedSelection(old.selected)
+ settings=old.settings||{}
+ if(/^#[0-9a-f]{6}$/i.test(old.preference))favorite.value=old.preference
+ persist()
+ }
+ }
+ }catch{ /* Keep the built-in wardrobe if stored data is unreadable. */ }
+function isShirt(i){return !!itemMeta[0][i]?.shirt}
+const entryTitle=entry.querySelector('h2')
+const submitItem=entry.querySelector('button:not([type="button"])')
+kind.replaceChildren(...types.map(t=>new Option(t)))
+const typeLabel=document.createElement('label')
+typeLabel.append('Loại đồ ',kind)
+itemName.before(typeLabel)
+const swatches=document.createElement('div')
+swatches.className='row'
+const shadeNames=['Trắng','Kem','Be','Xám','Đen','Navy','Rêu','Nâu']
+for(const [index,c] of ['#ffffff','#f3e8d1','#bca583','#787878','#242424','#25354e','#65704b','#805438'].entries()){
+ const b=document.createElement('button')
+ b.type='button'
+ b.title=shadeNames[index]
+ b.setAttribute('aria-label','Màu '+shadeNames[index])
+ const dot=document.createElement('span')
+ dot.className='swatch'
+ dot.style.background=c
+ b.append(dot,shadeNames[index])
+ b.onclick=()=>{shade.value=c}
+ swatches.append(b)
+}
+shade.closest('label').after(swatches)
+function openEditor(group=null,index=null){
+ editing=group!==null&&index!==null?{group,index}:null
+ kind.replaceChildren(...types.map(t=>new Option(t)))
+ entry.reset()
+ entryTitle.textContent=editing?'Sửa món đồ':'Thêm vào tủ đồ'
+ submitItem.textContent=editing?'Lưu':'Thêm'
+ kind.disabled=!!editing&&editing.group!==0
+ if(editing){
+ const g=editing.group,i=editing.index
+ if(g===0)kind.replaceChildren(...types.slice(0,2).map(t=>new Option(t)))
+ itemName.value=names[g][i]
+ shade.value=colors[g][i]==='transparent'?'#ffffff':validColor(colors[g][i])
+ kind.selectedIndex=g===0?(isShirt(i)?1:0):typeGroups.indexOf(g)
+ }else if(group!==null)kind.selectedIndex=typeGroups.indexOf(group)
+ editor.showModal()
+}
+entry.onsubmit=e=>{
+ e.preventDefault()
+ const name=itemName.value.trim()
+ if(!name)return
+ if(editing){
+ const {group:g,index:i}=editing
+ if(g===3&&i===0)return
+ names[g][i]=name
+ colors[g][i]=shade.value
+ itemMeta[g][i].shirt=g===0&&kind.selectedIndex===1
+ }else{
+ const g=typeGroups[kind.selectedIndex]
+ insert({group:g,name,color:shade.value,shirt:kind.selectedIndex===1})
+ selected[g]=names[g].length-1
+ settings[g]={}
+ }
+ editor.close()
+ persist()
+ draw()
+ renderArchive()
+}
+function deleteItem(g,i){
+ if(names[g].length<=1||(g===3&&i===0))return
+ const affected=archiveData.filter(o=>o.selected[g]===i).length
+ if(!confirm('Xóa '+names[g][i]+'?'+(affected?' '+affected+' bộ đã lưu có món này cũng sẽ bị xóa.':'')))return
+ names[g].splice(i,1)
+ colors[g].splice(i,1)
+ itemMeta[g].splice(i,1)
+ const adjust=(s,st)=>{
+ if(s[g]===i){s[g]=0;st[g]={}}
+ else if(s[g]>i)s[g]--
+ }
+ adjust(selected,settings)
+ archiveData=archiveData.filter(o=>o.selected[g]!==i)
+ archiveData.forEach(o=>adjust(o.selected,o.settings))
+ persist()
+ draw()
+ renderArchive()
+}
+let closetBuilt=false,closetList
+function renderCloset(){
+ if(!closetBuilt){
+ options.replaceChildren()
+ const heading=document.createElement('h2')
+ heading.textContent='Tủ đồ'
+ const search=document.createElement('input')
+ search.type='search'
+ search.placeholder='Tìm món đồ'
+ search.setAttribute('aria-label','Tìm món đồ')
+ search.oninput=()=>{query=search.value;renderCloset()}
+ const category=document.createElement('select')
+ category.setAttribute('aria-label','Lọc loại đồ')
+ category.append(new Option('Tất cả','all'),...groups.map((g,i)=>new Option(g,String(i))))
+ category.onchange=()=>{filterGroup=category.value;renderCloset()}
+ const fav=document.createElement('input')
+ fav.type='checkbox'
+ fav.onchange=()=>{favoritesOnly=fav.checked;renderCloset()}
+ const label=document.createElement('label')
+ label.append(fav,' Yêu thích')
+ const tools=document.createElement('div')
+ tools.className='row'
+ tools.append(search,category,label)
+ closetList=document.createElement('div')
+ options.append(heading,tools,closetList)
+ closetBuilt=true
+ }
+ closetList.replaceChildren()
+ let count=0
+ groups.forEach((g,gi)=>{
+ if(filterGroup!=='all'&&Number(filterGroup)!==gi)return
+ const grid=document.createElement('div')
+ grid.className='grid'
+ names[gi].forEach((name,i)=>{
+ if(!name.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi'))||(favoritesOnly&&!itemMeta[gi][i].favorite))return
+ count++
+ const card=document.createElement('div')
+ const pick=document.createElement('button')
+ pick.className=selected[gi]===i?'selected':''
+ pick.setAttribute('aria-pressed',String(selected[gi]===i))
+ const dot=document.createElement('span')
+ dot.className='swatch'
+ dot.style.background=colors[gi][i]
+ pick.append(dot,name)
+ pick.onclick=()=>choose(gi,i)
+ if(gi===3&&i===0){grid.append(card);return}
+ const heart=document.createElement('button')
+ heart.textContent=itemMeta[gi][i].favorite?'♥':'♡'
+ heart.setAttribute('aria-label','Yêu thích '+name)
+ heart.onclick=()=>{itemMeta[gi][i].favorite=!itemMeta[gi][i].favorite;persist();renderCloset()}
+ card.append(pick,heart)
+ const edit=document.createElement('button')
+ edit.textContent='Sửa'
+ edit.onclick=()=>openEditor(gi,i)
+ card.append(edit)
+ if(names[gi].length>1){
+ const del=document.createElement('button')
+ del.textContent='Xóa'
+ del.onclick=()=>deleteItem(gi,i)
+ card.append(del)
+ }
+ grid.append(card)
+ })
+ if(grid.childElementCount){
+ const h=document.createElement('h2')
+ h.textContent=g
+ closetList.append(h,grid)
+ }
+ })
+ if(!count)closetList.textContent='Không tìm thấy món đồ.'
+}
