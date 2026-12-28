@@ -14,7 +14,7 @@
 <button id="saveLook" class="btn btn--primary" onclick="save()">Lưu bộ</button>
 </header>
 <main class="room">
-<!-- LOOK: always visible. Mannequin, the four worn slots, then the inspector of the chosen slot. -->
+<!-- LOOK: always visible. Mannequin, the five worn slots, then the inspector of the chosen slot. -->
 <section id="look" class="look" aria-label="Bộ đang mặc">
 <figure class="stage">
 <canvas width="520" height="1200" role="img" aria-label="Mannequin nam mặc bộ đồ đang chọn"></canvas>
@@ -81,9 +81,14 @@
 <script src="mannequin.js"></script>
 <script src="suggestions.js"></script>
 <script>
-const groups=['Áo','Quần','Giày','Áo khoác']
-const names=[['Áo thun kem','Sơ mi rêu','Áo thun đen'],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu','Sneaker đen'],['Không mặc','Denim xanh','Bomber nâu']]
-const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['#ffffff','#754329','#222222'],['transparent','#456480','#805438']]
+// Group indices are stored in saved data, so they never change. groupOrder is the order on screen.
+const groups=['Áo','Quần','Giày','Áo khoác','Lớp giữa']
+const groupOrder=[0,4,1,2,3]
+const groupIcons=['shirt','trousers','shoe','jacket','knit']
+// An optional group starts with 'Không mặc' at index 0 and can be taken off.
+const optional=g=>g===3||g===4
+const names=[['Áo thun kem','Sơ mi rêu','Áo thun đen'],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu','Sneaker đen'],['Không mặc','Denim xanh','Bomber nâu'],['Không mặc','Áo len cổ tròn navy','Cardigan xám']]
+const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['#ffffff','#754329','#222222'],['transparent','#456480','#805438'],['transparent','#25354e','#858889']]
 </script>
 <script src="catalog.js"></script>
 <script src="fabric-picker.js"></script>

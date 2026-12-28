@@ -4,21 +4,27 @@ Mở index.html trong trình duyệt. Không cần cài đặt hay build. model.
 
 ## Màn hình
 
-Mannequin và bốn ô đang mặc (Áo, Quần, Giày, Áo khoác) luôn nằm trên màn hình. Phần còn lại là ba tab: Tủ của tôi, Kho mẫu, Gợi ý màu. Chạm món nào thì mannequin mặc ngay.
+Mannequin và năm ô đang mặc (Áo, Lớp giữa, Quần, Giày, Áo khoác) luôn nằm trên màn hình. Phần còn lại là ba tab: Tủ của tôi, Kho mẫu, Gợi ý màu. Chạm món nào thì mannequin mặc ngay.
 
 - Từ 1100 px: khung mặc đứng yên bên trái (mannequin, cạnh đó là các ô và phần chỉnh), lưới đồ ba cột bên phải.
 - Từ 761 đến 1099 px: mannequin nằm trên các ô, lưới hai cột.
 - Từ 760 px trở xuống: khung mặc ở trên, đồ cuộn bên dưới. Phần chỉnh của một ô mở thành bảng trượt từ dưới lên.
 
+## Lớp giữa
+
+Lớp giữa mặc ngoài áo, dưới áo khoác: áo len cổ tròn, len cổ V, cardigan, gile len, len khóa kéo, sơ mi khoác. Mặc định không mặc, có nút Bỏ lớp giữa. Áo len cổ lọ vẫn thuộc nhóm Áo vì là lớp trong.
+
+Trong Kho mẫu, chọn nhóm Lớp giữa để thấy hàng Kiểu phối lớp (sáu cách phối sẵn). Chạm một kiểu để thử cả áo và lớp giữa cùng lúc; quần, giày, áo khoác và các ô đang khóa giữ nguyên, có Hoàn tác.
+
 ## Ô đang mặc
 
-Chạm một ô để chọn: phần chỉnh bên cạnh áp dụng cho món đó, tab Tủ của tôi và Kho mẫu lọc theo loại đồ đó. Phần chỉnh gồm cách mặc (sơ vin, xắn tay, xắn gấu, đóng áo khoác), phom (độ rộng và chiều dài, năm mức) và họa tiết cho món đang thử.
+Chạm một ô để chọn: phần chỉnh bên cạnh áp dụng cho món đó, tab Tủ của tôi và Kho mẫu lọc theo loại đồ đó. Phần chỉnh gồm cách mặc (sơ vin, xắn tay, xắn gấu, cài nút cho cardigan và sơ mi khoác, đóng áo khoác). Xắn tay chỉ hiện khi không có lớp giữa có tay hay áo khoác che, phom (độ rộng và chiều dài, năm mức) và họa tiết cho món đang thử.
 
 Món đang thử có nhãn Đang thử, nút Thêm vào tủ (hoặc Mặc từ tủ) và Bỏ thử. Nút khóa giữ món đó khi đổi bộ hoặc áp dụng gợi ý.
 
 ## Thêm đồ
 
-- Từ kho mẫu: chạm hình hoặc ô màu để thử, nút +N mở hết màu. Thêm vào tủ giữ nguyên tab và các món đang thử khác, thông báo có nút Hoàn tác. Kho có 25 kiểu, 46 màu, 505 tổ hợp, bảy họa tiết (Trơn, Sọc dọc, Sọc ngang, Kẻ ô, Caro nhỏ, Caro lớn, Xương cá).
+- Từ kho mẫu: chạm hình hoặc ô màu để thử, nút +N mở hết màu. Thêm vào tủ giữ nguyên tab và các món đang thử khác, thông báo có nút Hoàn tác. Kho có 31 kiểu, 46 màu, 642 tổ hợp, bảy họa tiết (Trơn, Sọc dọc, Sọc ngang, Kẻ ô, Caro nhỏ, Caro lớn, Xương cá).
 - Tự thêm món: chọn kiểu bằng ô hình, chọn màu bằng ô màu hoặc màu riêng, chọn họa tiết, xem trước món đồ. Tên được gợi ý sẵn.
 
 Trong tủ: tim để đánh dấu yêu thích, nút ba chấm để sửa hoặc xóa. Tủ giữ ít nhất một áo, một quần và một đôi giày. Xóa món cũng xóa các bộ đã lưu có món đó, hộp xác nhận nêu số bộ.
@@ -35,12 +41,15 @@ Trong tủ: tim để đánh dấu yêu thích, nút ba chấm để sửa hoặ
 - Cùng tông: hai màu cùng sắc phải chênh độ sáng, nếu gần bằng nhau thì không gợi ý.
 - Tối đa hai món nổi (màu mạnh hoặc có họa tiết).
 - Ưu tiên áo và quần sáng tối khác nhau, giày và áo khoác trung tính.
+- Có lớp giữa thì quần được so với lớp giữa, lớp giữa so với áo bên trong, áo khoác so với lớp giữa.
+- Trên áo len cổ lọ chỉ gợi ý cardigan hoặc sơ mi khoác.
+- Bộ gợi ý xét tối đa 20 000 tổ hợp, tủ lớn thì mỗi ô chỉ lấy một phần món.
 
 Đây là quy tắc phối phổ biến, không phải điểm chấm khách quan.
 
 ## Lưu trữ
 
-Lưu bộ giữ cả món đang thử, cách mặc, phom và họa tiết, không thêm gì vào tủ. Đã lưu hiện từng bộ bằng hình mannequin, có Mặc và Xóa. Dữ liệu nằm trong localStorage (khóa phoi-v2, tự chuyển từ phoi-v1) của trình duyệt đang dùng.
+Lưu bộ giữ cả món đang thử, cách mặc, phom và họa tiết, không thêm gì vào tủ. Đã lưu hiện từng bộ bằng hình mannequin, có Mặc và Xóa. Dữ liệu nằm trong localStorage (khóa phoi-v2, tự chuyển từ phoi-v1) của trình duyệt đang dùng. Tủ lưu trước khi có lớp giữa được giữ nguyên, thêm hai món lớp giữa mẫu và không mặc sẵn.
 
 Tải ảnh lưu PNG nền trong suốt theo góc đang xem. Mannequin vẽ 2D, các mức phom là tỷ lệ minh họa, không phải số đo may mặc.
 

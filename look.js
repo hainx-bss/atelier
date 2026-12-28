@@ -1,4 +1,4 @@
-// The look: the mannequin, the four worn slots, the inspector of one slot, and saved outfits.
+// The look: the mannequin, the five worn slots, the inspector of one slot, and saved outfits.
 fabricPicker(fabric)
 // The picker edits one named target: the active try-on, or else the next card tapped.
 let activeTrial=null,nextPattern='plain',selectedSlot=0
@@ -157,7 +157,7 @@ function wornItem(group){
  const item=trials[group]
  if(item)return {name:item.name,color:item.color,cut:item.cut,pattern:item.pattern,fit:item.fit,owned:ownedIndex(item)>=0,trial:true}
  const i=selected[group]
- if(group===3&&!i)return null
+ if(optional(group)&&!i)return null
  const meta=itemMeta[group][i]
  return {name:names[group][i],color:colors[group][i],cut:meta.cut,pattern:meta.pattern||'plain',fit:settings[group]||{},owned:true,trial:false}
 }
@@ -330,13 +330,14 @@ function trialActions(group,prefix){
  drop.onclick=()=>endTrial(group)
  return [add,drop]
 }
-function coatOff(prefix){
- const off=actionButton('btn btn--quiet slot__off',prefix+'off','Cởi áo khoác','close')
- off.title='Cởi áo khoác'
+function takeOff(group,prefix){
+ const label=group===3?'Cởi áo khoác':'Bỏ lớp giữa'
+ const off=actionButton('btn btn--quiet slot__off',prefix+'off-'+group,label,'close')
+ off.title=label
  off.onclick=()=>{
   const refocus=inLook()
-  choose(3,0)
-  if(refocus)focusSlot(3)
+  choose(group,0)
+  if(refocus)focusSlot(group)
  }
  return off
 }
@@ -365,7 +366,8 @@ function selectSlot(group){
  if(phone.matches&&wornItem(group)&&(panel!=='colors'||again))openInspector()
 }
 function renderSlots(){
- worn.replaceChildren(...groups.map((group,g)=>{
+ worn.replaceChildren(...groupOrder.map(g=>{
+  const group=groups[g]
   const item=wornItem(g)
   const slot=document.createElement('div')
   slot.className='slot'
@@ -378,7 +380,7 @@ function renderSlots(){
   pick.dataset.key='slot-'+g
   pick.setAttribute('aria-pressed',String(selectedSlot===g))
   const picture=span('slot__thumb')
-  if(!item)picture.append(icon('jacket'))
+  if(!item)picture.append(icon(groupIcons[g]))
   else if(item.trial)picture.append(illustration(g,item.cut,item.color,item.pattern))
   else picture.append(thumbnail(g,selected[g]))
   picture.setAttribute('aria-hidden','true')
@@ -386,12 +388,12 @@ function renderSlots(){
   const status=item?.trial?'Đang thử':item?group:group+' · Chạm để chọn'
   text.append(span('slot__name',item?item.name:'Không mặc'),span('slot__status',status))
   pick.append(picture,text)
-  pick.title=item?item.name:'Chọn áo khoác'
+  pick.title=item?item.name:'Chọn '+group.toLowerCase()
   pick.setAttribute('aria-label',group+': '+(item?item.name:'Không mặc')+(item?.trial?', đang thử':''))
   pick.onclick=()=>selectSlot(g)
   slot.append(pick)
   if(item?.trial)slot.append(...trialActions(g,'slot-'))
-  else if(item&&g===3)slot.append(coatOff('slot-'))
+  else if(item&&optional(g))slot.append(takeOff(g,'slot-'))
   slot.append(lockButton(g,'slot-'))
   return slot
  }))
@@ -399,6 +401,15 @@ function renderSlots(){
  fitting.hidden=!count
  const label='Đang thử '+count+' món'
  if(trying.textContent!==label)trying.textContent=label
+ revealSlot()
+}
+// The pinned phone list scrolls once something is tried: keep the chosen slot inside it.
+function revealSlot(){
+ const chosen=worn.querySelector('.slot:has([aria-pressed="true"])')
+ if(!chosen)return
+ const list=worn.getBoundingClientRect(),box=chosen.getBoundingClientRect()
+ if(box.top<list.top)worn.scrollTop-=list.top-box.top
+ else if(box.bottom>list.bottom)worn.scrollTop+=box.bottom-list.bottom
 }
 function control(group,key,label){
  const box=document.createElement('input')
@@ -425,10 +436,14 @@ function renderStyles(){
  styles.replaceChildren()
  if(group===0){
   control(0,'tuck','Sơ vin')
-  if([1,4,5].includes(wornCut(0))&&!hasCoat)control(0,'roll','Xắn tay')
+  // A coat or a sleeved mid layer (all but the vest, cut 3) hides the shirt sleeves.
+  const mid=wornItem(4)
+  if([1,4,5].includes(wornCut(0))&&!hasCoat&&!(mid&&mid.cut!==3))control(0,'roll','Xắn tay')
  }
  if(group===1&&wornCut(1)!==4)control(1,'cuff','Xắn gấu')
  if(group===3&&hasCoat)control(3,'close','Đóng áo khoác')
+ // Only the cardigan and the overshirt have buttons; both start open.
+ if(group===4&&[2,5].includes(wornItem(4)?.cut))control(4,'close','Cài nút')
  styles.hidden=!styles.childElementCount
 }
 function renderFit(){
@@ -490,16 +505,17 @@ function renderFit(){
 function renderInspector(){
  const group=selectedSlot
  const item=wornItem(group)
- slotTitle.textContent=item?item.name:'Chưa mặc áo khoác'
+ slotTitle.textContent=item?item.name:'Chưa mặc '+groups[group].toLowerCase()
  slotHint.hidden=!!item
+ if(!item)slotHint.textContent='Chọn một '+groups[group].toLowerCase()+' trong Tủ của tôi hoặc Kho mẫu.'
  slotActions.replaceChildren()
  if(phone.matches&&item){
   if(item.trial)slotActions.append(...trialActions(group,'sheet-'))
-  else if(group===3)slotActions.append(coatOff('sheet-'))
+  else if(optional(group))slotActions.append(takeOff(group,'sheet-'))
  }
  renderStyles()
  renderFit()
- worn.querySelectorAll('.slot__pick').forEach((pick,g)=>pick.setAttribute('aria-pressed',String(g===group)))
+ worn.querySelectorAll('.slot__pick').forEach(pick=>pick.setAttribute('aria-pressed',String(Number(pick.parentElement.dataset.group)===group)))
 }
 function openInspector(){
  if(inspectorSheet.open)return
@@ -544,7 +560,7 @@ function openSavedLooks(){
  renderArchive()
 }
 function outfitNames(outfit){
- return outfit.selected.map((v,g)=>outfit.trials?.[g]?.name??names[g][v]).filter((_,g)=>g!==3||outfit.selected[g]||outfit.trials?.[g])
+ return groupOrder.filter(g=>!optional(g)||outfit.selected[g]||outfit.trials?.[g]).map(g=>outfit.trials?.[g]?.name??names[g][outfit.selected[g]])
 }
 function wearSaved(outfit){
  selected=outfit.selected.slice()

@@ -2,7 +2,7 @@
 
 ## Ý chính
 
-Phòng thử đồ: mannequin và bốn món đang mặc luôn hiện, mọi thứ khác là dãy quần áo bên cạnh. Giao diện trầm, quần áo mang màu. Xanh lá chỉ dành cho hành động chính, mục đang chọn và viền focus.
+Phòng thử đồ: mannequin và năm ô đang mặc (Áo, Lớp giữa, Quần, Giày, Áo khoác) luôn hiện, mọi thứ khác là dãy quần áo bên cạnh. Giao diện trầm, quần áo mang màu. Xanh lá chỉ dành cho hành động chính, mục đang chọn và viền focus.
 
 ## Nguồn giá trị
 
@@ -43,6 +43,10 @@ CSS của từng trang chỉ sắp xếp các lớp này, không vẽ lại.
 Danh sách chọn dùng `appearance: base-select` để tạo popup bo tròn, có dấu chọn và cuộn (Chrome, Edge). Trình duyệt khác dùng popup gốc với ô đóng giống hệt. Thanh trượt, hộp kiểm và ô màu cùng một kiểu.
 
 Trạng thái lấy từ aria-pressed, :checked, :disabled. Vùng chạm tối thiểu 44 px. Viền focus 2 px. Chuyển động 100 đến 250 ms. Khi người dùng chọn giảm chuyển động thì bỏ phần trượt, chỉ còn đổi màu.
+
+## Năm ô và hàng phối lớp
+
+Thứ tự trên màn hình luôn là Áo, Lớp giữa, Quần, Giày, Áo khoác (`groupOrder`); chỉ số lưu trong dữ liệu không đổi. Trên điện thoại năm ô xếp sát để vừa khung ghim, chip nhóm xếp hai hàng ba cột. Kiểu phối lớp là một hàng cuộn ngang, mỗi thẻ là hình mannequin kèm tên ngắn, trạng thái đang mặc lấy từ aria-pressed.
 
 ## Icon
 

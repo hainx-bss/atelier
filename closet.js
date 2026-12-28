@@ -1,13 +1,14 @@
-let selected=[0,0,0,1],archiveData=[],settings={}
+let selected=[0,0,0,1,0],archiveData=[],settings={}
 let trials={}
 const key='phoi-v2'
 const cuts=[
  ['Áo thun','Sơ mi','Polo','Áo len','Oxford','Sơ mi cổ trụ','Sơ mi ngắn tay','Áo thun dài tay','Áo thun cổ V'],
  ['Quần âu','Chino','Jeans','Quần ống rộng','Quần short'],
  ['Sneaker','Loafer','Sneaker cổ cao','Boot'],
- ['Denim','Bomber','Áo khoác dài','Harrington','Blouson','Áo gió','Blazer']
+ ['Denim','Bomber','Áo khoác dài','Harrington','Blouson','Áo gió','Blazer'],
+ ['Áo len cổ tròn','Áo len cổ V','Cardigan','Gile len','Áo len khóa kéo','Sơ mi khoác']
 ]
-const defaults=[[0,1,0],[0,1,2],[0,1,0],[0,0,1]]
+const defaults=[[0,1,0],[0,1,2],[0,1,0],[0,0,1],[0,0,2]]
 const itemMeta=names.map((a,g)=>a.map((n,i)=>({cut:defaults[g][i],favorite:false})))
 let editing=null,filterGroup='0',query='',favoritesOnly=false
 let panel='closet',browsing=false,selectedCut='',selectedColor=''
@@ -21,7 +22,7 @@ function normalizedSelection(s){
 }
 function insert(item){
  const g=item.group
- if(!Number.isInteger(g)||g<0||g>3||typeof item.name!=='string'||!item.name.trim())return
+ if(!Number.isInteger(g)||g<0||g>=names.length||typeof item.name!=='string'||!item.name.trim())return
  names[g].push(item.name.trim().slice(0,80))
  colors[g].push(validColor(item.color))
  itemMeta[g].push({pattern:item.pattern||'plain',cut:item.cut??(g===0&&item.shirt?1:0),favorite:!!item.favorite})
@@ -56,8 +57,11 @@ function persist(){
 try{
  const data=JSON.parse(localStorage.getItem(key)||'null')
  if(data){
- if(Array.isArray(data.names)&&Array.isArray(data.colors)&&Array.isArray(data.itemMeta)&&names.every((a,g)=>data.names[g]?.length>=1&&data.colors[g]?.length===data.names[g].length&&data.itemMeta[g]?.length===data.names[g].length)){
+ const complete=g=>data.names[g]?.length>=1&&data.colors[g]?.length===data.names[g].length&&data.itemMeta[g]?.length===data.names[g].length
+ // Wardrobes saved before the mid layer hold groups 0..3 only; group 4 then keeps the starter pieces.
+ if(Array.isArray(data.names)&&Array.isArray(data.colors)&&Array.isArray(data.itemMeta)&&[0,1,2,3].every(complete)){
  names.forEach((a,g)=>{
+ if(!complete(g))return
  a.splice(0,a.length,...data.names[g])
  colors[g].splice(0,colors[g].length,...data.colors[g].map(validColor))
  itemMeta[g]=data.itemMeta[g]
@@ -89,7 +93,7 @@ itemMeta.forEach((group,g)=>group.forEach((item,i)=>{
  if(item.pattern&&!Object.hasOwn(fabrics,item.pattern))delete item.pattern
 }))
 function productPhotosForMigration(g,name){
- const known=[[],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu'],['Denim xanh','Bomber nâu']]
+ const known=[[],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu'],['Denim xanh','Bomber nâu'],[]]
  return Math.max(0,known[g].indexOf(name))
 }
 function isShirt(i){return [1,4,5].includes(itemMeta[0][i]?.cut)}
@@ -123,7 +127,8 @@ const productPhotos=[
  [['Áo thun kem','#fffaf0',0],['Sơ mi rêu','#65704b',3]],
  [['Quần âu navy','#25354e',1],['Chino be','#c1a47c',4],['Jeans đen','#26282b',7]],
  [['Sneaker trắng','#ffffff',2],['Loafer nâu','#754329',5]],
- [['Denim xanh','#456480',6]]
+ [['Denim xanh','#456480',6]],
+ []
 ]
 const previews=new Map()
 function illustration(g,cut,color,pattern='plain'){
@@ -173,13 +178,15 @@ function family(hex){
 function normalize(text){
  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
 }
+// Extra words the mid layer answers to.
+const midWords=cut=>'lớp giữa layer layering '+['áo len','áo len','áo len khoác len','áo len gi lê vest','áo len quarter zip','overshirt áo khoác nhẹ'][cut]
 const haystacks=new Map()
 function searchable(g,cut,name,color){
  const key=[g,cut,name,color].join('|')
  let text=haystacks.get(key)
  if(text===undefined){
   const modelName=catalog.find(s=>s.group===g&&s.cut===cut)?.name
-  text=normalize([name,cuts[g][cut],family(color),modelName,namedColors.get(color),g===0?'áo':'',g===0&&[0,7,8].includes(cut)?'áo phông':''].join(' '))
+  text=normalize([name,cuts[g][cut],family(color),modelName,namedColors.get(color),g===0?'áo':'',g===0&&[0,7,8].includes(cut)?'áo phông':'',g===4?midWords(cut):''].join(' '))
   haystacks.set(key,text)
  }
  return text
@@ -198,7 +205,7 @@ function candidates(){
  return names.flatMap((list,g)=>inGroup(g)?list.map((name,i)=>({g,i,cut:itemMeta[g][i].cut,name,color:colors[g][i],favorite:itemMeta[g][i].favorite})):[])
   .filter(e=>e.color!=='transparent')
 }
-const groupChips=[['all','Tất cả','hanger'],['0','Áo','shirt'],['1','Quần','trousers'],['2','Giày','shoe'],['3','Áo khoác','jacket']].map(([value,label,mark])=>{
+const groupChips=[['all','Tất cả','hanger'],...groupOrder.map(g=>[String(g),groups[g],groupIcons[g]])].map(([value,label,mark])=>{
  const chip=keyButton('chip','group-'+value,icon(mark),label)
  chip.dataset.group=value
  chip.onclick=()=>{
@@ -269,7 +276,7 @@ function syncFilters(){
   if(!selectedCut||cutKey(e)===selectedCut)perColor.set(family(e.color),(perColor.get(family(e.color))||0)+1)
  }
  const cutOptions=[['Mọi kiểu','']]
- cuts.forEach((list,g)=>inGroup(g)&&list.forEach((name,i)=>{
+ groupOrder.forEach(g=>inGroup(g)&&cuts[g].forEach((name,i)=>{
   const id=g+'-'+i,count=perCut.get(id)||0
   if(count||id===selectedCut)cutOptions.push([name+' ('+count+')',id])
  }))
@@ -320,12 +327,85 @@ const startColors={
  '0-0':'Trắng','0-1':'Xanh phấn','0-2':'Xanh navy','0-3':'Yến mạch','0-4':'Xanh da trời','0-5':'Xanh xô thơm','0-6':'Xanh rêu','0-7':'Xám than','0-8':'Xám nhạt',
  '1-0':'Xám than','1-1':'Kaki','1-2':'Xanh denim đậm','1-3':'Xám đá','1-4':'Be cát',
  '2-0':'Trắng','2-1':'Nâu da bò','2-2':'Đen','2-3':'Nâu sô-cô-la',
- '3-0':'Xanh denim','3-1':'Xanh ô liu','3-2':'Nâu camel','3-3':'Be cát','3-4':'Nâu xám','3-5':'Xanh lá đậm','3-6':'Xanh navy'
+ '3-0':'Xanh denim','3-1':'Xanh ô liu','3-2':'Nâu camel','3-3':'Be cát','3-4':'Nâu xám','3-5':'Xanh lá đậm','3-6':'Xanh navy',
+ '4-0':'Xanh đen','4-1':'Đỏ rượu','4-2':'Nâu camel','4-3':'Xanh lá đậm','4-4':'Xám nhạt','4-5':'Xanh ô liu'
 }
 const chosenColors=new Map(),expanded=new Set(),cardCache=new Map()
 const sampleGrid=el('div','samples')
 const narrow=matchMedia('(max-width: 760px)')
 narrow.addEventListener('change',()=>renderCloset())
+// Ready layerings: one tap tries an inner top and a mid layer together. [cut, colour name]
+const recipes=[
+ ['Sơ mi + len cổ tròn',[1,'Trắng'],[0,'Xanh navy']],
+ ['Sơ mi + len cổ V',[1,'Xanh phấn'],[1,'Xám than']],
+ ['Sơ mi + cardigan',[1,'Trắng'],[2,'Nâu camel']],
+ ['Sơ mi + gile len',[1,'Xanh da trời'],[3,'Xanh navy']],
+ ['Áo thun + sơ mi khoác',[0,'Trắng'],[5,'Xanh ô liu']],
+ ['Cổ lọ + cardigan',[3,'Yến mạch'],[2,'Xám than']]
+]
+function recipePiece(g,[cut,shade]){
+ const style=catalog.find(s=>s.group===g&&s.cut===cut)
+ const color=style.colors.find(([label])=>label===shade)[1]
+ const current=wornItem(g)
+ const name=style.name+' · '+shade
+ return {group:g,cut,name,baseName:name,color,pattern:'plain',fit:current?.cut===cut?{...current.fit}:{}}
+}
+const wears=piece=>{
+ const item=wornItem(piece.group)
+ return !!item&&item.cut===piece.cut&&item.color===piece.color&&(item.pattern||'plain')==='plain'
+}
+// Trousers and shoes as worn, without the coat, so both layers show.
+function recipeLook(top,mid){
+ return {
+  selected:[selected[0],selected[1],selected[2],0,0],
+  settings:{1:{...settings[1]},2:{...settings[2]}},
+  trials:{...(trials[1]&&{1:trials[1]}),...(trials[2]&&{2:trials[2]}),0:top,4:mid}
+ }
+}
+function tryRecipe([label,inner,outer]){
+ const pieces=[recipePiece(0,inner),recipePiece(4,outer)].filter(p=>!suggestionLocks[p.group])
+ if(!pieces.length)return announce('Đang giữ áo và lớp giữa. Bỏ giữ một ô để thử kiểu phối.')
+ const before=beforeClick||snapshot()
+ for(const piece of pieces){
+  const owned=ownedIndex(piece)
+  if(owned>=0&&owned===selected[piece.group])delete trials[piece.group]
+  else trials[piece.group]=piece
+ }
+ activeTrial=trials[4]&&!suggestionLocks[4]?4:null
+ nextPattern='plain'
+ draw()
+ const kept=[0,4].filter(g=>suggestionLocks[g]).map(g=>groups[g].toLowerCase())
+ const coat=wornItem(3)?' Cởi áo khoác để thấy rõ hơn.':''
+ announce('Đang thử '+label.charAt(0).toLowerCase()+label.slice(1)+'.'+(kept.length?' Giữ nguyên '+kept.join(', ')+'.':'')+coat,{label:'Hoàn tác',action:()=>{
+  for(const {group} of pieces){
+   if(before.trials[group])trials[group]=before.trials[group]
+   else delete trials[group]
+  }
+  activeTrial=before.activeTrial
+  nextPattern=before.nextPattern
+  draw()
+  announce('Đã hoàn tác.')
+ }})
+}
+const recipeCards=recipes.map((recipe,i)=>{
+ const picture=el('img','recipe__figure')
+ picture.alt=''
+ const button=keyButton('recipe','recipe-'+i,picture,el('span','recipe__name',recipe[0]))
+ button.onclick=()=>tryRecipe(recipe)
+ return {recipe,button,picture}
+})
+const recipeTitle=el('h2','grid__title','Kiểu phối lớp')
+recipeTitle.id='recipeTitle'
+const recipeBox=el('section','recipes',recipeTitle,el('div','recipes__row',...recipeCards.map(c=>c.button)))
+recipeBox.setAttribute('aria-labelledby','recipeTitle')
+function renderRecipes(){
+ for(const {recipe,button,picture} of recipeCards){
+  const top=recipePiece(0,recipe[1]),mid=recipePiece(4,recipe[2])
+  const image=lookImage(recipeLook(top,mid),160)
+  if(picture.getAttribute('src')!==image)picture.src=image
+  button.setAttribute('aria-pressed',String(wears(top)&&wears(mid)))
+ }
+}
 function renderSamples(){
  const words=normalize(query.trim()).split(/\s+/)
  const cards=[]
@@ -343,7 +423,9 @@ function renderSamples(){
   rack.replaceChildren(emptyState('Không có mẫu phù hợp.',[['Xóa bộ lọc','empty-clear',resetFilters]]))
   return
  }
- if(rack.firstElementChild!==sampleGrid||rack.children.length!==1)rack.replaceChildren(sampleGrid)
+ const layering=filterGroup==='4'
+ if(layering)renderRecipes()
+ syncChildren(rack,layering?[recipeBox,sampleGrid]:[sampleGrid])
  syncChildren(sampleGrid,cards)
 }
 function sampleCard(sample,variants){
@@ -429,10 +511,11 @@ function renderWardrobe(){
  const words=normalize(query.trim()).split(/\s+/)
  const sections=[]
  let count=0
- groups.forEach((group,g)=>{
+ groupOrder.forEach(g=>{
+  const group=groups[g]
   if(!inGroup(g))return
   const items=names[g].map((name,i)=>({g,i,cut:itemMeta[g][i].cut,name,color:colors[g][i]})).filter(e=>{
-   const none=g===3&&e.i===0
+   const none=optional(g)&&e.i===0
    if(none&&(selectedCut||selectedColor))return false
    if(selectedCut&&selectedCut!==g+'-'+e.cut)return false
    if(selectedColor&&family(e.color)!==selectedColor)return false
@@ -466,7 +549,7 @@ function itemCard(g,i){
  if(worn)pick.append(el('span','item__worn',icon('check'),'Đang mặc'))
  pick.onclick=()=>choose(g,i)
  const card=el('div',worn?'item item--worn':'item',pick)
- if(g===3&&i===0)return card
+ if(optional(g)&&i===0)return card
  const favorite=itemMeta[g][i].favorite
  const heart=keyButton('btn btn--icon btn--quiet item__fav','heart-'+g+'-'+i,icon(favorite?'heart-filled':'heart'))
  heart.setAttribute('aria-label','Yêu thích '+name)
@@ -523,7 +606,7 @@ function removeItem(g,i){
  archiveData.forEach(o=>adjust(o.selected,o.settings))
 }
 function deleteItem(g,i){
- if(names[g].length<=1||(g===3&&i===0))return
+ if(names[g].length<=1||(optional(g)&&i===0))return
  const name=names[g][i]
  const affected=archiveData.filter(o=>!o.trials?.[g]&&o.selected[g]===i).length
  if(!confirm('Xóa '+name+'?'+(affected?' '+affected+' bộ đã lưu có món này cũng sẽ bị xóa.':'')))return
@@ -573,11 +656,11 @@ const kindGroups=el('div','chips')
 kindGroups.setAttribute('role','group')
 kindGroups.setAttribute('aria-label','Nhóm đồ')
 const groupButtons=groups.map((group,g)=>{
- const chip=keyButton('chip','',icon(['shirt','trousers','shoe','jacket'][g]),group)
+ const chip=keyButton('chip','',icon(groupIcons[g]),group)
  chip.onclick=()=>pickType(typeGroups.indexOf(g))
- kindGroups.append(chip)
  return chip
 })
+kindGroups.append(...groupOrder.map(g=>groupButtons[g]))
 const tiles=types.map((name,index)=>{
  const radio=el('input','visually-hidden')
  radio.type='radio'
@@ -702,7 +785,7 @@ entry.onsubmit=e=>{
  if(!name)return
  if(editing){
   const {group:g,index:i}=editing
-  if(g===3&&i===0)return
+  if(optional(g)&&i===0)return
   names[g][i]=name
   colors[g][i]=shade.value
   itemMeta[g][i].cut=cutOf(kind.selectedIndex)

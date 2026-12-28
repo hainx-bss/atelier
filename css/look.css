@@ -157,6 +157,12 @@ body { max-width: calc(var(--ds-space-96) * 15) }
 .saved__actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-4) }
 .saved__actions .btn { flex: 1; min-height: var(--ds-size-target-touch) }
 
+/* Phones: five slots share the mannequin's height, so they sit closer together. */
+@media (max-width: 760px) {
+  .slots { gap: var(--ds-space-2) }
+  .slot { padding-block: 0 }
+}
+
 /* Narrow phones. */
 @media (max-width: 40em) {
   .views > .btn .btn__label { position: absolute; width: var(--ds-border-width-1); height: var(--ds-border-width-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap }

@@ -21,12 +21,16 @@ function colorDistance(a,b){
  return Math.sqrt((x.L-y.L)**2+x.C*x.C+y.C*y.C-2*x.C*y.C*Math.cos(angle))
 }
 // --- Colour rules -----------------------------------------------------------
-// A "piece" is {g, hex, pattern, cut}: group 0 top, 1 trousers, 2 shoes, 3 coat.
+// A "piece" is {g, hex, pattern, cut}: group 0 top, 1 trousers, 2 shoes, 3 coat, 4 mid layer.
 // Every reason shown to the user comes from the rule that fired; nothing is scored in public.
-const nouns=['áo','quần','giày','áo khoác']
+const nouns=['áo','quần','giày','áo khoác','lớp giữa']
 const harmonies=[['all','Tất cả'],['neutral','Trung tính'],['tonal','Cùng tông'],['contrast','Tương phản']]
-// Who a piece is compared with: top with trousers, shoes with trousers, coat with top.
-const counterpart=[1,0,1,0]
+// Who a piece is compared with: top with trousers, shoes with trousers, mid layer with top,
+// and the coat with the mid layer when one is worn, else with the top.
+const counterpart=[1,0,1,0,0]
+const partnerOf=(g,pieces)=>(g===3&&pieces.find(p=>p.g===4))||pieces.find(p=>p.g===counterpart[g])
+// Only a cardigan (2) or an overshirt (5) goes over the turtleneck (top cut 3).
+const clashes=(top,mid)=>!!top&&!!mid&&top.cut===3&&mid.cut!==2&&mid.cut!==5
 
 function describe(hex,pattern='plain',cut=0,g=0){
  const {L,C,h}=colorInfo(hex)
@@ -49,20 +53,24 @@ const sentence=text=>text.charAt(0).toUpperCase()+text.slice(1)
 function judge(pieces){
  const by=[]
  pieces.forEach(p=>{by[p.g]=p})
- const [top,bottom,shoes,coat]=by
+ const [top,bottom,shoes,coat,mid]=by
+ // The upper half is read by its mid layer when there is one.
+ const upper=mid||top
  const colored=pieces.filter(p=>!p.neutral)
  const patterned=pieces.filter(p=>p.pattern!=='plain')
  const busy=pieces.filter(p=>p.strong||p.pattern!=='plain').length
  let veto=busy>2
  let rank=0
- const pairs=[[top,bottom],[coat,top]].filter(([a,b])=>a&&b)
+ const pairs=[[top,bottom],[mid,top],[mid,bottom],[coat,upper]].filter(([a,b])=>a&&b)
  // Tone on tone needs a step in lightness, otherwise the two read as a failed match.
  for(const [a,b] of pairs){
   if(!a.neutral&&!b.neutral&&sameHue(a,b)&&Math.abs(a.L-b.L)<.1)veto=true
  }
- const gap=top&&bottom?Math.abs(top.L-bottom.L):0
+ const gap=upper&&bottom?Math.abs(upper.L-bottom.L):0
  rank+=Math.min(gap,.45)
- if(gap<.1&&!(top.L<.35&&bottom.L<.35))rank-=.2
+ if(gap<.1&&!(upper.L<.35&&bottom.L<.35))rank-=.2
+ // A mid layer as light as the shirt under it loses the layering.
+ if(mid&&top&&Math.abs(mid.L-top.L)<.1)rank-=.1
  for(let i=0;i<colored.length;i++)for(let j=i+1;j<colored.length;j++){
   const diff=hueGap(colored[i],colored[j])
   if(diff>50&&diff<130)rank-=colored[i].strong||colored[j].strong?.3:.12
@@ -88,7 +96,7 @@ function judge(pieces){
 // One line for one candidate colour in its slot, given the other pieces.
 function candidateReason(piece,others){
  const colored=others.filter(p=>!p.neutral)
- const partner=others.find(p=>p.g===counterpart[piece.g])||others[0]
+ const partner=partnerOf(piece.g,others)||others[0]
  if(!partner)return piece.neutral?'Màu trung tính':'Điểm màu của bộ'
  const tonal=[partner,...others].find(p=>sameHue(piece,p)&&Math.abs(piece.L-p.L)>=.1)
  if(tonal)return 'Cùng tông '+named(tonal)+', '+(piece.L>tonal.L?'sáng':'đậm')+' hơn nên vẫn tách lớp'
@@ -113,7 +121,7 @@ function candidateReason(piece,others){
 // One line for a whole outfit.
 function outfitReason(result){
  const {colored,patterned,tags,by}=result
- const [top,bottom]=by
+ const bottom=by[1],top=by[4]||by[0]
  let text
  if(!colored.length){
   if(Math.abs(top.L-bottom.L)>=.25)text='Toàn trung tính, '+named(top)+' và '+named(bottom)+' sáng tối tách rõ'
@@ -133,7 +141,7 @@ function outfitReason(result){
 }
 
 // --- Panel ------------------------------------------------------------------
-const suggestionLocks=[false,false,false,false]
+const suggestionLocks=[false,false,false,false,false]
 const colorPanel=document.getElementById('colorsPanel')
 let harmony='all'
 let colorSignature=''
@@ -227,23 +235,27 @@ const wornPiece=g=>{
 function slotCut(g){
  const item=wornItem(g)
  if(item&&item.color!=='transparent')return item.cut
- // No coat worn: offer the first coat already owned, else a bomber.
+ // Nothing worn there: offer the first piece already owned, else a bomber or a crew neck.
  const owned=colors[g].findIndex(c=>c!=='transparent')
- return owned>=0?itemMeta[g][owned].cut:1
+ return owned>=0?itemMeta[g][owned].cut:g===3?1:0
 }
 function slotIdeas(g){
- const style=catalog.find(s=>s.group===g&&s.cut===slotCut(g))
- if(!style)return {style:null,ideas:[]}
+ const others=groupOrder.filter(o=>o!==g).map(wornPiece).filter(Boolean)
+ const top=others.find(p=>p.g===0),mid=others.find(p=>p.g===4)
+ let cut=slotCut(g)
+ // Over a turtleneck the mid layer ideas are cardigans.
+ if(g===4&&clashes(top,{cut}))cut=2
+ const style=catalog.find(s=>s.group===g&&s.cut===cut)
+ if(!style||(g===0&&clashes({cut},mid)))return {style:null,ideas:[]}
  const current=wornItem(g)
  const pattern=current&&current.color!=='transparent'?current.pattern||'plain':'plain'
- const others=[0,1,2,3].filter(o=>o!==g).map(wornPiece).filter(Boolean)
  const found=[]
  for(const [label,hex] of style.colors){
   if(current&&current.color.toLowerCase()===hex.toLowerCase())continue
   const piece=describe(hex,pattern,style.cut,g)
   const result=judge([...others,piece])
   if(result.veto)continue
-  const partner=others.find(p=>p.g===counterpart[g])
+  const partner=partnerOf(g,others)
   if(harmony==='neutral'&&!piece.neutral)continue
   if(harmony==='tonal'&&!others.some(p=>sameHue(piece,p)&&Math.abs(piece.L-p.L)>=.12))continue
   if(harmony==='contrast'&&!(partner&&Math.abs(piece.L-partner.L)>=.3)&&!others.some(p=>!p.neutral&&!piece.neutral&&hueGap(piece,p)>=130))continue
@@ -319,14 +331,23 @@ function renderSlotIdeas(g){
 }
 
 // --- Whole outfits from owned pieces ---
-// Each slot offers at most ten choices, so a big wardrobe stays quick (10 000 combinations).
-function slotChoices(g){
+// A big wardrobe stays quick: at most 10 choices a slot and 20 000 combinations in all.
+function choiceLimits(){
+ const limits=colors.map((list,g)=>suggestionLocks[g]?1:Math.min(list.length,10))
+ while(limits.reduce((a,b)=>a*b,1)>20000){
+  // Trim the longest list; on a tie shoes, coat and mid layer go before trousers and top.
+  const longest=[2,3,4,1,0].reduce((best,g)=>limits[g]>limits[best]?g:best,2)
+  limits[longest]--
+ }
+ return limits
+}
+function slotChoices(g,limit){
  if(suggestionLocks[g]){
   const piece=wornPiece(g)
   return [{index:selected[g],piece,locked:true}]
  }
  const all=colors[g].map((hex,i)=>({index:i,piece:hex==='transparent'?null:describe(hex,itemMeta[g][i].pattern||'plain',itemMeta[g][i].cut,g),liked:!!itemMeta[g][i].favorite}))
- if(all.length<=10)return all
+ if(all.length<=limit)return all
  const merit=c=>(c.liked?.3:0)+(c.piece?favoriteBonus(c.piece.hex)+(c.piece.neutral?.05:0):.1)+(c.index===selected[g]?.2:0)
  all.sort((a,b)=>merit(b)-merit(a))
  const picked=[],seen=new Set()
@@ -335,14 +356,17 @@ function slotChoices(g){
   if(!seen.has(name)){seen.add(name);picked.push(c)}
  }
  for(const c of all)if(!picked.includes(c))picked.push(c)
- return picked.slice(0,10)
+ return picked.slice(0,limit)
 }
 function outfitIdeas(){
- const choices=[0,1,2,3].map(slotChoices)
+ const limits=choiceLimits()
+ const choices=limits.map((limit,g)=>slotChoices(g,limit))
  const results=[]
  const onBody=Object.keys(trials).some(g=>!suggestionLocks[g])?null:selected.join()
- for(const a of choices[0])for(const b of choices[1])for(const c of choices[2])for(const d of choices[3]){
-  const set=[a,b,c,d]
+ const sets=choices.reduce((list,options)=>list.flatMap(set=>options.map(option=>[...set,option])),[[]])
+ for(const set of sets){
+  // A knit over the turtleneck is only shown when the user holds both.
+  if(clashes(set[0].piece,set[4].piece)&&!(set[0].locked&&set[4].locked))continue
   const outfit=set.map(x=>x.index)
   if(outfit.join()===onBody)continue
   const result=judge(set.map(x=>x.piece).filter(Boolean))
@@ -353,7 +377,7 @@ function outfitIdeas(){
  }
  results.sort((a,b)=>b.rank-a.rank)
  const chosen=[]
- const used=[{},{},{},{}]
+ const used=choices.map(()=>({}))
  while(chosen.length<6&&results.length){
   let best=-1,bestRank=-Infinity
   for(let i=0;i<results.length;i++){
@@ -380,7 +404,10 @@ function ideaLook(outfit){
  }
 }
 function ideaNames(look){
- return look.selected.map((v,g)=>look.trials[g]?.name??(colors[g][v]==='transparent'?'':names[g][v])).filter(Boolean)
+ return groupOrder.map(g=>{
+  const v=look.selected[g]
+  return look.trials[g]?.name??(colors[g][v]==='transparent'?'':names[g][v])
+ }).filter(Boolean)
 }
 function saveIdea(outfit){
  const look=structuredClone(ideaLook(outfit))

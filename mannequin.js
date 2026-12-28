@@ -95,7 +95,7 @@ function createMannequin(canvas,onlyGroup=null){
  }
  function render(){
   const {selection,colors,settings,cuts,patterns}=look
-  const [top,pants,shoes,coat]=selection.map((v,g)=>colors[g][v])
+  const [top,pants,shoes,coat,knitColor]=selection.map((v,g)=>colors[g]?.[v])
   const [shirt,trouser,shoe,jacket]=cuts
   const level=(g,key)=>Math.max(-2,Math.min(2,Number(settings[g]?.[key])||0))
   const width=g=>level(g,'width')
@@ -107,13 +107,24 @@ function createMannequin(canvas,onlyGroup=null){
   const skin='#d5b69d'
   const buttonDown=[1,4,5,6].includes(shirt)
   const rollable=[1,4,5].includes(shirt)
-  const hem=tuck?248:(buttonDown?283:276)+length(0)*12
+  // Mid layer cut: 0 crew, 1 V neck, 2 cardigan, 3 vest, 4 quarter zip, 5 overshirt; null when not worn.
+  const mid=selection[4]?cuts[4]||0:null
+  const sleeved=mid!==null&&mid!==3
+  const midHem=[270,270,278,266,270,284][mid]+length(4)*11
+  const ownHem=tuck?248:(buttonDown?283:276)+length(0)*12
+  // Only a sliver of a long shirt shows under the mid layer.
+  const hem=mid===null?ownHem:Math.min(ownHem,midHem+11)
   const jacketHem=[284,258,354,265,271,290,303][jacket]+length(3)*12
   const topWidth=52+width(0)*4+(shirt===3?3:0)
   const jacketWidth=59+width(3)*4+([4,5].includes(jacket)?4:0)
   const shoulder=outer?61+width(3)*1.5:57+width(0)*1.5
   // The elbows and wrists stay fixed when the garment gains ease.
   const armX=76
+  const midShoulder=outer?shoulder:Math.max(shoulder,57+width(4)*1.5)+2
+  // A coat cut close still has to cover what is worn under it.
+  const midWidth=outer?Math.min(53+width(4)*3.5,jacketWidth-7):53+width(4)*3.5
+  // The chest follows the body width, so a wide shirt underneath cannot turn the sweater into an hourglass.
+  const midChest=Math.min(midShoulder-3,midWidth+4)
   const legX=32
   const bottom=short?379+length(1)*12:534+length(1)*7-(cuff?16:0)
   const legWidth=[21,17,20,26,24][trouser]+width(1)*1.8
@@ -344,13 +355,234 @@ function createMannequin(canvas,onlyGroup=null){
     ctx.restore()
    })
   }
+  // Ribbing is a solid knit trim: two-tone ticks read on pale and dark yarn alike.
+  function ribs(path,x1,x2,y1,y2){
+   ctx.save()
+   ctx.clip(new Path2D(path))
+   shape(cloth(knitColor,-midWidth,midWidth),`M${x1} ${y1} H${x2} V${y2} H${x1}Z`)
+   for(let x=x1+1.5;x<x2;x+=3.2){
+    shape('#08101c38',`M${x} ${y1} h1.1 V${y2} h-1.1Z`)
+    shape('#ffffff20',`M${x+1.1} ${y1} h.8 V${y2} h-.8Z`)
+   }
+   ctx.restore()
+   seam(`M${x1} ${y1} H${x2}`)
+  }
+  function band(path,size){
+   const line=new Path2D(path)
+   ctx.save()
+   ctx.lineWidth=size+1.6
+   ctx.strokeStyle='#131b2670'
+   ctx.stroke(line)
+   ctx.lineWidth=size
+   ctx.strokeStyle=knitColor
+   ctx.stroke(line)
+   ctx.setLineDash([1.1,2.1])
+   ctx.strokeStyle='#08101c42'
+   ctx.stroke(line)
+   ctx.lineDashOffset=-1.1
+   ctx.strokeStyle='#ffffff26'
+   ctx.stroke(line)
+   ctx.restore()
+  }
+  function button(x,y){
+   const pale=parseInt(knitColor.slice(3,5),16)>140
+   shape(pale?'#75604b':'#d8ccb6',`M${x-2.3} ${y} a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0`)
+   seam(`M${x-2.3} ${y} a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0`)
+  }
+  function midSleeves(){
+   const knit=mid!==5
+   const a=armX
+   const ease=width(4)*1.5
+   const end=knit?290:293
+   const rib=knit?15:13
+   const endWidth=(knit?12.5:12)+ease*.6
+   const left=a-endWidth,right=a+endWidth
+   const crown=Math.max(84,midShoulder+23+ease)
+   mirror(()=>{
+    if(knit&&[1,4,5,7].includes(shirt)){
+     const peek=`M${a-10.5} ${end-6} H${a+10.5} L${a+10} ${end+4} Q${a} ${end+7.5} ${a-10} ${end+4}Z`
+     fabric(0,cloth(top,a-12,a+12),peek,-9,[a,end])
+     seam(peek)
+    }
+    const sleeve=`M${midShoulder-12} 102 Q${crown-5} 104 ${crown} 138 L${a+15+ease} 204 Q${a+19+ease} 216 ${a+15+ease} 229 L${right+2} ${end-rib} L${right-(knit?1:0)} ${end} Q76 ${end+3} ${left+(knit?1:0)} ${end} L${left-(knit?3:2)} ${end-rib} L${a-17-ease} 211 L${midShoulder-6} 151Z`
+    fabric(4,cloth(knitColor,a-18,a+17),sleeve,-4,[70,88])
+    ctx.save()
+    ctx.clip(new Path2D(sleeve))
+    edge('M50 115 Q65 141 83 146 Q68 145 60 139 L64 210 L47 186Z')
+    highlight('M70 113 Q82 136 79 176 L74 139Z')
+    edge('M56 178 Q70 208 92 199 Q76 211 58 199 L76 218 L58 211Z')
+    highlight('M60 221 Q76 206 95 208 L88 213 Q73 213 60 221Z')
+    edge(`M94 ${end-34} Q73 ${end-25} 64 ${end-32} Q78 ${end-18} 93 ${end-27}Z`)
+    ctx.restore()
+    if(knit)ribs(sleeve,left-4,right+4,end-rib,end+6)
+    else{
+     ctx.save()
+     ctx.clip(new Path2D(sleeve))
+     const turn=`M48 ${end-rib} H100 V${end+8} H48Z`
+     if(printed(4))fabric(4,cloth(knitColor,a-18,a+17),turn,86,[a,end],.5)
+     edge(turn)
+     seam(`M48 ${end-rib} H100`)
+     ctx.restore()
+     button(a+5,end-6)
+    }
+    seam(sleeve)
+   })
+  }
+  function midLayer(){
+   const w=midWidth,S=midShoulder,c=midChest
+   const open=(mid===2||mid===5)&&!back&&!settings[4]?.close
+   const knit=mid!==5
+   const inset=knit?3:0
+   const armpit=mid===3?166:155
+   // Vest shoulders are narrow straps that leave the inner sleeve free.
+   const shoulderLine=s=>mid===3
+    ?`Q${s*30} 93 ${s*43} 99 Q${s*40} 143 ${s*c} ${armpit}`
+    :`Q${s*36} 94 ${s*S} 104 L${s*c} ${armpit}`
+   const side=s=>`${shoulderLine(s)} Q${s*(w-5)} 205 ${s*w} ${midHem-15} L${s*(w-inset)} ${midHem}`
+   // Front edge or neckline, as the right half from the neck point down.
+   const neck=back?'M-20 87 Q0 101 20 87'
+    :mid===0?'M-21 87 Q0 123 21 87'
+    :mid===4?'M-19 87 L0 119 L19 87'
+    :mid===2?'M-21 87 Q-15 126 0 163 Q15 126 21 87'
+    :mid===5?'M-19 87 L0 124 L19 87'
+    :'M-21 87 L0 141 L21 87'
+   const gap=mid===2?8:10
+   const front=s=>mid===2
+    ?`L${s*gap} ${midHem} L${s*gap} 166 Q${s*18} 124 ${s*21} 87`
+    :`L${s*gap} ${midHem} L${s*gap} 154 L${s*19} 87`
+   const n=back?20:mid===4||mid===5?19:21
+   const up=neck.replace(/^M\S+ \S+ /,'')
+   const body=open
+    ?[1,-1].map(s=>`M${s*n} 87 ${side(s)} Q${s*w/2} ${midHem+3} ${s*gap} ${midHem} ${front(s)}Z`).join(' ')
+    :`M${n} 87 ${side(1)} Q0 ${midHem+4} ${inset-w} ${midHem} L${-w} ${midHem-15} Q${5-w} 205 ${-c} ${armpit} ${mid===3?`Q-40 143 -43 99 Q-30 93 ${-n} 87`:`L${-S} 104 Q-36 94 ${-n} 87`} ${up}Z`
+   if(onlyGroup===4){
+    // Seen through the neck and an open front: the inside, which is never printed.
+    const inner=mid===3?38:c
+    const lining=`M-20 86 Q0 94 20 86 L${inner} 112 L${w-4} ${midHem-2} H${4-w} L${-inner} 112Z`
+    shape(cloth(knitColor,-w,w),lining)
+    edge(lining)
+    edge(lining)
+   }
+   if(sleeved&&!outer)midSleeves()
+   fabric(4,cloth(knitColor,-w,w),body)
+   ctx.save()
+   ctx.clip(new Path2D(body))
+   mirror(()=>{
+    edge(`M${c} 138 Q45 151 19 159 Q39 157 45 152 Q32 169 23 173 L${c} 161Z`)
+    highlight(`M${w-4} 195 Q29 222 15 224 L${w} 207Z`)
+    edge(`M${w} ${midHem-53} Q25 ${midHem-19} 5 ${midHem-22} Q30 ${midHem-12} ${w} ${midHem-39}Z`)
+   })
+   ctx.restore()
+   if(mid===0&&!back&&(buttonDown||shirt===2)&&shirt!==5&&onlyGroup!==4){
+    // The collar points are tucked under the neckline.
+    mirror(()=>{
+     const collar='M15.5 86 L20 92 L10 101 L1 99Z'
+     fabric(0,cloth(top,0,30),collar,32,[16,86])
+     seam(collar)
+    })
+   }
+   mirror(s=>{
+    if(mid!==3)seam(`M${S-7} 102 Q${c-9} 128 ${c} ${armpit} Q${w-3} 180 ${w-3} 200`)
+    seam(`M${n} 87 ${side(1)}`)
+   })
+   if(knit){
+    ribs(body,-w-2,w+2,midHem-15,midHem+6)
+   }else{
+    seam(`M${-w} ${midHem-6} Q0 ${midHem-2} ${w} ${midHem-6}`)
+    if(back)seam(`M${-c} 128 Q0 138 ${c} 128 M0 135 V${midHem-7}`)
+   }
+   if(mid===3){
+    mirror(()=>band(`M43 100 Q40 143 ${c-2} ${armpit}`,5))
+    band(neck,6)
+   }else if(mid===0||mid===1||back&&mid<3){
+    band(neck,mid===0?7:6)
+   }else if(mid===2){
+    if(open){
+     for(const s of [-1,1])band(`M${s*21} 87 Q${s*18} 124 ${s*(gap+3)} 166 L${s*(gap+3)} ${midHem}`,7)
+    }else{
+     band(neck,7)
+     band(`M0 162 V${midHem}`,9)
+    }
+    const x=open?-gap-3:0
+    for(let y=open?172:171;y<midHem-4;y+=23)button(x,y)
+    if(open)for(let y=172;y<midHem-4;y+=23)seam(`M${gap+3} ${y-3} v6`)
+    mirror(()=>{
+     seam(`M22 ${midHem-45} H42`)
+     edge(`M22 ${midHem-45} H42 v3 H22Z`)
+    })
+   }else if(mid===4){
+    if(back){
+     band('M-20 85 Q0 98 20 85',10)
+    }else{
+     const zip=165
+     shape(cloth(knitColor,-7,7),`M-4.5 117 H4.5 V${zip} H-4.5Z`)
+     seam(`M-4.5 119 V${zip} H4.5 V119`)
+     seam(`M0 119 V${zip-3}`)
+     mirror(()=>{
+      const flap='M16 80 Q26 85 31 97 L25 112 L1 120 Q13 105 16 80Z'
+      shape(cloth(knitColor,0,30),flap)
+      edge('M16 80 Q13 105 1 120 L9 118 Q19 103 21 84Z')
+      ctx.save()
+      ctx.clip(new Path2D(flap))
+      band('M31 97 L25 112 L1 120',9)
+      ctx.restore()
+      seam(flap)
+     })
+     shape('#c4c7ca',`M-1.6 118 h3.2 l.8 11 h-4.8Z`)
+     seam('M-1.6 118 h3.2 l.8 11 h-4.8Z')
+    }
+   }else if(back){
+    const collar='M-21 84 Q0 93 21 84 L25 95 Q0 106 -25 95Z'
+    fabric(4,cloth(knitColor,-25,25),collar,90,[0,84])
+    edge(collar)
+    seam(collar)
+   }else{
+    const x=open?gap:-4
+    if(open){
+     seam(`M${gap+8} 148 V${midHem} M${-gap-8} 148 V${midHem}`)
+    }else{
+     seam(`M-4 124 V${midHem} M4 124 V${midHem}`)
+    }
+    for(let y=open?163:135;y<midHem-6;y+=27){
+     button(open?-gap-4:0,y)
+     if(open)seam(`M${x+4} ${y-3} v6`)
+    }
+    mirror(()=>{
+     const pocket='M19 142 H45 V174 L32 179 L19 174Z'
+     fabric(4,cloth(knitColor,19,45),pocket,0,[32,142])
+     seam(pocket)
+     const flap='M19 142 H45 V151 L32 156 L19 151Z'
+     edge(flap)
+     seam(flap)
+     highlight('M19 142 H45 v1.5 H19Z M19 151 L32 156 L45 151 v1.4 L32 157.4 L19 152.4Z')
+     button(32,150)
+     const collar='M17 83 L36 97 L29 120 L15 104Z'
+     fabric(4,cloth(knitColor,10,36),collar,28,[17,83])
+     highlight(collar)
+     seam(collar)
+     seam('M33 100 L28 113')
+    })
+   }
+  }
   if(onlyGroup===1||onlyGroup===2)return
-  if(!outer)sleeves(top,rollable||shirt===3||shirt===7,rollable&&settings[0]?.roll)
-  if(onlyGroup!==3){
+  if(!outer&&!sleeved&&onlyGroup!==4)sleeves(top,rollable||shirt===3||shirt===7,rollable&&settings[0]?.roll)
+  function coatClip(){
+   ctx.clip(new Path2D(`M${-shoulder+3} 76 H${shoulder-3} V${jacketHem} H${-shoulder+3}Z M-130 ${jacketHem} H130 V600 H-130Z`))
+  }
+  if(onlyGroup!==3&&onlyGroup!==4){
   const waist=tuck?thigh:topWidth
   if(outer){
    ctx.save()
-   ctx.clip(new Path2D(`M${-shoulder+3} 76 H${shoulder-3} V${jacketHem} H${-shoulder+3}Z M-130 ${jacketHem} H130 V600 H-130Z`))
+   coatClip()
+  }
+  if(mid!==null){
+   ctx.save()
+   // A wide shirt stays inside the mid layer's sides; a vest leaves its shoulders showing.
+   const w=midWidth,c=midChest
+   const reach=mid===3?100:midShoulder
+   const armpit=mid===3?166:155
+   const under=mid===3?armpit:104
+   ctx.clip(new Path2D(`M${-reach} 40 H${reach} V${under} L${c} ${armpit} Q${w-5} 205 ${w-2} ${midHem-15} L${w-3} 600 H${3-w} L${2-w} ${midHem-15} Q${5-w} 205 ${-c} ${armpit} L${-reach} ${under}Z`))
   }
   const chest=shoulder-3
   const neck=shirt===8&&!back?'L0 118 L16 88':'Q0 108 16 88'
@@ -409,7 +641,18 @@ function createMannequin(canvas,onlyGroup=null){
    fabric(0,printed(0)?cloth(top,-19,19):top,'M-19 79 H19 V103 H-19Z')
    edge('M-19 81 H19 V97 H-19Z')
   }else seam('M-18 91 Q0 110 18 91')
+  if(mid!==null)ctx.restore()
   if(outer)ctx.restore()
+  }
+  if(mid!==null){
+   ctx.save()
+   if(outer){
+    coatClip()
+    // Only the neck may stand above the coat's shoulder line.
+    ctx.clip(new Path2D(`M-17 60 H17 V90 Q${shoulder-16} 96 ${shoulder} 106 V600 H${-shoulder} V106 Q${16-shoulder} 96 -17 90Z`))
+   }
+   midLayer()
+   ctx.restore()
   }
   if(outer){
    sleeves(coat,true)
@@ -542,18 +785,18 @@ function createMannequin(canvas,onlyGroup=null){
 // Reuse the same garment outlines in the wardrobe, without the body or other layers.
 function garmentPreview(group,cut,color,pattern='plain'){
  const sheet=document.createElement('canvas')
- const bounds=[[79,298],[235,537],[485,572],[84,359]][group]
+ const bounds=[[79,298],[235,537],[485,572],[84,359],[79,298]][group]
  const span=Math.max(220,bounds[1]-bounds[0])
  const center=(bounds[0]+bounds[1])/2
  sheet.width=520
  sheet.height=1200
  const model=createMannequin(sheet,group)
- const colors=Array.from({length:4},()=>[color,color])
- const cuts=[0,0,0,0]
+ const colors=Array.from({length:5},()=>[color,color])
+ const cuts=[0,0,0,0,0]
  cuts[group]=cut
  const patterns=[]
  patterns[group]=pattern
- model.paint([0,0,0,Number(group===3)],colors,{},cuts,patterns)
+ model.paint([0,0,0,Number(group===3),Number(group===4)],colors,{},cuts,patterns)
  const image=document.createElement('canvas')
  image.width=image.height=192
  const size=group===2?180:group===1&&cut===4?190:span+8
