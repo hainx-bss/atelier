@@ -266,7 +266,7 @@ function changeView(back){
 }
 function downloadLook(){
  const link=document.createElement('a')
- link.download='phoi-do.png'
+ link.download='atelier.png'
  link.href=model.canvas.toDataURL()
  link.click()
 }
