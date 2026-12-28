@@ -162,11 +162,11 @@ function section(id,title){
 }
 
 // Static part, built now: closet.js reads #favorite while it loads.
-const harmonyBar=make('div','chips ideas__harmony')
+const harmonyBar=make('div','segmented ideas__harmony')
 harmonyBar.setAttribute('role','group')
 harmonyBar.setAttribute('aria-label','Kiểu phối')
 for(const [value,label] of harmonies){
- const chip=make('button','chip',label)
+ const chip=make('button','',label)
  chip.type='button'
  chip.dataset.harmony=value
  chip.dataset.key='harmony-'+value
@@ -251,7 +251,6 @@ function slotIdeas(g){
  const pattern=current&&current.color!=='transparent'?current.pattern||'plain':'plain'
  const found=[]
  for(const [label,hex] of style.colors){
-  if(current&&current.color.toLowerCase()===hex.toLowerCase())continue
   const piece=describe(hex,pattern,style.cut,g)
   const result=judge([...others,piece])
   if(result.veto)continue
@@ -297,37 +296,39 @@ function tryColor(g,style,idea){
 }
 
 function renderSlotIdeas(g){
- ideaList.replaceChildren()
- if(suggestionLocks[g]){
-  ideaHint.textContent='Đang khóa '+nouns[g]+'. Mở khóa ở ô '+groups[g]+' để thử màu khác.'
-  return
- }
- const {style,ideas}=slotIdeas(g)
+ const locked=suggestionLocks[g]
+ const {style,ideas}=locked?{ideas:[]}:slotIdeas(g)
  if(!ideas.length){
-  ideaHint.textContent=harmony==='all'?'Chưa có màu nào hợp. Đổi món khác rồi thử lại.':'Kiểu này không có màu đúng cách phối đã chọn. Chọn Tất cả để xem thêm.'
+  ideaHint.textContent=locked?'Đang khóa '+nouns[g]+'. Mở khóa ở ô '+groups[g]+' để thử màu khác.'
+   :harmony==='all'?'Chưa có màu nào hợp. Đổi món khác rồi thử lại.':'Kiểu này không có màu đúng cách phối đã chọn. Chọn Tất cả để xem thêm.'
+  ideaList.replaceChildren()
   return
  }
- ideaHint.textContent=style.name+'. Chạm để thử, phom và các món khác giữ nguyên.'
- for(const idea of ideas){
+ const worn=wornItem(g)?.color.toLowerCase()
+ ideaHint.textContent=style.name+'. Chạm một màu để thử, các món khác giữ nguyên.'
+ ideaList.replaceChildren(...ideas.map(idea=>{
   const row=make('li')
   const button=make('button','colorIdea')
   button.type='button'
   button.dataset.key='color-'+g+'-'+idea.hex
+  const chosen=idea.hex.toLowerCase()===worn
+  button.setAttribute('aria-pressed',String(chosen))
+  button.setAttribute('aria-label',idea.label+(idea.owned?', có trong tủ':'')+'. '+idea.reason)
+  button.title=idea.reason
   const chip=make('span','colorIdea__chip')
   chip.style.background=idea.hex
-  const text=make('span','colorIdea__text')
-  const name=make('span','colorIdea__name',idea.label)
+  button.append(chip,make('span','colorIdea__name',idea.label))
   if(idea.owned){
    const owned=make('span','colorIdea__owned')
-   owned.append(icon('hanger'),'Có trong tủ')
-   name.append(owned)
+   owned.append(icon('hanger'))
+   button.append(owned)
   }
-  text.append(name,make('span','colorIdea__why',idea.reason))
-  button.append(chip,text)
+  // One line of advice, for the colour on the body, in a space that is always there.
+  if(chosen)ideaHint.textContent=style.name+' '+idea.label.toLowerCase()+': '+idea.reason.charAt(0).toLowerCase()+idea.reason.slice(1)+'.'
   button.onclick=()=>tryColor(g,style,idea)
   row.append(button)
-  ideaList.append(row)
- }
+  return row
+ }))
 }
 
 // --- Whole outfits from owned pieces ---
@@ -348,7 +349,7 @@ function slotChoices(g,limit){
  }
  const all=colors[g].map((hex,i)=>({index:i,piece:hex==='transparent'?null:describe(hex,itemMeta[g][i].pattern||'plain',itemMeta[g][i].cut,g),liked:!!itemMeta[g][i].favorite}))
  if(all.length<=limit)return all
- const merit=c=>(c.liked?.3:0)+(c.piece?favoriteBonus(c.piece.hex)+(c.piece.neutral?.05:0):.1)+(c.index===selected[g]?.2:0)
+ const merit=c=>(c.liked?.3:0)+(c.piece?favoriteBonus(c.piece.hex)+(c.piece.neutral?.05:0):.1)
  all.sort((a,b)=>merit(b)-merit(a))
  const picked=[],seen=new Set()
  for(const c of all){
@@ -362,13 +363,11 @@ function outfitIdeas(){
  const limits=choiceLimits()
  const choices=limits.map((limit,g)=>slotChoices(g,limit))
  const results=[]
- const onBody=Object.keys(trials).some(g=>!suggestionLocks[g])?null:selected.join()
  const sets=choices.reduce((list,options)=>list.flatMap(set=>options.map(option=>[...set,option])),[[]])
  for(const set of sets){
   // A knit over the turtleneck is only shown when the user holds both.
   if(clashes(set[0].piece,set[4].piece)&&!(set[0].locked&&set[4].locked))continue
   const outfit=set.map(x=>x.index)
-  if(outfit.join()===onBody)continue
   const result=judge(set.map(x=>x.piece).filter(Boolean))
   if(result.veto||(harmony!=='all'&&!result.tags[harmony]))continue
   let rank=result.rank
@@ -420,9 +419,10 @@ function saveIdea(outfit){
  announce(known?'Bộ này đã lưu trước đó.':'Đã lưu bộ.',{label:'Xem',action:()=>saved.showModal()})
 }
 function renderOutfitIdeas(){
- outfitList.replaceChildren()
  const ideas=outfitIdeas()
- if(!ideas.length){
+ const rows=[]
+ const onBody=Object.keys(trials).some(g=>!suggestionLocks[g])?'':selected.join()
+ if(!ideas.some(idea=>idea.outfit.join()!==onBody)){
   const row=make('li','empty')
   const locked=suggestionLocks.some(Boolean)
   row.append(make('p','',harmony!=='all'?'Tủ chưa có bộ nào đúng cách phối đã chọn. Chọn Tất cả hoặc thêm món.':locked?'Không còn bộ khác với các món đang khóa. Mở khóa bớt hoặc thêm món.':'Tủ chưa đủ món để ghép bộ khác.'))
@@ -431,7 +431,7 @@ function renderOutfitIdeas(){
   more.dataset.key='ideas-more'
   more.onclick=()=>showPanel('catalog')
   row.append(more)
-  outfitList.append(row)
+  outfitList.replaceChildren(row)
   return
  }
  ideas.forEach(({outfit,result},i)=>{
@@ -445,8 +445,11 @@ function renderOutfitIdeas(){
   wear.setAttribute('aria-label','Mặc bộ '+(i+1)+': '+items.join(', ')+'. '+why)
   const figure=make('img','outfitIdea__figure')
   figure.alt=''
+  figure.decoding='sync'
   figure.src=lookImage(look,240)
-  wear.append(figure,make('span','outfitIdea__why',why),make('span','outfitIdea__items',items.join(' · ')))
+  wear.setAttribute('aria-pressed',String(outfit.join()===onBody))
+  wear.title=items.join(' · ')+'. '+why
+  wear.append(figure,make('span','outfitIdea__items',items.join(' · ')))
   wear.onclick=()=>{
    apply(outfit)
    announce('Đã mặc bộ gợi ý.')
@@ -459,8 +462,9 @@ function renderOutfitIdeas(){
   keep.append(icon('bookmark'))
   keep.onclick=()=>saveIdea(outfit)
   row.append(wear,keep)
-  outfitList.append(row)
+  rows.push(row)
  })
+ outfitList.replaceChildren(...rows)
 }
 
 // Cheap to call often: nothing is computed while hidden or when nothing relevant changed.

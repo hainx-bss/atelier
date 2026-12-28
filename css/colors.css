@@ -1,97 +1,102 @@
 /* The "Gợi ý màu" panel. Controls come from ui.css; this file only lays the panel out.
    Garment colours (chips, dots, little mannequins) are set by script. */
+/* Every row has a fixed size, so changing a piece or a harmony never moves the page. */
 #colorsPanel { display: grid; gap: var(--ds-space-24); min-width: 0; padding-block-start: var(--ds-space-12) }
-@media (max-width: 420px) {
-  .ideas__harmony { gap: var(--ds-space-4) }
-  .ideas__harmony .chip { flex: 1 1 auto; padding-inline: var(--ds-space-8) }
-}
+.ideas__harmony { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.ideas__harmony button { padding-inline: var(--ds-space-4) }
+@media (max-width: 760px) { .ideas__harmony button { padding-inline: 0; font: var(--ds-text-label-md); letter-spacing: normal } }
 .ideas { display: grid; gap: var(--ds-space-8); min-width: 0 }
 .ideas__hint { color: var(--ds-color-text-secondary) }
+/* Room for the longest advice: three lines on a phone, two beside the mannequin. */
+#slotIdeasTitle + .ideas__hint { block-size: 3lh; overflow: hidden }
 
+/* Always two rows of four colours. */
 .colorIdeas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ds-space-96) * 2.5)), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, var(--ds-space-96));
   gap: var(--ds-space-8);
 }
 .colorIdea {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-12);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2lh;
+  gap: var(--ds-space-4);
   width: 100%;
   height: 100%;
-  min-height: var(--ds-space-64);
-  padding: var(--ds-space-8);
+  padding: var(--ds-space-4);
   border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
-  border-radius: var(--ds-radius-container);
+  border-radius: var(--ds-radius-control);
   background: var(--ds-color-surface-raised);
-  text-align: start;
+  font: var(--ds-text-body-sm);
+  text-align: center;
   transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
 }
-.colorIdea:hover { border-color: var(--ds-color-border-strong) }
-.colorIdea:active { background: var(--ds-color-bg-neutral-subtle) }
+.colorIdea:hover, .outfitIdea__wear:hover { border-color: var(--ds-color-border-strong) }
+.colorIdea:active, .outfitIdea__wear:active { background: var(--ds-color-bg-neutral-subtle) }
+.colorIdea[aria-pressed="true"], .outfitIdea__wear[aria-pressed="true"] { border-color: var(--ds-color-border-focus); background: var(--ds-color-bg-accent-subtle) }
 .colorIdea__chip {
-  flex-shrink: 0;
-  width: var(--ds-space-48);
-  height: var(--ds-space-48);
   border: var(--ds-border-width-1) solid var(--ds-color-border-strong);
   border-radius: var(--ds-radius-control-sm);
   forced-color-adjust: none;
 }
-.colorIdea__text { display: grid; gap: var(--ds-space-2); min-width: 0 }
-.colorIdea__name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--ds-space-8);
-  font: var(--ds-text-title-sm);
-}
+.colorIdea__name { overflow: hidden; align-self: center; max-block-size: 2lh }
 .colorIdea__owned {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-4);
+  position: absolute;
+  inset-block-start: var(--ds-space-8);
+  inset-inline-end: var(--ds-space-8);
+  display: grid;
+  padding: var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-raised);
   color: var(--ds-color-text-accent);
-  font: var(--ds-text-label-md);
 }
 .colorIdea__owned .icon { width: var(--ds-size-icon-sm); height: var(--ds-size-icon-sm) }
-.colorIdea__why { color: var(--ds-color-text-secondary) }
 
+/* Always six places: two by three on a phone, three by two on wider screens. */
 .outfitIdeas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ds-space-96) + var(--ds-space-40))), 1fr));
-  gap: var(--ds-space-12);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, calc(var(--ds-space-96) * 2.5));
+  gap: var(--ds-space-8);
 }
 .outfitIdeas > .empty { grid-column: 1 / -1 }
-.outfitIdea { position: relative; display: grid; min-width: 0 }
+.outfitIdea { position: relative; min-width: 0 }
 .outfitIdea__wear {
   display: grid;
-  align-content: start;
-  justify-items: center;
+  grid-template-rows: minmax(0, 1fr) 2lh;
   gap: var(--ds-space-6);
-  min-width: 0;
+  width: 100%;
+  height: 100%;
   padding: var(--ds-space-8);
   border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
   border-radius: var(--ds-radius-container);
   background: var(--ds-color-surface-raised);
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-body-sm);
   text-align: center;
   transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
 }
-.outfitIdea__wear:hover { border-color: var(--ds-color-border-strong) }
-.outfitIdea__wear:active { background: var(--ds-color-bg-neutral-subtle) }
 .outfitIdea__figure {
   width: 100%;
-  height: calc(var(--ds-space-96) * 2);
-  padding-block: var(--ds-space-8);
+  height: 100%;
+  min-height: 0;
+  padding-block: var(--ds-space-4);
   border-radius: var(--ds-radius-control-sm);
   background: var(--ds-color-surface-sunken);
   object-fit: contain;
 }
-.outfitIdea__why { font: var(--ds-text-emphasized-body-sm) }
-.outfitIdea__items { color: var(--ds-color-text-secondary); font: var(--ds-text-body-sm) }
+.outfitIdea__items { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
 .outfitIdea__save {
   position: absolute;
   inset-block-start: var(--ds-space-12);
   inset-inline-end: var(--ds-space-12);
 }
+@media (min-width: 761px) {
+  #slotIdeasTitle + .ideas__hint { block-size: 2lh }
+  .outfitIdeas { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, calc(var(--ds-space-96) * 2.5)) }
+}
+@media (min-width: 1100px) { #slotIdeasTitle + .ideas__hint { block-size: 1lh } }
 
 .favoriteColors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-4) }
 .favoriteColors__item {
