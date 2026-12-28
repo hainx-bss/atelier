@@ -25,16 +25,17 @@ function createMannequin(canvas,onlyGroup=null){
   const skin='#d5b69d'
   const hem=tuck?248:276+length(0)*12
   const jacketHem=[284,258,354][jacket]+length(3)*12
-  const topWidth=55+width(0)*5+(shirt===3?4:0)
-  const jacketWidth=68+width(3)*5
-  const shoulder=outer?jacketWidth:topWidth
-  const armX=shoulder+17
-  const legX=31
-  const bottom=short?383+length(1)*12:524+length(1)*8-(cuff?16:0)
-  const legWidth=Math.min(29,[24,19,22,28,26][trouser]+width(1)*2)
-  const thigh=51+width(1)*2
-  const shoeWidth=20+width(2)*2
-  const toe=66+length(2)*5
+  const topWidth=52+width(0)*4+(shirt===3?3:0)
+  const jacketWidth=59+width(3)*4
+  const shoulder=outer?61+width(3)*1.5:57+width(0)*1.5
+  // The elbows and wrists stay fixed when the garment gains ease.
+  const armX=76
+  const legX=32
+  const bottom=short?379+length(1)*12:534+length(1)*7-(cuff?16:0)
+  const legWidth=[21,17,20,26,24][trouser]+width(1)*1.8
+  const thigh=49+width(1)*1.6
+  const shoeWidth=17+width(2)*1.4
+  const toe=64+length(2)*4
   ctx.setTransform(2,0,0,2,260,0)
   ctx.clearRect(-130,0,260,600)
   function shape(color,path){
@@ -50,6 +51,9 @@ function createMannequin(canvas,onlyGroup=null){
    for(const [at,n] of [[0,-.19],[.18,-.04],[.38,.09],[.62,0],[.83,-.06],[1,-.24]])fill.addColorStop(at,tint(n))
    return fill
   }
+  function highlight(path){
+   shape('#ffffff18',path)
+  }
   function seam(path){
    ctx.strokeStyle='#131b265c'
    ctx.lineWidth=1.15
@@ -59,7 +63,7 @@ function createMannequin(canvas,onlyGroup=null){
    for(const side of [-1,1]){
     ctx.save()
     ctx.scale(side,1)
-    draw()
+    draw(side)
     ctx.restore()
    }
   }
@@ -96,45 +100,51 @@ function createMannequin(canvas,onlyGroup=null){
    shape('#925b49aa','M-7 61 Q0 59 7 61 Q0 64 -7 61Z')
   }
   }
-  mirror(()=>{
-   if(onlyGroup===null)shape(cloth(skin,10,51),'M12 326 H50 L46 398 Q52 426 43 459 L41 538 H20 L19 477 Q12 432 17 408Z')
+  mirror(side=>{
+   if(onlyGroup===null){
+    const exposed=short?'M12 310 H48 Q48 375 44 402 C46 418 51 441 44 470 Q40 503 40 541 H22 Q23 495 16 457 Q12 433 18 403Z':'M22 469 H42 L40 541 H23Z'
+    shape(cloth(skin,10,51),exposed)
+   }
    if(onlyGroup===null||onlyGroup===2){
    const high=shoe>=2
-   const upper=shoe===3?489:high?510:535
+   const upper=shoe===3?487:high?508:529
    const heel=legX-shoeWidth
    const outside=legX+shoeWidth
    const tip=back?outside:toe
    const sole=shoe===1||shoe===3?'#36342f':'#e9e7e2'
    const leather=cloth(shoes,heel,tip)
-   const upperPath=`M${heel} ${upper} Q${legX} ${upper+3} ${outside} ${upper} L${outside} 535 Q${tip-3} 542 ${tip} 551 Q${tip+1} 558 ${tip-5} 561 L${heel+2} 561 Q${heel-2} 552 ${heel} ${upper}Z`
+   const upperPath=`M${heel} ${upper} Q32 ${upper+6} ${outside} ${upper} L${outside} 534 C${outside+1} 544 ${tip+2} 545 ${tip} 559 Q36 565 ${heel} 560 Q${heel-2} 552 ${heel} ${upper}Z`
    shape(leather,upperPath)
-   shape(sole,`M${heel} 556 Q${legX} 559 ${tip} 555 L${tip} 563 Q${tip-5} 569 ${heel+2} 567Z`)
-   seam(`M${heel} 556 Q${legX} 559 ${tip} 555`)
+   shape(sole,`M${heel} 557 Q35 562 ${tip} 556 L${tip} 563 Q${tip-4} 570 ${heel+1} 566Z`)
+   seam(`M${heel} 557 Q35 562 ${tip} 556`)
    if(!back){
+    seam(`M${heel+3} 537 Q32 555 ${tip-2} 553`)
     if(shoe===1){
-     seam(`M${heel+4} 539 Q${legX} 552 ${tip-6} 550`)
-     shape('#ffffff36',`M${heel+4} 538 L${outside} 537 L${outside+3} 543 H${heel+4}Z`)
+     highlight(`M${heel+4} 538 L${outside} 537 L${outside+3} 543 H${heel+4}Z`)
     }else{
-     seam(`M${heel+3} 538 Q${legX+9} 548 ${tip-4} 544`)
-     for(let y=538;y<=549;y+=4)seam(`M${legX-8} ${y} l17 -2`)
+     for(let y=538;y<=549;y+=4)seam(`M${27+(y-538)*.6} ${y} l14 -3`)
+     edge(`M${heel} 539 L25 544 L33 556 L${heel} 553Z`)
     }
    }
    }
    if(onlyGroup===null||onlyGroup===1){
    const inner=legX-legWidth
    const outerLeg=legX+legWidth
-   const crease=trouser===3?2:5
+   const knee=trouser===3?legWidth:Math.max(19,legWidth+2)
    const pantPath=short
-    ?`M0 242 H${thigh} Q${thigh+5} 274 ${thigh+3} 310 L${outerLeg} ${bottom} Q32 ${bottom+4} ${inner} ${bottom} L${inner} 347 Q${inner} 334 0 328Z`
-    :`M0 242 H${thigh} Q${thigh+4} 272 ${thigh+2} 299 Q${outerLeg+crease} 365 ${outerLeg+2} 407 L${outerLeg} ${bottom} Q32 ${bottom+4} ${inner} ${bottom} L${inner-1} 407 Q${inner} 355 0 328Z`
+    ?`M0 242 H${thigh} Q${thigh+6} 274 ${thigh+5} 310 L${outerLeg} ${bottom} Q32 ${bottom+4} ${inner} ${bottom} L0 306Z`
+    :`M0 242 H${thigh} Q${thigh+7} 271 ${thigh+6} 303 C${thigh+5} 349 ${32+knee} 373 ${32+knee} 407 Q${outerLeg+3} 425 ${outerLeg} ${bottom-22} L${outerLeg+1} ${bottom-10} L${outerLeg} ${bottom} Q32 ${bottom+5} ${inner} ${bottom} L${inner+1} ${bottom-14} Q${inner-1} 458 ${32-knee} 410 Q${32-knee-2} 347 0 306Z`
    shape(cloth(pants,inner,outerLeg),pantPath)
    ctx.save()
    ctx.clip(new Path2D(pantPath))
-   edge(`M${thigh} 272 Q40 310 18 323 Q40 318 ${thigh} 297Z`)
-   edge(`M${inner} 338 Q25 359 45 367 Q21 364 ${inner} 353Z`)
+   shape('#101a2310',`M0 293 Q20 301 45 289 Q25 304 12 303 L19 366 L0 320Z`)
+   shape('#ffffff0c',`M${thigh} 286 Q36 303 18 315 Q37 312 ${thigh} 291Z`)
    if(!short){
-    edge(`M${outerLeg} 396 Q40 408 18 402 Q37 416 ${outerLeg} 406Z`)
+    const kneeY=side===1?402:391
+    edge(`M${outerLeg} ${kneeY} q-9 9 -27 11 q14 3 27 -5Z`)
+    shape('#ffffff0c',`M${inner} ${kneeY+21} q9 -7 26 -9 q-11 5 -26 11Z`)
     edge(`M${inner} ${bottom-32} Q34 ${bottom-12} ${outerLeg} ${bottom-21} Q30 ${bottom-8} ${inner} ${bottom-18}Z`)
+    shape('#ffffff10',`M${inner} ${bottom-9} Q32 ${bottom-22} ${outerLeg} ${bottom-15} Q33 ${bottom-14} ${inner} ${bottom-5}Z`)
    }
    ctx.restore()
    if(short)seam(`M${inner} ${bottom-6} Q32 ${bottom-2} ${outerLeg} ${bottom-6}`)
@@ -147,9 +157,8 @@ function createMannequin(canvas,onlyGroup=null){
    if(!back)seam(`M${thigh-6} 253 Q${thigh-11} 278 28 279`)
    }
    if(onlyGroup!==null)return
-   const a=armX
-   shape(cloth(skin,a-14,a+14),`M${a-13} 135 H${a+13} Q${a+10} 176 ${a+13} 203 Q${a+11} 246 ${a+8} 288 Q${a+16} 303 ${a+10} 320 Q${a+7} 331 ${a+3} 327 L${a-1} 323 L${a-5} 316 L${a-7} 305 L${a-10} 312 Q${a-16} 311 ${a-8} 289 L${a-13} 213 Q${a-10} 181 ${a-13} 135Z`)
-   seam(`M${a+4} 324 l3 -14 M${a} 320 l2 -12`)
+   shape(cloth(skin,armX-14,armX+14),'M55 131 Q78 122 82 155 L87 206 C93 225 84 260 83 287 Q92 305 84 320 Q80 331 77 327 L73 323 L70 314 L69 303 Q65 318 62 309 L68 287 Q69 257 62 222 L60 192Z')
+   seam('M79 325 Q83 320 83 308 M74 322 L77 307 M68 288 Q75 291 82 288')
   })
   if(onlyGroup===null||onlyGroup===1){
   shape(cloth(pants,-thigh,thigh),`M${-thigh} 242 H${thigh} V255 H${-thigh}Z`)
@@ -161,31 +170,46 @@ function createMannequin(canvas,onlyGroup=null){
    const rib=long?12:6
    mirror(()=>{
     const a=armX
-    const sleeve=`M${shoulder-13} 105 Q${a+10} 109 ${a+14} 137 Q${a+18} 160 ${a+15} ${end} Q${a} ${end+4} ${a-15} ${end} Q${a-12} 171 ${shoulder-4} 156Z`
-    shape(cloth(color,a-15,a+15),sleeve)
-    edge(`M${a+12} 146 Q${a+6} 159 ${a-9} 170 Q${a+9} 165 ${a+12} 146Z`)
+    const ease=width(outer?3:0)*1.5
+    const endWidth=(rolled?15:long?12:17)+ease
+    const left=a-endWidth,right=a+endWidth
+    const crown=Math.max(84,shoulder+23+ease)
+    const sleeve=rolled
+     ?`M${shoulder-12} 102 Q${crown-5} 104 ${crown} 138 L${right+1} 207 L${right} 224 Q76 228 ${left} 224 L${left-1} 208 L${shoulder-6} 151Z`
+     :long
+     ?`M${shoulder-12} 102 Q${crown-5} 104 ${crown} 138 L${a+15+ease} 204 Q${a+19+ease} 216 ${a+15+ease} 229 L${right+2} ${end-rib} L${right} ${end} Q76 ${end+4} ${left} ${end} L${left-3} ${end-rib} L${a-17-ease} 211 L${shoulder-6} 151Z`
+     :`M${shoulder-12} 101 Q${crown-4} 102 ${crown} 130 L${right} ${end-5} Q73 ${end+3} ${left-4} ${end} L${shoulder-9} 146Z`
+    shape(cloth(color,a-18,a+17),sleeve)
+    ctx.save()
+    ctx.clip(new Path2D(sleeve))
+    edge('M50 115 Q65 141 83 146 Q68 145 60 139 L64 210 L47 186Z')
+    highlight('M70 113 Q82 136 79 176 L74 139Z')
     if(long){
-     edge(`M${a-12} 184 Q${a+1} 205 ${a+14} 198 Q${a} 214 ${a-12} 194Z`)
-     edge(`M${a+14} ${end-32} Q${a} ${end-30} ${a-10} ${end-22} Q${a+1} ${end-24} ${a+14} ${end-23}Z`)
+     edge('M56 178 Q70 208 92 199 Q76 211 58 199 L76 218 L58 211Z')
+     highlight('M60 221 Q76 206 95 208 L88 213 Q73 213 60 221Z')
+     edge(`M94 ${end-34} Q73 ${end-25} 64 ${end-32} Q78 ${end-18} 93 ${end-27}Z`)
     }
-    edge(`M${a-15} ${end-rib} H${a+15} V${end} Q${a} ${end+4} ${a-15} ${end}Z`)
-    seam(`M${a-15} ${end-rib} Q${a} ${end-rib+4} ${a+15} ${end-rib}`)
+    edge(`M48 ${end-rib} H100 V${end+4} H48Z`)
+    seam(`M48 ${end-rib} Q76 ${end-rib+4} 98 ${end-rib-3}`)
+    ctx.restore()
    })
   }
   if(onlyGroup===1||onlyGroup===2)return
   if(!outer)sleeves(top,shirt===1||shirt===3,shirt===1&&settings[0]?.roll)
   if(onlyGroup!==3){
-  const waist=tuck?thigh-2:topWidth
+  const waist=tuck?thigh:topWidth
   if(outer){
    ctx.save()
    ctx.clip(new Path2D(`M${-shoulder+3} 76 H${shoulder-3} V${jacketHem} H${-shoulder+3}Z M-130 ${jacketHem} H130 V600 H-130Z`))
   }
-  const topShape=`M-16 88 Q0 101 16 88 L${topWidth} 105 L${topWidth-4} 157 L${waist} ${hem} H${-waist} L${4-topWidth} 157 L${-topWidth} 105Z`
+  const chest=shoulder-3
+  const topShape=`M-16 88 Q0 108 16 88 Q34 96 ${shoulder} 104 L${chest} 155 Q${waist-5} 202 ${waist} ${hem-9} L${waist-1} ${hem} Q0 ${hem+5} ${1-waist} ${hem} L${-waist} ${hem-9} Q${5-waist} 202 ${-chest} 155 L${-shoulder} 104 Q-34 96 -16 88Z`
   shape(cloth(top,-topWidth,topWidth),topShape)
   ctx.save()
   ctx.clip(new Path2D(topShape))
   mirror(()=>{
-   edge(`M${topWidth} 149 Q34 173 9 185 Q40 177 ${topWidth} 164Z`)
+   edge(`M${chest} 138 Q45 151 19 159 Q39 157 45 152 Q32 169 23 173 L${chest} 161Z`)
+   highlight(`M${waist-4} 195 Q29 222 15 224 L${waist} 207Z`)
    edge(`M${waist} ${hem-53} Q25 ${hem-19} 5 ${hem-22} Q30 ${hem-12} ${waist} ${hem-39}Z`)
   })
   ctx.restore()
@@ -208,21 +232,30 @@ function createMannequin(canvas,onlyGroup=null){
   }
   if(outer){
    sleeves(coat,true)
-   const gap=back||settings[3]?.close?0:23
+   const gap=back||settings[3]?.close?0:21
    const w=shoulder
-   const lower=jacket===1?w-6:jacket===2?w+5:w
+   const lower=jacket===1?jacketWidth-6:jacket===2?jacketWidth+6:jacketWidth
    if(onlyGroup===3){
     shape(cloth(coat,-w,w),`M-20 90 Q0 102 20 90 L${w-3} 110 L${lower-2} ${jacketHem} H${2-lower} L${3-w} 110Z`)
     edge(`M-20 90 Q0 102 20 90 L${w-3} 110 L${lower-2} ${jacketHem} H${2-lower} L${3-w} 110Z`)
    }
    mirror(()=>{
-    const panel=`M${gap?16:0} 87 Q${w-10} 100 ${w} 104 Q${w+2} 127 ${w-4} 157 Q${w-7} 213 ${lower} ${jacketHem} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem} L${gap?17:0} 123Z`
+    const panel=`M${gap?16:0} 87 Q${w-18} 94 ${w} 104 Q${w+2} 127 ${w-4} 157 Q${lower-8} 213 ${lower} ${jacketHem} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem} L${gap?17:0} 123Z`
     shape(cloth(coat,0,w),panel)
     ctx.save()
     ctx.clip(new Path2D(panel))
+    highlight(`M${w-3} 174 Q44 207 29 213 Q47 211 ${w} 188Z`)
     edge(`M${w} 150 Q42 188 22 191 Q46 189 ${w} 164Z`)
     edge(`M${w} ${jacketHem-48} Q41 ${jacketHem-27} 26 ${jacketHem-30} Q41 ${jacketHem-20} ${w} ${jacketHem-36}Z`)
-    if(!back)seam(`M${gap+4} 126 L${gap+5} ${jacketHem-3}`)
+    if(!back){
+     seam(`M${gap+4} 126 L${gap+5} ${jacketHem-3}`)
+     if(jacket===0){
+      for(let y=134;y<jacketHem-6;y+=28){
+       const x=gap?19+(y-123)*4/(jacketHem-123):2
+       shape('#b49970',`M${x} ${y} a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0`)
+      }
+     }
+    }
     if(jacket===0){
      seam(`M0 122 Q42 139 ${w} 128 M46 175 L${w-13} ${jacketHem-9}`)
      if(!back)edge('M29 145 H49 V154 H29Z')
