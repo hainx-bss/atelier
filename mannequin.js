@@ -108,52 +108,87 @@ function createMannequin(canvas) {
    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
    geo.setIndex(indices)
    geo.computeVertexNormals()
+   // Smooth the UV seam on closed rings without welding the texture coordinates.
+   if(!opening){
+    const normal=geo.attributes.normal
+    for(let row=0;row<smooth.length;row++){
+     const a=row*(n+1),b=a+n
+     const x=normal.getX(a)+normal.getX(b)
+     const y=normal.getY(a)+normal.getY(b)
+     const z=normal.getZ(a)+normal.getZ(b)
+     const length=Math.hypot(x,y,z)||1
+     normal.setXYZ(a,x/length,y/length,z/length)
+     normal.setXYZ(b,x/length,y/length,z/length)
+    }
+   }
    body.add(new T.Mesh(geo,mat))
   }
   loft(skin,[[155,5.5,5.7],[165,5,5.4],[168,4,4]])
   loft(skin,[[160,1,2,0,3],[161,3.8,5,0,2],[165,6.5,8],[170,7.4,9],[175,7.6,9],[179,6.2,7],[181,3,4],[181.5,0,0]])
   const tucked=settings[0]?.tuck
-  const hem=tucked?97:88
-  const torso=[[hem,tucked?15:18.4,tucked?10:12.6],[99,17.2,11.9],[110,15,10],[119,16.5,11],[135,19.5,12],[143,21,11],[148,20,10],[151,17,9],[155,8,6.7],[156,5.7,5.8]]
-  const shirtMat=surface(top)
-  loft(shirtMat,torso,0,.012)
-  loft(shirtMat,[[154,7,6.5],[155,7.5,7],[156,6,6],[shirt?159:156.6,5.8,6]])
-  const trouser=surface(pants)
-  loft(trouser,[[82,13,9],[85,16.5,11.7],[92,17.9,12],[97,16.8,11.5],[98,16.4,11],[98.1,0,0]],0,.008)
-  if(tucked)loft(trouser,[[94,17.8,12],[97,17.4,11.8],[98,17.2,11.8]])
-  const legEnd=settings[1]?.cuff?12:7
   const jacket=selection[3]!==0
+  const shirtMat=surface(top)
+  const trouser=surface(pants)
+  const torso=[
+   ...(tucked?[[96,15.1,10.1],[98,15.4,10.3]]:[[87,18.8,13.2],[88,18.8,13.2],[92,18.6,12.8]]),
+   [99,17.5,12.2],[110,16.1,10.6],[119,17,11.3],[135,19.5,12],
+   [143,21,11.5],[148,20,10.3],[151,17,9],[154,10,7.4],
+   [155,7.4,6.8],[156,6.1,6.2],
+   ...(shirt ? [[157.5,6.7,6.6],[159,6.4,6.2],[159.1,5.1,5.4]] : [[156.7,5.9,6],[156.8,5.2,5.4]])
+  ]
+  loft(shirtMat,torso,0,.008)
+  // The waistband is part of the hip shell. A tucked shirt ends inside it.
+  loft(trouser,[
+   [79,0,0],[80,9,7],[82,15.1,10.2],[86,17.2,11.5],[92,17.6,11.9],
+   [95,17,11.5],[96,17.2,11.6],[98,17,11.5],[98.1,15,10],[98.2,0,0]
+  ],0,.004)
+  const legEnd=settings[1]?.cuff?12:7
   for(const side of [-1,1]){
    const leg=side*9
    loft(skin,[[4,4,4,leg],[18,4,4,leg]])
-   loft(trouser,[[legEnd,7.5,7.4,leg],[legEnd+2,7.6,7.5,leg],[23,7.2,7.5,leg],[44,7.9,8,leg],[51,7.6,8.1,leg],[65,8.4,9,leg],[78,9.1,10.8,leg],[83,9.3,11.6,leg],[89,8.7,10.8,leg]],0,.019)
-   if(settings[1]?.cuff)loft(trouser,[[12,7.8,7.8,leg],[15,7.9,8,leg]])
+   const cuff=settings[1]?.cuff
+   const foot=selection[2]===1
+   const width=selection[1]===1?6.8:7.5
+   loft(trouser,[
+    [legEnd,5,5,leg],[legEnd+.15,width+.25,7.7,leg],
+    [legEnd+(cuff?3:1),width+.25,7.7,leg],[legEnd+(cuff?3.45:2),width,7.4,leg],
+    [23,width-.2,7.6,leg],[44,7.8,8,leg],[51,7.6,8.1,leg],
+    [65,8.25,9,leg],[77,8.65,10.4,leg],[82,8.85,11.3,leg],
+    [87,8.4,10.8,leg],[91,7.5,9.8,leg],[92,0,0,leg]
+   ],0,.012)
    const shoe=surface(shoes,false)
-   loft(shoe,[[1,5.7,12,leg,4],[3,5.7,12,leg,4],[5,5.5,11.6,leg,4],[6,5,9,leg,2],[8,4.7,5.5,leg],[9,4.4,4.7,leg]])
-   loft(surface(selection[2]===1?shoes:'#e8e7e4',false),[[0,0,0,leg,4],[0,5.9,12.3,leg,4],[2,5.9,12.3,leg,4]])
-   const arm=side*24
+   loft(shoe,[
+    [1,5.65,12,leg,4],[3,5.65,12,leg,4],[5,5.4,11.6,leg,4],
+    [6,5,9,leg,2],[8,4.8,5.4,leg],[9,4.5,4.9,leg],[9.1,3.5,3.5,leg]
+   ])
+   loft(surface(foot?shoes:'#e8e7e4',false),[[0,0,0,leg,4],[0,5.9,12.3,leg,4],[2,5.9,12.3,leg,4]])
+   const arm=side*25
    oval(skin,arm,85,1,3.2,7.5,4)
    oval(skin,arm-side*2.8,87,4,1.4,4,1.5)
-   loft(skin,[[89,2.9,3.4,arm],[104,4,4.2,arm],[113,4.3,4.5,arm],[130,5,5,side*22],[144,5.3,5.4,side*19]])
-   const end=shirt?(settings[0]?.roll?111:92):129
-   const sleeves=(mat,y,extra)=>loft(mat,[
-    [y,4.8+extra,5+extra,arm],[y+3,5+extra,5.3+extra,arm],
-    [Math.max(y+4,118),5.6+extra,5.7+extra,arm],
-    [137,6+extra,6+extra,side*22],[146,5.8+extra,6+extra,side*19],
-    [150,3.5+extra,4+extra,side*17],[152,0,0,side*16]
-   ],0,.014)
-   sleeves(shirtMat,end,0)
-   if(jacket){
-    sleeves(surface(coat),91,1.3)
-    loft(surface(coat),[[90.5,5.6,5.8,arm],[91,6.2,6.4,arm],[95,6.2,6.5,arm]])
-   }
+   const end=jacket ? 91 : shirt ? (settings[0]?.roll ? 111 : 92) : 129
+   loft(skin,[[89,2.9,3.4,arm],[104,4,4.2,arm],[113,4.3,4.5,arm],[130,5,5,side*23],[144,5.3,5.4,side*19]])
+   // Only the outermost sleeve is visible. A folded edge closes the cuff.
+   const extra=jacket ? 1.2 : 0
+   const rim=shirt && settings[0]?.roll && !jacket ? .5 : 0
+   const sleeve=[
+    [end,3.6,3.8,arm],[end+.1,4.9+extra+rim,5.2+extra+rim,arm],
+    [end+3,5.1+extra+rim,5.4+extra+rim,arm],
+    [end+4,5.1+extra,5.4+extra,arm]
+   ]
+   if(end<118)sleeve.push([118,5.7+extra,5.8+extra,arm])
+   sleeve.push([137,6+extra,6.1+extra,side*22.5],[146,5.9+extra,6.1+extra,side*19],
+    [150,4+extra,4.3+extra,side*17],[152,0,0,side*16])
+   loft(jacket?surface(coat):shirtMat,sleeve,0,.012)
   }
   if(jacket){
    const outer=surface(coat)
    const gap=settings[3]?.close?0:.38
-   loft(outer,torso.map(([y,w,d],i)=>[i===0?86:y,w+2,d+1.8]),gap,.009)
-   loft(outer,[[85,20.5,14.5],[86,20.7,14.7],[89,20.5,14.5]],gap)
-   loft(outer,[[154,10,8.6],[157,8,7.5],[158,7.4,7]],gap)
+   loft(outer,[
+    [84.8,20.4,14.4],[85,20.9,14.9],[88,20.9,14.9],[99,19.6,14.3],
+    [110,18.6,12.9],[119,19.3,13.5],[135,21.8,14.2],[143,23.3,13.7],
+    [148,22.4,12.5],[151,19.6,11.1],[154,12.7,9.6],[155,9.9,8.9],
+    [157,8.4,8.1],[158,7.8,7.5],[158.1,6.8,6.8]
+   ],gap,.006)
   }
   render()
  }

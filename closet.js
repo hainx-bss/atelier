@@ -3,10 +3,10 @@ const key='phoi-v2'
 const types=['Áo thun','Sơ mi','Quần dài','Giày','Áo khoác']
 const typeGroups=[0,0,1,2,3]
 const itemMeta=names.map((a,g)=>a.map((n,i)=>({shirt:g===0&&i===1,favorite:false})))
-let editing=null,filterGroup='all',query='',favoritesOnly=false
+let editing=null,filterGroup='0',query='',favoritesOnly=false
 function validColor(c){
  if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c.slice(1).split('').map(v=>v+v).join('')
- if(/^#[0-9a-f]{3}$/i.test(c))return c.replace(/([0-9a-f])/gi,'$1$1');return /^#[0-9a-f]{6}$/i.test(c)?c:c==='transparent'?c:'#777777'
+ return /^#[0-9a-f]{6}$/i.test(c)?c:c==='transparent'?c:'#777777'
 }
 colors.forEach(a=>a.forEach((c,i)=>{a[i]=validColor(c)}))
 function normalizedSelection(s){
@@ -110,6 +110,9 @@ entry.onsubmit=e=>{
  const g=typeGroups[kind.selectedIndex]
  insert({group:g,name,color:shade.value,shirt:kind.selectedIndex===1})
  selected[g]=names[g].length-1
+ filterGroup=String(g)
+ query=''
+ favoritesOnly=false
  settings[g]={}
  }
  editor.close()
@@ -135,22 +138,55 @@ function deleteItem(g,i){
  draw()
  renderArchive()
 }
-let closetBuilt=false,closetList
+let closetBuilt=false,closetList,category,search,fav
+function swatch(color){
+ const dot=document.createElement('span')
+ dot.className='swatch'
+ dot.style.background=color
+ return dot
+}
+function setGroup(value){
+ filterGroup=value
+ query=''
+ favoritesOnly=false
+ renderCloset()
+}
+const productPhotos=[
+ [['Áo thun kem','#fffaf0',0],['Sơ mi rêu','#65704b',3]],
+ [['Quần âu navy','#25354e',1],['Chino be','#c1a47c',4],['Jeans đen','#26282b',7]],
+ [['Sneaker trắng','#ffffff',2],['Loafer nâu','#754329',5]],
+ [['Denim xanh','#456480',6]]
+]
+function thumbnail(g,i){
+ const color=colors[g][i]
+ const photo=productPhotos[g].find(([name,shade])=>names[g][i]===name&&color===shade)
+ const image=document.createElement('span')
+ image.className='product'
+ if(photo && (g!==0||isShirt(i)===(photo[2]===3))){
+  const pos=photo[2]
+  image.classList.add('photo')
+  image.style.backgroundPosition=pos%3*50+'% '+Math.floor(pos/3)*50+'%'
+ }else if(color!=='transparent'){
+  image.classList.add('shape','shape'+g)
+  image.style.backgroundColor=color
+ }else image.textContent='—'
+ return image
+}
 function renderCloset(){
  if(!closetBuilt){
  options.replaceChildren()
  const heading=document.createElement('h2')
  heading.textContent='Tủ đồ'
- const search=document.createElement('input')
+ search=document.createElement('input')
  search.type='search'
  search.placeholder='Tìm món đồ'
  search.setAttribute('aria-label','Tìm món đồ')
  search.oninput=()=>{query=search.value;renderCloset()}
- const category=document.createElement('select')
+ category=document.createElement('select')
  category.setAttribute('aria-label','Lọc loại đồ')
  category.append(new Option('Tất cả','all'),...groups.map((g,i)=>new Option(g,String(i))))
  category.onchange=()=>{filterGroup=category.value;renderCloset()}
- const fav=document.createElement('input')
+ fav=document.createElement('input')
  fav.type='checkbox'
  fav.onchange=()=>{favoritesOnly=fav.checked;renderCloset()}
  const label=document.createElement('label')
@@ -159,9 +195,20 @@ function renderCloset(){
  tools.className='row'
  tools.append(search,category,label)
  closetList=document.createElement('div')
- options.append(heading,tools,closetList)
+ const section=document.createElement('section')
+ const add=document.createElement('button')
+ add.textContent='＋ Thêm đồ'
+ add.onclick=()=>openEditor(filterGroup==='all'?null:Number(filterGroup))
+ section.append(heading,add)
+ options.append(section,tools,closetList)
  closetBuilt=true
  }
+ category.value=filterGroup
+ if(search.value!==query)search.value=query
+ fav.checked=favoritesOnly
+ worn.querySelectorAll('button').forEach((b,g)=>b.setAttribute('aria-pressed',String(filterGroup===String(g))))
+ const active=document.activeElement
+ const focusKey=active.matches('button:focus-visible')&&closetList.contains(active)?active.dataset.key:null
  closetList.replaceChildren()
  let count=0
  groups.forEach((g,gi)=>{
@@ -175,16 +222,20 @@ function renderCloset(){
  const pick=document.createElement('button')
  pick.className=selected[gi]===i?'selected':''
  pick.setAttribute('aria-pressed',String(selected[gi]===i))
- const dot=document.createElement('span')
- dot.className='swatch'
- dot.style.background=colors[gi][i]
+ const dot=swatch(colors[gi][i])
  if(colors[gi][i]!=='transparent')pick.title=colors[gi][i].toUpperCase()
- pick.append(dot,name)
+ const text=document.createElement('span')
+ text.className='productName'
+ text.append(dot,name)
+ pick.append(thumbnail(gi,i),text)
+ pick.dataset.key='item-'+gi+'-'+i
  pick.onclick=()=>choose(gi,i)
  if(gi===3&&i===0){card.append(pick);grid.append(card);return}
  const heart=document.createElement('button')
+ heart.dataset.key='heart-'+gi+'-'+i
  heart.textContent=itemMeta[gi][i].favorite?'♥':'♡'
  heart.setAttribute('aria-label','Yêu thích '+name)
+ heart.setAttribute('aria-pressed',String(itemMeta[gi][i].favorite))
  heart.onclick=()=>{itemMeta[gi][i].favorite=!itemMeta[gi][i].favorite;persist();renderCloset()}
  card.append(pick,heart)
  const edit=document.createElement('button')
@@ -202,8 +253,15 @@ function renderCloset(){
  if(grid.childElementCount){
  const h=document.createElement('h2')
  h.textContent=g
- closetList.append(h,grid)
+ if(filterGroup==='all')closetList.append(h)
+ closetList.append(grid)
  }
  })
- if(!count)closetList.textContent='Không tìm thấy món đồ.'
+ if(focusKey)closetList.querySelector('[data-key="'+focusKey+'"]')?.focus({preventScroll:true})
+ if(!count){
+ const reset=document.createElement('button')
+ reset.textContent='Xóa bộ lọc'
+ reset.onclick=()=>setGroup('all')
+ closetList.append('Không tìm thấy món đồ. ',reset)
+ }
 }

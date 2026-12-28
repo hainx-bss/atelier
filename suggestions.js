@@ -47,7 +47,7 @@ function initSuggestions(){
  paletteLabel.append(palette)
  panel.append(paletteLabel)
  const lockText=document.createElement('p')
- lockText.textContent='Giữ món đang chọn khi gợi ý'
+ lockText.textContent='Giữ món đang mặc'
  panel.append(lockText)
  groups.forEach((group,g)=>{
   const label=document.createElement('label')
@@ -63,8 +63,9 @@ function initSuggestions(){
  suggestions.after(explanation)
 }
 function suggest(){
+ document.getElementById('shuffle').disabled=suggestionLocks.every((locked,g)=>locked||names[g].length===1)
  initSuggestions()
- const signature=JSON.stringify([favorite.value,selected,suggestionLocks,colors])
+ const signature=JSON.stringify([favorite.value,selected,suggestionLocks,colors,names])
  if(signature===suggestionSignature)return
  suggestionSignature=signature
  const infos=new Map()
@@ -133,8 +134,12 @@ function suggest(){
    dot.style.background=color
    button.append(dot)
   })
+  const namesList=document.createElement('span')
+  namesList.className='lookNames'
+  namesList.textContent=outfit.map((v,g)=>names[g][v]).filter((_,g)=>g!==3||outfit[g]).join(' · ')
+  button.append(namesList)
   button.onclick=()=>apply(outfit)
   suggestions.append(button)
  })
- document.getElementById('suggestionExplanation').textContent='Ưu tiên màu gần màu yêu thích, phối với màu trung tính và hạn chế các sắc đậm dễ xung đột. Các bộ tiếp theo được ưu tiên khác món với bộ trước. Món đã đánh dấu sẽ được giữ nguyên.'
+ document.getElementById('suggestionExplanation').textContent='Món đã chọn sẽ được giữ khi đổi bộ hoặc thử gợi ý.'
 }

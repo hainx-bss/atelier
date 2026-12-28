@@ -7,45 +7,59 @@ body {
  color: var(--ds-color-text-primary);
  font: var(--ds-text-body-md);
 }
-header, section, .row {
+header, section, .row, .views, #styles, #suggestionControls {
  display: flex;
- justify-content: space-between;
  align-items: center;
  gap: var(--ds-space-8);
  flex-wrap: wrap;
 }
 header {
- border-bottom: var(--ds-space-2) solid var(--ds-color-border-separator);
  padding-block: var(--ds-space-16);
+ border-bottom: thin solid var(--ds-color-border-separator);
 }
-strong { font: var(--ds-text-headline-sm); color: var(--ds-color-text-accent) }
-small { margin-right: auto; color: var(--ds-color-text-secondary) }
-a { color: var(--ds-color-text-link) }
+strong {
+ font: var(--ds-text-headline-sm);
+ letter-spacing: var(--ds-text-headline-sm-tracking);
+ color: var(--ds-color-text-accent);
+}
+small { margin-right: auto; font: var(--ds-text-body-sm); color: var(--ds-color-text-secondary) }
 main {
  display: grid;
- grid-template-columns: 2fr 3fr;
+ grid-template-columns: 5fr 7fr;
  gap: var(--ds-space-48);
  margin-block: var(--ds-space-24);
 }
-aside { min-width: var(--ds-space-0) }
+aside { min-width: 0 }
 figure {
- margin: var(--ds-space-0);
+ margin: 0;
  align-self: start;
  position: sticky;
  top: var(--ds-space-16);
- padding: var(--ds-space-16);
  text-align: center;
  border-radius: var(--ds-radius-20);
  background: linear-gradient(var(--ds-color-surface-sunken),var(--ds-color-bg-accent-subtle));
+ padding: var(--ds-space-16);
 }
-canvas { height: min(72vh, 100vw); max-width: 100%; object-fit: contain }
-figcaption { font: var(--ds-text-label-lg); overflow-wrap: anywhere }
-h1 { font: var(--ds-text-title-lg); margin-block: var(--ds-space-12) }
-h2, summary { font: var(--ds-text-title-md); margin-block: var(--ds-space-16) var(--ds-space-8) }
+canvas {
+ display: block;
+ margin: auto;
+ height: min(68vh, 100vw);
+ max-width: 100%;
+ object-fit: contain;
+ cursor: grab;
+ touch-action: pan-y;
+}
+canvas:active { cursor: grabbing }
+.views { justify-content: center; margin-top: var(--ds-space-12) }
+.views button { background: transparent }
+figcaption { margin-top: var(--ds-space-12); overflow-wrap: anywhere }
+section { justify-content: space-between }
+h1 { font: var(--ds-text-title-lg); margin: var(--ds-space-8) 0 }
+h2, summary { font: var(--ds-text-title-md); margin: var(--ds-space-12) 0 }
 button, input, select, summary {
  min-height: var(--ds-size-target-min);
  color: inherit;
- font: var(--ds-text-label-lg);
+ font: var(--ds-text-body-md);
  cursor: pointer;
 }
 button, input, select {
@@ -57,41 +71,75 @@ button, input, select {
  overflow-wrap: anywhere;
 }
 input, select { font-size: var(--ds-font-size-input) }
-input[type=checkbox] { accent-color: var(--ds-color-bg-action-primary); margin: var(--ds-space-4) }
-label { display: inline-flex; align-items: center; gap: var(--ds-space-4); margin-right: var(--ds-space-8) }
-button:hover, .selected { background: var(--ds-color-bg-accent-subtle) }
-.dark, .dark:hover { background: var(--ds-color-bg-action-primary); color: var(--ds-color-text-on-action) }
-.selected, :focus-visible { outline: var(--ds-space-2) solid var(--ds-color-border-focus) }
-summary { padding-block: var(--ds-space-8) }
-details { border-block: thin solid var(--ds-color-border-separator) }
-#suggestions, .grid {
+input[type=checkbox] {
+ width: var(--ds-space-20);
+ min-height: var(--ds-space-20);
+ accent-color: var(--ds-color-bg-action-primary);
+ margin: 0;
+}
+label { display: inline-flex; align-items: center; gap: var(--ds-space-6); min-height: var(--ds-size-target-min) }
+button:hover, .selected, #worn [aria-pressed=true] { background: var(--ds-color-bg-accent-subtle) }
+.dark, .dark:hover {
+ background: var(--ds-color-bg-action-primary);
+ color: var(--ds-color-text-on-action);
+ font-size: var(--ds-font-size-input);
+ font-weight: var(--ds-font-weight-heading);
+}
+.selected, :focus-visible, #worn [aria-pressed=true] { outline: var(--ds-space-2) solid var(--ds-color-border-focus) }
+#worn, #suggestions, .grid {
  display: grid;
  grid-template-columns: repeat(3,minmax(0,1fr));
  gap: var(--ds-space-12);
 }
-.grid > div {
- display: flex;
- flex-wrap: wrap;
- justify-content: space-between;
- gap: var(--ds-space-4);
+#worn {
+ grid-template-columns: repeat(4,minmax(0,1fr));
+ margin-block: var(--ds-space-16) var(--ds-space-8);
 }
-.grid button { padding-inline: var(--ds-space-8) }
-.grid button:first-child { width: 100%; min-height: var(--ds-space-80) }
-.grid button:not(:first-child) { flex: 1; border: none; color: var(--ds-color-text-secondary) }
+#worn button { display: flex; align-items: center; justify-content: center; gap: var(--ds-space-6) }
+#styles { gap: var(--ds-space-16) }
+#options, details { border-top: thin solid var(--ds-color-border-separator); margin-top: var(--ds-space-16) }
+#options section { margin-block: var(--ds-space-12) }
+#options input[type=search] { flex: 1; min-width: var(--ds-space-96) }
+.grid { margin-block: var(--ds-space-16) }
+.grid > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-content: start }
+.grid button:first-child { grid-column: 1/-1; padding: var(--ds-space-8); min-height: var(--ds-space-96) }
+.grid button:not(:first-child) {
+ border: none;
+ color: var(--ds-color-text-secondary);
+ white-space: nowrap;
+ padding-inline: var(--ds-space-4);
+ background: transparent;
+}
+.grid button:not(:first-child):hover { background: var(--ds-color-surface-sunken) }
+.grid button[aria-pressed=true]:not(:first-child) { color: var(--ds-color-text-accent) }
+.product {
+ display: grid;
+ place-items: center;
+ width: min(100%,var(--ds-space-96));
+ aspect-ratio: 1;
+ margin: auto;
+ color: var(--ds-color-text-secondary);
+}
+.photo { background-image: url(items.jpg); background-size: 300% 300%; border-radius: var(--ds-radius-8) }
+.shape { width: var(--ds-space-80); margin-block: var(--ds-space-8) }
+.shape0 { clip-path: polygon(34% 5%,43% 11%,57% 11%,66% 5%,86% 14%,100% 35%,81% 46%,74% 35%,74% 94%,26% 94%,26% 35%,19% 46%,0 35%,14% 14%) }
+.shape1 { clip-path: polygon(20% 3%,80% 3%,83% 96%,56% 96%,50% 38%,44% 96%,17% 96%) }
+.shape2 { clip-path: polygon(4% 33%,30% 43%,49% 29%,69% 55%,94% 65%,100% 80%,6% 80%) }
+.shape3 { clip-path: polygon(35% 6%,48% 12%,48% 94%,24% 94%,24% 38%,17% 89%,0 86%,11% 16%,35% 6%,65% 6%,89% 16%,100% 86%,83% 89%,76% 38%,76% 94%,52% 94%,52% 12%,65% 6%) }
+.productName { display: flex; align-items: center; justify-content: center; gap: var(--ds-space-6); margin-top: var(--ds-space-8) }
 .swatch {
  display: inline-block;
- width: var(--ds-space-20);
- height: var(--ds-space-20);
+ flex-shrink: 0;
+ width: var(--ds-space-16);
+ height: var(--ds-space-16);
  border-radius: var(--ds-radius-full);
  border: thin solid var(--ds-color-border-default);
 }
-.grid .swatch {
- display: block;
- margin: auto auto var(--ds-space-8);
- width: var(--ds-space-32);
- height: var(--ds-space-32);
-}
-#options input[type=search] { flex: 1; min-width: var(--ds-space-96) }
+summary { padding-block: var(--ds-space-8); font-weight: var(--ds-font-weight-heading) }
+#suggestionControls p { flex-basis: 100%; margin-bottom: 0 }
+#suggestions { margin-top: var(--ds-space-12) }
+#suggestions .swatch, .palette .swatch { margin-right: var(--ds-space-2) }
+#suggestionExplanation { color: var(--ds-color-text-secondary) }
 dialog {
  background: var(--ds-color-surface-overlay);
  color: inherit;
@@ -102,38 +150,54 @@ dialog {
 }
 form { display: grid; gap: var(--ds-space-12); grid-template-columns: minmax(0,1fr) }
 form .row { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) }
-form .swatch { display: block; margin: auto }
-@media(max-width: 760px) {
- body { padding-inline: var(--ds-layout-margin-compact) }
- main { grid-template-columns: minmax(0,1fr); gap: var(--ds-space-12); margin-block: var(--ds-space-12) }
- figure { position: static; padding: var(--ds-space-8) }
- canvas { height: 43vh }
- .grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
- .row button, #suggestions button { padding-inline: var(--ds-space-6) }
-}
-figcaption { margin-block: var(--ds-space-8) }
-figure button { background: transparent }
 form .row button { padding-inline: var(--ds-space-4) }
-form .swatch { margin-bottom: var(--ds-space-4) }
+form .swatch { display: block; margin: auto auto var(--ds-space-4) }
 #archive p { display: flex; gap: var(--ds-space-8) }
 #archive p button:first-child { flex: 1 }
 #archive p button:last-child { color: var(--ds-color-text-danger) }
-@media(max-width: 760px) {
- canvas { height: 38vh }
-}
-header a { display: flex; align-items: center; min-height: var(--ds-size-target-min) }
-small { font: var(--ds-text-body-sm) }
-strong { letter-spacing: var(--ds-text-headline-sm-tracking) }
-button, input, select, figcaption { font-weight: var(--ds-font-weight-body) }
-.dark { font-size: var(--ds-font-size-input); font-weight: var(--ds-font-weight-heading) }
-.grid button:not(:first-child) { white-space: nowrap; padding-inline: var(--ds-space-4) }
-input[type=checkbox] { width: var(--ds-size-target-min); margin: var(--ds-space-0) }
-@media(min-width:761px) and (max-width:960px) {
+.palette { display: block }
+@media(max-width:960px) {
+ main { gap: var(--ds-space-24) }
  .grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+ #worn button { padding-inline: var(--ds-space-4) }
 }
-summary { font-weight: var(--ds-font-weight-heading) }
-#styles, #suggestionControls { display: flex; flex-wrap: wrap; gap: var(--ds-space-4) }
-#suggestionControls p { flex-basis: 100% }
-#styles label { margin-right: var(--ds-space-0) }
-canvas { cursor: grab; touch-action: pan-y }
-canvas:active { cursor: grabbing }
+@media(max-width:760px) {
+ body { padding-inline: var(--ds-layout-margin-compact) }
+ header { padding-block: var(--ds-space-8) }
+ small, figcaption { display: none }
+ strong { margin-right: auto; font: var(--ds-text-title-lg) }
+ main { grid-template-columns: minmax(0,1fr); gap: var(--ds-space-8); margin-block: var(--ds-space-8) }
+ figure { position: static; padding: var(--ds-space-8) }
+ .studio { display: flex; justify-content: center; gap: var(--ds-space-32); align-items: center }
+ .views { margin: 0; flex-direction: column }
+ canvas { height: 34vh; margin: 0 }
+ #worn { gap: var(--ds-space-6); margin-block: var(--ds-space-8) }
+ #worn button { font-size: var(--ds-font-size-14); gap: var(--ds-space-4) }
+ #styles { gap: var(--ds-space-8) }
+ #options { margin-top: var(--ds-space-8) }
+ #options section { margin-block: var(--ds-space-8) }
+ #suggestions button { padding-inline: var(--ds-space-4) }
+ #options .row { gap: var(--ds-space-6) }
+ #options .row label { font-size: var(--ds-font-size-12) }
+}
+@media(max-width:760px) and (min-height:680px) {
+ body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) }
+ main { grid-template-rows: auto minmax(0,1fr) }
+ aside { overflow-y: auto; padding-inline: var(--ds-space-4); scroll-padding-block: var(--ds-space-8) }
+ canvas { height: 34dvh }
+}
+button:disabled { opacity: var(--ds-opacity-disabled-content); cursor: default }
+.lookNames { display: block; margin-top: var(--ds-space-4); font: var(--ds-text-body-sm) }
+@media(max-width:760px) {
+ #worn { grid-template-columns: 1fr 1fr 1fr 1.55fr }
+ #worn button { white-space: nowrap }
+ #worn .swatch { width: var(--ds-space-12); height: var(--ds-space-12) }
+ #suggestions { grid-template-columns: minmax(0,1fr) }
+ #suggestions button { padding: var(--ds-space-12) }
+}
+@media(max-width:370px){
+ #worn button { font-size: var(--ds-font-size-12) }
+}
+@media(max-width:760px) {
+ #worn button { padding-inline: var(--ds-space-2) }
+}

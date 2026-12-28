@@ -22,10 +22,10 @@ Dùng system-ui, thân chữ 14 px, tiêu đề nhóm 19 px, tiêu đề trang 2
 
 ## Bố cục và trạng thái
 
-- Trên 960 px, chia khung xem và công cụ theo tỷ lệ 2:3. Giữ khung xem trong tầm mắt khi cuộn. Tủ có ba cột.
-- Từ 761 đến 960 px, dùng hai cột cho tủ. Từ 760 px trở xuống, xếp khung xem trên công cụ và đưa khung xem vào tầm mắt khi chọn món.
-- Mỗi ô có tên và mẫu màu. Viền xanh và aria-pressed cho món đang mặc. Nút tim đánh dấu yêu thích. Dùng nhãn chữ cho sửa và xóa. Khi lọc trống, hiện thông báo ngay tại tủ.
-- Dùng vùng chạm tối thiểu 44 px. Giữ viền bàn phím rõ và nhãn cho điều khiển. Hộp thoại dùng dialog, hỗ trợ Escape. Khi xóa, nêu số bộ bị ảnh hưởng trước khi xác nhận.
+- Trên 960 px, chia khung xem và công cụ theo tỷ lệ 5:7. Giữ khung xem trong tầm mắt khi cuộn. Tủ có ba cột.
+- Từ 761 đến 960 px, dùng hai cột cho tủ. Từ 760 px trở xuống, xếp khung xem trên công cụ. Từ 680 px chiều cao, cho phần công cụ cuộn độc lập để giữ mannequin trong tầm nhìn.
+- Bốn nút nhóm hiển thị màu món đang mặc. Bấm nút để mở nhóm tương ứng. Mỗi ô có hình minh họa, tên và mẫu màu. Viền xanh và aria-pressed cho món đang mặc. Nút tim đánh dấu yêu thích. Dùng nhãn chữ cho sửa và xóa. Khi lọc trống, hiện thông báo ngay tại tủ.
+- Dùng vùng chạm tối thiểu 44 px cho nút và nhãn bao quanh hộp kiểm. Giữ viền bàn phím rõ và nhãn cho điều khiển. Hộp thoại dùng dialog, hỗ trợ Escape. Khi xóa, nêu số bộ bị ảnh hưởng trước khi xác nhận.
 - Ưu tiên một nút chính mỗi vùng. Dùng động từ ngắn, tiếng Việt có dấu. Tránh chuyển động tự phát.
 - Bảng màu quần áo gồm trắng, kem, be, xám, đen, navy, rêu và nâu. Các màu này là dữ liệu trang phục, độc lập với màu giao diện.
 

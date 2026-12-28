@@ -5,20 +5,32 @@
 <title>Phối — Tủ đồ nam</title>
 <link rel="stylesheet" href="opendesigner/build/css/tokens.css">
 <link rel="stylesheet" href="app.css">
-<header><strong>Phối.</strong><small>Tủ đồ nam</small><a href="flat.html">Xem trải phẳng</a></header>
+<header>
+<strong>Phối.</strong><small>Tủ đồ nam</small>
+<button id="openSaved" onclick="saved.showModal()">Đã lưu</button>
+<button class="dark" onclick="save()">♡ Lưu bộ</button>
+</header>
 <main>
-<figure><canvas width="520" height="1200" tabindex="0" aria-label="Kéo ngang hoặc dùng phím trái, phải để xoay mannequin"></canvas>
-<figcaption id="caption"></figcaption>
-<button onclick="model.turn(0)">Chính diện</button> <button onclick="model.turn(Math.PI)">Mặt sau</button> <button onclick="downloadLook()">Tải ảnh bộ đồ</button></figure>
+<figure>
+<div class="studio">
+<canvas width="520" height="1200" tabindex="0" aria-label="Kéo ngang hoặc dùng phím trái, phải để xoay mannequin"></canvas>
+<div class="views">
+<button onclick="model.turn(0)">Chính diện</button>
+<button onclick="model.turn(Math.PI)">Mặt sau</button>
+<button onclick="downloadLook()">Tải ảnh</button>
+</div>
+</div>
+<figcaption id="caption" aria-live="polite"></figcaption>
+</figure>
 <aside>
-<section><h1>Thử phối đồ</h1><button onclick="next()">Đổi bộ ↻</button></section>
-<div class="row"><button onclick="openEditor()">＋ Thêm đồ</button><button onclick="saved.showModal()">Đã lưu</button><button class="dark" onclick="save()">♡ Lưu bộ</button></div>
-<h2>Cách mặc</h2>
-<div id="styles"></div>
+<section><h1>Thử phối đồ</h1><button id="shuffle" onclick="next()">Đổi bộ ↻</button></section>
+<div id="worn" aria-label="Đang mặc"></div>
+<div id="styles" aria-label="Cách mặc"></div>
+<div id="options"></div>
 <details><summary>Gợi ý phối màu</summary>
 <label>Màu yêu thích <input type="color" id="favorite" value="#456480" onchange="persist();suggest()"></label>
 <div id="suggestions"></div>
-</details><div id="options"></div>
+</details>
 </aside>
 </main>
 <dialog id="editor"><form id="entry">
@@ -40,10 +52,10 @@ const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['
 <script src="closet.js"></script>
 <script>
 function choose(group,index){
+ if(selected[group]===index)return
  selected[group]=index
  settings[group]={}
  draw()
- preview()
 }
 function control(group,key,label){
  const box=document.createElement('input')
@@ -52,31 +64,40 @@ function control(group,key,label){
  box.onchange=()=>{
  settings[group]??={}
  settings[group][key]=box.checked
- draw()
+ paintLook()
+ persist()
  }
  const line=document.createElement('label')
  line.append(box,label)
  styles.append(line)
 }
 function save(){
- archiveData.push(structuredClone({selected,settings}))
+ const current=structuredClone({selected,settings})
+ if(!archiveData.some(o=>JSON.stringify(o)===JSON.stringify(current)))archiveData.push(current)
  persist()
  renderArchive()
  saved.showModal()
 }
 function renderArchive(){
  archive.replaceChildren()
+ openSaved.textContent='Đã lưu ('+archiveData.length+')'
  if(!archiveData.length)archive.textContent='Bạn chưa lưu bộ đồ nào.'
  archiveData.forEach((outfit,i)=>{
  const row=document.createElement('p')
  const open=document.createElement('button')
- open.textContent=outfit.selected.map((v,g)=>names[g][v]).join(' · ')
+ open.textContent=outfit.selected.map((v,g)=>names[g][v]).filter((_,g)=>g!==3||outfit.selected[g]).join(' · ')
+ const palette=document.createElement('span')
+ palette.className='palette'
+ outfit.selected.forEach((v,g)=>{
+  if(g!==3||v)palette.append(swatch(colors[g][v]))
+ })
+ open.prepend(palette)
  open.onclick=()=>{
  selected=outfit.selected.slice()
  settings=structuredClone(outfit.settings)
  saved.close()
  draw()
- preview()
+
  }
  const remove=document.createElement('button')
  remove.textContent='Xóa'
@@ -93,7 +114,6 @@ function apply(outfit){
  settings=Object.fromEntries(outfit.map((v,g)=>[g,v===selected[g]?settings[g]||{}:{}]))
  selected=outfit.slice()
  draw()
- preview()
 }
 const canvas=document.querySelector('canvas')
 let model
@@ -110,12 +130,19 @@ function downloadLook(){
  link.href=model.canvas.toDataURL()
  link.click()
 }
-function preview(){
- if(matchMedia('(max-width: 760px)').matches)document.querySelector('figure').scrollIntoView()
+function paintLook(){
+ model?.paint(selected,colors,settings,isShirt(selected[0]))
 }
+const slots=groups.map((group,g)=>{
+ const slot=document.createElement('button')
+ slot.append(swatch('transparent'),group)
+ slot.onclick=()=>setGroup(String(g))
+ worn.append(slot)
+ return slot
+})
 function draw(){
+ paintLook()
  const shirt=isShirt(selected[0])
- model?.paint(selected,colors,settings,shirt)
  styles.replaceChildren()
  control(0,'tuck','Sơ vin')
  if(shirt&&!selected[3])control(0,'roll','Xắn tay')
@@ -123,11 +150,17 @@ function draw(){
  if(selected[3])control(3,'close','Đóng áo khoác')
  persist()
  caption.textContent=selected.map((v,i)=>names[i][v]).filter((n,i)=>i!==3||selected[3]).join(' · ')
+ slots.forEach((slot,g)=>{
+  slot.firstChild.style.background=colors[g][selected[g]]
+  slot.title=names[g][selected[g]]
+ slot.setAttribute('aria-label',groups[g]+' · '+slot.title)
+  slot.setAttribute('aria-pressed',String(filterGroup===String(g)))
+ })
  renderCloset()
  suggest()
 }
 function next(){
- apply(selected.map((v,g)=>(v+1)%names[g].length))
+ apply(selected.map((v,g)=>suggestionLocks[g]?v:(v+1)%names[g].length))
 }
 renderArchive()
 draw()
