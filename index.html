@@ -15,8 +15,10 @@
 <div class="studio">
 <canvas width="520" height="1200" aria-label="Mannequin nam mặc bộ đồ đang chọn"></canvas>
 <div class="views">
-<button onclick="model.showBack(false)">Chính diện</button>
-<button onclick="model.showBack(true)">Mặt sau</button>
+<div class="angles" role="group" aria-label="Góc nhìn">
+<button aria-pressed="true" onclick="changeView(false)">Chính diện</button>
+<button aria-pressed="false" onclick="changeView(true)">Mặt sau</button>
+</div>
 <button onclick="downloadLook()">Tải ảnh</button>
 </div>
 </div>
@@ -121,6 +123,12 @@ function apply(outfit){
 }
 const canvas=document.querySelector('canvas')
 const model=createMannequin(canvas)
+function changeView(back){
+ model.showBack(back)
+ document.querySelectorAll('.angles button').forEach((button,i)=>{
+  button.setAttribute('aria-pressed',String(i===Number(back)))
+ })
+}
 function downloadLook(){
  const link=document.createElement('a')
  link.download='phoi-do.png'
@@ -200,7 +208,13 @@ function draw(){
  if(itemMeta[1][selected[1]].cut!==4)control(1,'cuff','Xắn gấu')
  if(selected[3])control(3,'close','Đóng áo khoác')
  persist()
- caption.textContent=selected.map((v,i)=>names[i][v]).filter((n,i)=>i!==3||selected[3]).join(' · ')
+ caption.replaceChildren()
+ selected.forEach((v,g)=>{
+  if(g===3&&!v)return
+  const item=document.createElement('span')
+  item.append(swatch(colors[g][v]),names[g][v])
+  caption.append(item)
+ })
  slots.forEach((slot,g)=>{
   slot.firstChild.style.background=colors[g][selected[g]]
   slot.title=names[g][selected[g]]

@@ -180,6 +180,7 @@ const productPhotos=[
  [['Sneaker trắng','#ffffff',2],['Loafer nâu','#754329',5]],
  [['Denim xanh','#456480',6]]
 ]
+const previews=new Map()
 function thumbnail(g,i){
  const color=colors[g][i]
  const photo=productPhotos[g].find(([name,shade])=>names[g][i]===name&&color===shade)
@@ -190,8 +191,11 @@ function thumbnail(g,i){
   image.classList.add('photo')
   image.style.backgroundPosition=pos%3*50+'% '+Math.floor(pos/3)*50+'%'
  }else if(color!=='transparent'){
-  image.classList.add('shape','shape'+g)
-  image.style.backgroundColor=color
+  const cut=itemMeta[g][i].cut
+  const key=[g,cut,color].join(':')
+  if(!previews.has(key))previews.set(key,garmentPreview(g,cut,color))
+  image.classList.add('illustration')
+  image.style.backgroundImage='url('+previews.get(key)+')'
  }else image.textContent='—'
  return image
 }

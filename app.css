@@ -37,13 +37,13 @@ figure {
  top: var(--ds-space-16);
  text-align: center;
  border-radius: var(--ds-radius-20);
- background: linear-gradient(var(--ds-color-surface-sunken),var(--ds-color-bg-accent-subtle));
+ background: var(--ds-color-surface-sunken);
  padding: var(--ds-space-16);
 }
 canvas {
  display: block;
  margin: auto;
- height: min(68vh, 100vw);
+ height: min(69vh, 100vw);
  max-width: 100%;
  object-fit: contain;
 
@@ -51,7 +51,13 @@ canvas {
 
 .views { justify-content: center; margin-top: var(--ds-space-12) }
 .views button { background: transparent }
-figcaption { margin-top: var(--ds-space-12); overflow-wrap: anywhere }
+.angles { display: flex; padding: var(--ds-space-4); border-radius: var(--ds-radius-12); background: var(--ds-color-surface-raised) }
+.angles button { border: 0; padding-inline: var(--ds-space-16) }
+.angles button[aria-pressed=true] { background: var(--ds-color-bg-action-primary); color: var(--ds-color-text-on-action) }
+.views > button { border-color: var(--ds-color-border-strong) }
+figcaption { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--ds-space-8) var(--ds-space-16) }
+figcaption > span { display: flex; align-items: center; gap: var(--ds-space-6) }
+figcaption { margin-top: var(--ds-space-8); overflow-wrap: anywhere }
 section { justify-content: space-between }
 h1 { font: var(--ds-text-title-lg); margin: var(--ds-space-8) 0 }
 h2, summary { font: var(--ds-text-title-md); margin: var(--ds-space-12) 0 }
@@ -120,11 +126,7 @@ button:hover, .selected, #worn [aria-pressed=true] { background: var(--ds-color-
  color: var(--ds-color-text-secondary);
 }
 .photo { background-image: url(items.jpg); background-size: 300% 300%; border-radius: var(--ds-radius-8) }
-.shape { width: var(--ds-space-80); margin-block: var(--ds-space-8) }
-.shape0 { clip-path: polygon(34% 5%,43% 11%,57% 11%,66% 5%,86% 14%,100% 35%,81% 46%,74% 35%,74% 94%,26% 94%,26% 35%,19% 46%,0 35%,14% 14%) }
-.shape1 { clip-path: polygon(20% 3%,80% 3%,83% 96%,56% 96%,50% 38%,44% 96%,17% 96%) }
-.shape2 { clip-path: polygon(4% 33%,30% 43%,49% 29%,69% 55%,94% 65%,100% 80%,6% 80%) }
-.shape3 { clip-path: polygon(35% 6%,48% 12%,48% 94%,24% 94%,24% 38%,17% 89%,0 86%,11% 16%,35% 6%,65% 6%,89% 16%,100% 86%,83% 89%,76% 38%,76% 94%,52% 94%,52% 12%,65% 6%) }
+.illustration { background-position: center; background-size: contain; background-repeat: no-repeat }
 .productName { display: flex; align-items: center; justify-content: center; gap: var(--ds-space-6); margin-top: var(--ds-space-8) }
 .swatch {
  display: inline-block;
@@ -167,8 +169,11 @@ form .swatch { display: block; margin: auto auto var(--ds-space-4) }
  strong { margin-right: auto; font: var(--ds-text-title-lg) }
  main { grid-template-columns: minmax(0,1fr); gap: var(--ds-space-8); margin-block: var(--ds-space-8) }
  figure { position: static; padding: var(--ds-space-8) }
- .studio { display: flex; justify-content: center; gap: var(--ds-space-32); align-items: center }
- .views { margin: 0; flex-direction: column }
+ .studio { display: flex; justify-content: center; align-items: center }
+ .views { margin: 0; flex-direction: column; align-items: stretch }
+ .angles { flex-direction: column; border-radius: var(--ds-radius-8) }
+ .angles button { padding-inline: var(--ds-space-12) }
+ .studio { gap: var(--ds-space-16) }
  canvas { height: 34vh; margin: 0 }
  #worn { gap: var(--ds-space-6); margin-block: var(--ds-space-8) }
  #worn button { font-size: var(--ds-font-size-14); gap: var(--ds-space-4) }
@@ -183,7 +188,7 @@ form .swatch { display: block; margin: auto auto var(--ds-space-4) }
  body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) }
  main { grid-template-rows: auto minmax(0,1fr) }
  aside { overflow-y: auto; padding-inline: var(--ds-space-4); scroll-padding-block: var(--ds-space-8) }
- canvas { height: 34dvh }
+ canvas { height: 38dvh }
 }
 button:disabled { opacity: var(--ds-opacity-disabled-content); cursor: default }
 .lookNames { display: block; margin-top: var(--ds-space-4); font: var(--ds-text-body-sm) }
@@ -201,7 +206,7 @@ button:disabled { opacity: var(--ds-opacity-disabled-content); cursor: default }
  #worn button { padding-inline: var(--ds-space-2) }
 }
 #fitPanel { margin-top: 0; border: none }
-#fitPanel summary { font: var(--ds-text-label-lg); margin: 0; color: var(--ds-color-text-accent); overflow-wrap: anywhere }
+#fitPanel summary { font: var(--ds-text-title-sm); margin: 0; color: var(--ds-color-text-accent); overflow-wrap: anywhere }
 #fitControls label { display: grid; grid-template-columns: 6em minmax(0,1fr) 5em; gap: var(--ds-space-8) }
 #fitControls input { accent-color: var(--ds-color-bg-action-primary); padding: 0; width: 100% }
 #fitControls output { text-align: right }

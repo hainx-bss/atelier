@@ -2,7 +2,7 @@
 
 ## Mục tiêu
 
-Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Mở ở góc chính diện. Mannequin 2D có mặt giản lược và bóng dưới chân. Chọn Chính diện hoặc Mặt sau để đổi góc nhìn. Các mảng màu dùng mã sRGB từ tủ đồ. Đường may, cổ áo, gấu và đế giày giúp phân biệt kiểu dáng. Mỗi món có năm mức rộng và năm mức dài.
+Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Mở ở góc chính diện. Mannequin 2D có mặt giản lược và bóng dưới chân. Chọn Chính diện hoặc Mặt sau để đổi góc nhìn. Màu gốc của trang phục lấy từ mã sRGB trong tủ. Các lớp sáng tối tạo khối cho vải và nếp gấp. Ô màu bên cạnh tên món giữ nguyên giá trị gốc. Đường may, cổ áo, gấu và đế giày giúp phân biệt kiểu dáng. Mỗi món có năm mức rộng và năm mức dài.
 
 ## Nguồn giá trị
 
@@ -24,7 +24,7 @@ Dùng system-ui, thân chữ 14 px, tiêu đề nhóm 19 px, tiêu đề trang 2
 
 - Trên 960 px, chia khung xem và công cụ theo tỷ lệ 5:7. Giữ khung xem trong tầm mắt khi cuộn. Tủ có ba cột.
 - Từ 761 đến 960 px, dùng hai cột cho tủ. Từ 760 px trở xuống, xếp khung xem trên công cụ. Từ 680 px chiều cao, cho phần công cụ cuộn độc lập để giữ mannequin trong tầm nhìn.
-- Bốn nút nhóm hiển thị màu món đang mặc. Bấm nút để mở nhóm tương ứng. Mỗi ô có hình minh họa, tên và mẫu màu. Viền xanh và aria-pressed cho món đang mặc. Nút tim đánh dấu yêu thích. Dùng nhãn chữ cho sửa và xóa. Khi lọc trống, hiện thông báo ngay tại tủ.
+- Bốn nút nhóm hiển thị màu món đang mặc. Bấm nút để mở nhóm tương ứng. Mỗi ô có hình minh họa, tên và mẫu màu. Món tự thêm dùng cùng đường cắt với hình trên mannequin. Nút góc nhìn dùng aria-pressed và nền xanh đậm để chỉ mặt đang xem. Viền xanh và aria-pressed cho món đang mặc. Nút tim đánh dấu yêu thích. Dùng nhãn chữ cho sửa và xóa. Khi lọc trống, hiện thông báo ngay tại tủ.
 - Dùng vùng chạm tối thiểu 44 px cho nút và nhãn bao quanh hộp kiểm. Giữ viền bàn phím rõ và nhãn cho điều khiển. Hộp thoại dùng dialog, hỗ trợ Escape. Khi xóa, nêu số bộ bị ảnh hưởng trước khi xác nhận.
 - Ưu tiên một nút chính mỗi vùng. Dùng động từ ngắn, tiếng Việt có dấu. Tránh chuyển động tự phát.
 - Bảng màu quần áo gồm trắng, kem, be, xám, đen, navy, rêu và nâu. Các màu này là dữ liệu trang phục, độc lập với màu giao diện.

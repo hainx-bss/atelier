@@ -1,5 +1,5 @@
 {
-  "made": "2026-12-28T23:16:49",
+  "made": "2026-12-28T23:28:37",
   "system": "Phối",
   "probes": 4,
   "inputs": [
@@ -43,17 +43,61 @@
         "index.html · 390x844 · light",
         "index.html · 768x844 · light"
       ],
-      "measured": "#fffaf0 x2 (closest token --ds-color-danger-light-2); #242529 x2 (closest token --ds-color-neutral-dark-3); #25354e x1 (closest token --ds-color-info-dark-5); #456480 x1 (closest token --ds-color-neutral-light-10); #65704b x1 (closest token --ds-color-neutral-light-10)",
+      "measured": "#fffaf0 x3 (closest token --ds-color-danger-light-2); #25354e x2 (closest token --ds-color-info-dark-5); #456480 x2 (closest token --ds-color-neutral-light-10); #65704b x1 (closest token --ds-color-neutral-light-10); #242529 x1 (closest token --ds-color-neutral-dark-3)",
       "expected": "colors from the tokens",
       "evidence": [
+        "figcaption#caption > span:nth-of-type(1) > span.swatch",
+        "figcaption#caption > span:nth-of-type(2) > span.swatch",
+        "figcaption#caption > span:nth-of-type(4) > span.swatch",
+        "button:nth-of-type(1) > span.productName:nth-of-type(2) > span.swatch",
         "div#worn > button:nth-of-type(1) > span.swatch",
-        "div:nth-of-type(3) > button:nth-of-type(1) > span.product.shape:nth-of-type(1)",
-        "div#worn > button:nth-of-type(2) > span.swatch",
-        "div#worn > button:nth-of-type(4) > span.swatch",
-        "button:nth-of-type(1) > span.productName:nth-of-type(2) > span.swatch"
+        "div#worn > button:nth-of-type(2) > span.swatch"
       ],
       "fix": "use a color token; check dark mode too",
       "standard": "tokens",
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-MS22-0010",
+      "case": "MS-22",
+      "severity": "warn",
+      "basis": "measured",
+      "title": "Padding smaller than the space between the items inside",
+      "where": [
+        "index.html · 1440x960 · light",
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light",
+        "index.html · 768x844 · light"
+      ],
+      "measured": "main > figure: 18 px padding around items 27 px apart",
+      "expected": "the space inside a group at most the space around it (HOW-IT-WORKS section 7: inner spacing smaller than outer)",
+      "evidence": [
+        "main > figure",
+        "div.studio > div.views > div.angles"
+      ],
+      "fix": "raise the padding to var(--ds-space-32) (32 px) or lower the gap to var(--ds-space-16) (16 px)",
+      "standard": "tokens",
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
+      "id": "M-MS25-2080",
+      "case": "MS-25",
+      "severity": "warn",
+      "basis": "measured",
+      "title": "Boxes side by side with different corner radii",
+      "where": [
+        "index.html · 360x844 · light",
+        "index.html · 390x844 · light"
+      ],
+      "measured": "figure > div.studio > div.views: div.angles 12 px, button 8 px",
+      "expected": "one radius for boxes that sit together as a set",
+      "evidence": [
+        "div.studio > div.views > div.angles"
+      ],
+      "fix": "use one radius token for the set (var(--ds-radius-0), var(--ds-radius-2), var(--ds-radius-4))",
+      "standard": "preflight 45",
       "status": "confirmed",
       "decided": "rule"
     },
@@ -78,24 +122,23 @@
       "decided": "rule"
     },
     {
-      "id": "M-MS01-8044",
+      "id": "M-MS01-6175",
       "case": "MS-01",
       "severity": "info",
       "basis": "measured",
-      "title": "Spacing off the ladder (7 value(s), 9 of 184 uses)",
+      "title": "Spacing off the ladder (5 value(s), 9 of 198 uses)",
       "where": [
         "index.html · 1440x960 · light",
         "index.html · 360x844 · light",
         "index.html · 390x844 · light",
         "index.html · 768x844 · light"
       ],
-      "measured": "54.11px x2 (nearest 48); 54.09px x2 (nearest 48); 888.27px x1 (nearest 96); 89.23px x1 (nearest 96); 89.22px x1 (nearest 96); 62.11px x1 (nearest 64)",
+      "measured": "54.11px x3 (nearest 48); 54.09px x3 (nearest 48); 888.27px x1 (nearest 96); 87.16px x1 (nearest 80); 87.14px x1 (nearest 80)",
       "expected": "steps: 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96",
       "evidence": [
         "div:nth-of-type(1) > button.selected:nth-of-type(1) > span.product.photo:nth-of-type(1)",
         "header > small",
         "figure > div.studio > canvas",
-        "div:nth-of-type(3) > button:nth-of-type(1) > span.product.shape:nth-of-type(1)",
         "header > strong"
       ],
       "fix": "use the spacing tokens; 1-2 px values are usually borders or browser defaults",
@@ -104,11 +147,11 @@
       "decided": "rule"
     },
     {
-      "id": "M-MS02-0776",
+      "id": "M-MS02-9564",
       "case": "MS-02",
       "severity": "info",
       "basis": "measured",
-      "title": "Font sizes off the type scale (1 value(s), 1 of 33 text elements)",
+      "title": "Font sizes off the type scale (1 value(s), 1 of 37 text elements)",
       "where": [
         "index.html · 1440x960 · light",
         "index.html · 360x844 · light",
@@ -126,26 +169,6 @@
       "decided": "rule"
     },
     {
-      "id": "M-MS23-8003",
-      "case": "MS-23",
-      "severity": "info",
-      "basis": "measured",
-      "title": "Siblings of one kind with two different gaps",
-      "where": [
-        "index.html · 1440x960 · light",
-        "index.html · 768x844 · light"
-      ],
-      "measured": "main > aside: div items 8, 16 px apart",
-      "expected": "one gap, or a larger one only where a new group starts",
-      "evidence": [
-        "main > aside"
-      ],
-      "fix": "if it is not a group break, one gap on the parent (var(--ds-space-8) (8 px))",
-      "standard": "tokens",
-      "status": "confirmed",
-      "decided": "judgment"
-    },
-    {
       "id": "M-ST01-8541",
       "case": "ST-01",
       "severity": "info",
@@ -160,7 +183,7 @@
       "evidence": [
         "button#openSaved",
         "header > button.dark:nth-of-type(2)",
-        "figure > div.studio > canvas"
+        "div.views > div.angles > button:nth-of-type(1)"
       ],
       "fix": "confirm by hovering a few; touch-only products can skip this",
       "standard": null,
