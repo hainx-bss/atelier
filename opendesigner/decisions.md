@@ -378,3 +378,32 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - reason: sketch: picked for them
 - also set: raw.flags.darkMode = true (from Q-theme-01)
 - also set: raw.defaultTheme = "system" (from Q-theme-01)
+
+## D-0015 · overrides.layout.container.max = {"value": 1440, "unit": "px"}
+- set_by: delegated · locked: no · date: 2026-12-29 · supersedes: none · source_ref: none
+- reason: Phòng thử đồ: mannequin luôn hiện cạnh lưới đồ 3 cột ở màn hình rộng (redesign-spec)
+
+## D-0016 · overrides.radius.control = 12
+- set_by: delegated · locked: no · date: 2026-12-29 · supersedes: none · source_ref: none
+- reason: Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn)
+
+## D-0017 · overrides.radius.control-sm = {"value": 8, "unit": "px"}
+- set_by: delegated · locked: no · date: 2026-12-29 · supersedes: none · source_ref: none
+- reason: Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn)
+
+## D-0018 · overrides.radius.container = 12
+- set_by: delegated · locked: no · date: 2026-12-29 · supersedes: none · source_ref: none
+- reason: Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn)
+
+## D-0019 · overrides.radius.overlay = 16
+- set_by: delegated · locked: no · date: 2026-12-29 · supersedes: none · source_ref: none
+- reason: Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn)
+
+## D-0020 · overrides.radius.detail = 6
+- set_by: delegated · locked: no · date: 2026-12-29 · supersedes: none · source_ref: none
+- reason: Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn)
+
+## D-0021 · overrides.radius.container = 16
+- set_by: delegated · locked: no · date: 2026-12-29 · supersedes: D-0018 · source_ref: none
+- reason: Thẻ bo 16px để góc ngoài lớn hơn nút bên trong
+- previous value: 12

@@ -329,7 +329,19 @@
     "font.size.input": {
       "value": 16,
       "unit": "px"
-    }
+    },
+    "layout.container.max": {
+      "value": 1440,
+      "unit": "px"
+    },
+    "radius.control": 12,
+    "radius.control-sm": {
+      "value": 8,
+      "unit": "px"
+    },
+    "radius.container": 16,
+    "radius.overlay": 16,
+    "radius.detail": 6
   },
   "answers": {
     "Q-plat-01": {
@@ -510,7 +522,7 @@
   },
   "research": {},
   "hashes": {
-    "DESIGN.md": "6bddb4623a804235",
+    "DESIGN.md": "3fcd94c709c997e9",
     "PRODUCT.md": "e2d0989cf2c6cb86"
   },
   "exports": {
@@ -2684,15 +2696,75 @@
           }
         ],
         "closed": "2026-12-28"
+      },
+      {
+        "id": "R3",
+        "title": "Phòng thử đồ: kit điều khiển và gợi ý màu",
+        "started": "2026-12-29",
+        "items": [
+          {
+            "id": "comp.ui-kit",
+            "what": "comp.ui-kit",
+            "status": "done",
+            "date": "2026-12-29",
+            "note": "Bộ điều khiển dùng chung",
+            "files": [
+              "css/ui.css"
+            ]
+          },
+          {
+            "id": "comp.icons",
+            "what": "comp.icons",
+            "status": "done",
+            "date": "2026-12-29",
+            "note": "Bộ icon nét tự vẽ",
+            "files": [
+              "icons.js"
+            ]
+          },
+          {
+            "id": "comp.colour-ideas",
+            "what": "comp.colour-ideas",
+            "status": "done",
+            "date": "2026-12-29",
+            "note": "Bảng Gợi ý màu",
+            "files": [
+              "suggestions.js",
+              "css/colors.css"
+            ]
+          },
+          {
+            "id": "layout.width",
+            "what": "layout.width",
+            "status": "done",
+            "date": "2026-12-29",
+            "note": "Khung trang tối đa 1440px",
+            "files": [
+              "opendesigner/tokens/semantic.tokens.json"
+            ]
+          },
+          {
+            "id": "docs",
+            "what": "docs",
+            "status": "done",
+            "date": "2026-12-29",
+            "note": "README.md, STYLE-GUIDE.md viết lại",
+            "files": [
+              "README.md",
+              "STYLE-GUIDE.md"
+            ]
+          }
+        ],
+        "closed": "2026-12-29"
       }
     ]
   },
   "checkins": {
     "last": {
-      "date": "2026-12-28",
-      "decisions": 14,
-      "rounds": 2,
-      "toFix": 84
+      "date": "2026-12-29",
+      "decisions": 21,
+      "rounds": 3,
+      "toFix": 189
     }
   }
 }

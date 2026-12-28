@@ -10,6 +10,7 @@ const cuts=[
 const defaults=[[0,1,0],[0,1,2],[0,1,0],[0,0,1]]
 const itemMeta=names.map((a,g)=>a.map((n,i)=>({cut:defaults[g][i],favorite:false})))
 let editing=null,filterGroup='0',query='',favoritesOnly=false
+let panel='closet',browsing=false,selectedCut='',selectedColor=''
 function validColor(c){
  if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c.slice(1).split('').map(v=>v+v).join('')
  return /^#[0-9a-f]{6}$/i.test(c)?c:c==='transparent'?c:'#777777'
@@ -33,7 +34,7 @@ function normalizedTrials(raw){
   if(!item||!cuts[g][item.cut]||!/^#[0-9a-f]{6}$/i.test(item.color))return
   const pattern=Object.hasOwn(fabrics,item.pattern)?item.pattern:'plain'
   const baseName=typeof item.baseName==='string'&&item.baseName?item.baseName:String(item.name||cuts[g][item.cut])
-  result[g]={group:g,cut:item.cut,name:patternName(baseName,pattern),baseName,color:item.color,pattern,fit:{...item.fit}}
+  result[g]={group:g,cut:item.cut,name:pattern==='plain'?baseName:baseName+' · '+fabrics[pattern],baseName,color:item.color,pattern,fit:{...item.fit}}
  })
  return result
 }
@@ -95,104 +96,56 @@ function isShirt(i){return [1,4,5].includes(itemMeta[0][i]?.cut)}
 function itemFit(g,i){
  return {...itemMeta[g][i].fit}
 }
-const entryTitle=entry.querySelector('h2')
-const submitItem=entry.querySelector('button:not([type="button"])')
-const typeGroups=cuts.flatMap((group,g)=>group.map(()=>g))
-const types=cuts.flat()
-function showTypes(group){
- kind.replaceChildren(...(group===null?types:cuts[group]).map(t=>new Option(t)))
+// ---- shared helpers ----
+function el(tag,className,...children){
+ const node=document.createElement(tag)
+ if(className)node.className=className
+ node.append(...children)
+ return node
 }
-const typeLabel=document.createElement('label')
-typeLabel.append('Loại đồ ',kind)
-itemName.before(typeLabel)
-const swatches=document.createElement('div')
-swatches.className='row'
-const shadeNames=['Trắng','Kem','Be','Xám','Đen','Navy','Rêu','Nâu']
-for(const [index,c] of ['#ffffff','#f3e8d1','#bca583','#787878','#242424','#25354e','#65704b','#805438'].entries()){
- const b=document.createElement('button')
- b.type='button'
- b.title=shadeNames[index]
- b.setAttribute('aria-label','Màu '+shadeNames[index])
- const dot=document.createElement('span')
- dot.className='swatch'
- dot.style.background=c
- b.append(dot,shadeNames[index])
- b.onclick=()=>{shade.value=c}
- swatches.append(b)
+function keyButton(className,key,...children){
+ const node=el('button',className,...children)
+ node.type='button'
+ if(key)node.dataset.key=key
+ return node
 }
-shade.closest('label').after(swatches)
-function openEditor(group=null,index=null){
- editing=group!==null&&index!==null?{group,index}:null
- showTypes(editing?group:null)
- entry.reset()
- entryTitle.textContent=editing?'Sửa món đồ':'Thêm vào tủ đồ'
- submitItem.textContent=editing?'Lưu':'Thêm'
- kind.disabled=false
- if(editing){
- const g=editing.group,i=editing.index
+function swatch(color){
+ const dot=el('span','swatch')
+ dot.style.background=color
+ return dot
+}
+function ownedIndex({group,cut,color,pattern}){
+ return colors[group].findIndex((v,i)=>v.toLowerCase()===color.toLowerCase()&&itemMeta[group][i].cut===cut&&(itemMeta[group][i].pattern||'plain')===pattern)
+}
 
- itemName.value=names[g][i]
- shade.value=colors[g][i]==='transparent'?'#ffffff':validColor(colors[g][i])
- kind.selectedIndex=itemMeta[g][i].cut
- }else if(group!==null)kind.selectedIndex=typeGroups.indexOf(group)
- itemFabric.value=editing?itemMeta[group][index].pattern||'plain':'plain'
- itemFabric.dispatchEvent(new Event('change'))
- editor.showModal()
+// ---- garment pictures ----
+const productPhotos=[
+ [['Áo thun kem','#fffaf0',0],['Sơ mi rêu','#65704b',3]],
+ [['Quần âu navy','#25354e',1],['Chino be','#c1a47c',4],['Jeans đen','#26282b',7]],
+ [['Sneaker trắng','#ffffff',2],['Loafer nâu','#754329',5]],
+ [['Denim xanh','#456480',6]]
+]
+const previews=new Map()
+function illustration(g,cut,color,pattern='plain'){
+ const image=el('span','product illustration')
+ const key=[g,cut,color,pattern].join(':')
+ if(!previews.has(key))previews.set(key,garmentPreview(g,cut,color,pattern))
+ image.style.backgroundImage='url('+previews.get(key)+')'
+ return image
 }
-entry.onsubmit=e=>{
- e.preventDefault()
- const name=itemName.value.trim()
- if(!name)return
- if(editing){
- const {group:g,index:i}=editing
- if(g===3&&i===0)return
- names[g][i]=name
- colors[g][i]=shade.value
- itemMeta[g][i].cut=kind.selectedIndex
- itemMeta[g][i].pattern=itemFabric.value
- }else{
- const g=typeGroups[kind.selectedIndex]
- delete trials[g]
- insert({group:g,name,color:shade.value,pattern:itemFabric.value,cut:kind.selectedIndex-typeGroups.indexOf(g)})
- selected[g]=names[g].length-1
- filterGroup=String(g)
- selectedCut=selectedColor=''
- query=''
- favoritesOnly=false
- settings[g]={}
+function thumbnail(g,i){
+ const color=colors[g][i]
+ const photo=productPhotos[g].find(([name,shade])=>names[g][i]===name&&color===shade)
+ if(photo&&(!itemMeta[g][i].pattern||itemMeta[g][i].pattern==='plain')&&itemMeta[g][i].cut===[0,0,0,1,1,1,0,2][photo[2]]){
+  const image=el('span','product photo')
+  image.dataset.photo=photo[2]
+  return image
  }
- editor.close()
- persist()
- draw()
- renderArchive()
+ if(color!=='transparent')return illustration(g,itemMeta[g][i].cut,color,itemMeta[g][i].pattern)
+ return el('span','product product--none',icon('close'))
 }
-function deleteItem(g,i){
- if(names[g].length<=1||(g===3&&i===0))return
- const affected=archiveData.filter(o=>!o.trials?.[g]&&o.selected[g]===i).length
- if(!confirm('Xóa '+names[g][i]+'?'+(affected?' '+affected+' bộ đã lưu có món này cũng sẽ bị xóa.':'')))return
- names[g].splice(i,1)
- colors[g].splice(i,1)
- itemMeta[g].splice(i,1)
- const adjust=(s,st)=>{
- if(s[g]===i){s[g]=0;st[g]=itemFit(g,0)}
- else if(s[g]>i)s[g]--
- }
- adjust(selected,settings)
- archiveData=archiveData.filter(o=>o.trials?.[g]||o.selected[g]!==i)
- archiveData.forEach(o=>adjust(o.selected,o.settings))
- persist()
- draw()
- renderArchive()
- closetList.querySelector('[data-key="item-'+g+'-'+Math.min(i,names[g].length-1)+'"]')?.focus({preventScroll:true})
-}
-const closetList=rack
-const search=searchBox
-const category=categoryBox
-const fav=onlyFav
-let browsing=false
 
-let selectedCut=''
-let selectedColor=''
+// ---- colour names and search ----
 const colorFamilies=[
  ['Trắng','#ffffff'],['Kem','#f2e8d1'],['Be','#c1a580'],['Nâu','#794934'],
  ['Đen','#18191c'],['Xám','#838487'],['Navy','#243653'],['Xanh dương','#4776ae'],
@@ -220,339 +173,576 @@ function family(hex){
 function normalize(text){
  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
 }
-function matches(g,cut,name,color){
- if(selectedCut&&selectedCut!==g+'-'+cut)return false
- if(selectedColor&&family(color)!==selectedColor)return false
- const modelName=catalog.find(s=>s.group===g&&s.cut===cut)?.name
- const haystack=normalize([name,cuts[g][cut],family(color),modelName,namedColors.get(color),g===0?'áo':'',g===0&&[0,7,8].includes(cut)?'áo phông':''].join(' '))
- return normalize(query.trim()).split(/\s+/).every(word=>haystack.includes(word))
-}
-function switchMode(value){
- browsing=value
- setGroup('all')
-}
-fabricPicker(fabric)
-fabricPicker(itemFabric)
-// The picker edits one named target: the active try-on, or else the next card tapped.
-let activeTrial=null,nextPattern='plain'
-const fabricLabel=fabricTools.querySelector('label')
-const cardColors=new Map()
-function activeItem(){
- if(!trials[activeTrial])activeTrial=null
- return trials[activeTrial]
-}
-function aim(group){
- if(group!=='all')activeTrial=trials[group]?Number(group):null
-}
-function syncPicker(){
- const item=activeItem()
- const title=item?'Họa tiết · '+item.baseName:'Họa tiết cho món tiếp theo'
- const picker=fabric.nextElementSibling
- fabricTools.hidden=!browsing&&!item
- fabricLabel.textContent=title
- fabric.setAttribute('aria-label',title)
- picker.setAttribute('aria-label',title)
- fabric.value=item?item.pattern:nextPattern
- for(const button of picker.children){
-  const pressed=button.value===fabric.value
-  button.setAttribute('aria-pressed',String(pressed))
-  // Keep the chosen swatch visible when the picker scrolls sideways on phones.
-  if(pressed&&(button.offsetLeft<picker.scrollLeft||button.offsetLeft+button.offsetWidth>picker.scrollLeft+picker.clientWidth))picker.scrollLeft=button.offsetLeft
+const haystacks=new Map()
+function searchable(g,cut,name,color){
+ const key=[g,cut,name,color].join('|')
+ let text=haystacks.get(key)
+ if(text===undefined){
+  const modelName=catalog.find(s=>s.group===g&&s.cut===cut)?.name
+  text=normalize([name,cuts[g][cut],family(color),modelName,namedColors.get(color),g===0?'áo':'',g===0&&[0,7,8].includes(cut)?'áo phông':''].join(' '))
+  haystacks.set(key,text)
  }
+ return text
 }
-fabric.addEventListener('change',()=>{
- const item=activeItem()
- if(!item){
-  nextPattern=fabric.value
+function matchesQuery(entry,words){
+ const text=searchable(entry.g,entry.cut,entry.name,entry.color)
+ return words.every(word=>text.includes(word))
+}
+
+// ---- panels, group chips and filters ----
+const inGroup=g=>filterGroup==='all'||Number(filterGroup)===g
+const hasFilter=()=>!!(query.trim()||selectedCut||selectedColor||(!browsing&&favoritesOnly))
+// Everything the current panel could show in the chosen group, before filters.
+function candidates(){
+ if(browsing)return catalog.filter(s=>inGroup(s.group)).flatMap(s=>s.colors.map(([label,color])=>({g:s.group,cut:s.cut,name:s.name+' '+label,color,label})))
+ return names.flatMap((list,g)=>inGroup(g)?list.map((name,i)=>({g,i,cut:itemMeta[g][i].cut,name,color:colors[g][i],favorite:itemMeta[g][i].favorite})):[])
+  .filter(e=>e.color!=='transparent')
+}
+const groupChips=[['all','Tất cả','hanger'],['0','Áo','shirt'],['1','Quần','trousers'],['2','Giày','shoe'],['3','Áo khoác','jacket']].map(([value,label,mark])=>{
+ const chip=keyButton('chip','group-'+value,icon(mark),label)
+ chip.dataset.group=value
+ chip.onclick=()=>{
+  filterGroup=value
+  selectedCut=''
+  aim(value)
   renderCloset()
-  return
  }
- item.pattern=fabric.value
- item.name=patternName(item.baseName,item.pattern)
- draw()
+ groupTabs.append(chip)
+ return chip
 })
-function patternName(name,pattern){
- return pattern==='plain'?name:name+' · '+fabrics[pattern]
+function showPanel(name){
+ panel=name
+ if(name!=='colors')browsing=name==='catalog'
+ wardrobePanel.hidden=name==='colors'
+ colorsPanel.hidden=name!=='colors'
+ markTabs()
+ if(name==='colors')renderColors()
+ else renderCloset()
 }
-// Rebuilt controls share a data-key: give focus back and keep the control where it was on screen.
-function keepPlace(render){
- const active=document.activeElement
- const key=active?.dataset.key
- const top=key?active.getBoundingClientRect().top:0
- render()
- const next=key&&document.querySelector('[data-key="'+key+'"]')
- if(!next)return
- if(next!==document.activeElement)next.focus({preventScroll:true})
- if(next.closest('dialog'))return
- const shift=next.getBoundingClientRect().top-top
- if(Math.abs(shift)<1)return
- const panel=next.closest('aside')
- const scroller=panel&&getComputedStyle(panel).overflowY==='auto'?panel:document.scrollingElement
- scroller.scrollTop+=shift
+function markTabs(){
+ for(const [tab,name] of [[personal,'closet'],[samples,'catalog'],[colorIdeas,'colors']])tab.setAttribute('aria-pressed',String(panel===name))
 }
-// Some browsers do not focus a tapped button, which keepPlace relies on.
-document.addEventListener('click',e=>e.target.closest('button[data-key]')?.focus({preventScroll:true}),true)
-let noticeTimer
-function announce(message){
- notice.textContent=message
- clearTimeout(noticeTimer)
- noticeTimer=setTimeout(()=>notice.textContent='',4000)
+function clearFilterState(){
+ selectedCut=selectedColor=query=''
+ favoritesOnly=false
 }
-function focusAfterTrial(group){
- const rows=Array.from(trialList.children)
- const row=rows.find(r=>Number(r.dataset.group)>group)||rows.at(-1)
- ;(row?row.querySelector('button'):worn.children[group??0]).focus({preventScroll:true})
+function setGroup(value){
+ clearFilterState()
+ filterGroup=value
+ aim(value)
+ renderCloset()
 }
-function endTrial(group){
- const inFitting=fitting.contains(document.activeElement)
- if(group===undefined)trials={}
- else delete trials[group]
- draw()
- if(inFitting)focusAfterTrial(group)
+// The group is where the user is, not a filter: clearing keeps it.
+clearFilters.onclick=()=>{
+ clearFilterState()
+ renderCloset()
+ groupChips.find(c=>c.dataset.group===filterGroup).focus({preventScroll:true})
 }
-function ownedIndex({group,cut,color,pattern}){
- return colors[group].findIndex((v,i)=>v.toLowerCase()===color.toLowerCase()&&itemMeta[group][i].cut===cut&&(itemMeta[group][i].pattern||'plain')===pattern)
-}
-function addTrial(group){
- const item=trials[group]
- if(!item)return
- const inFitting=fitting.contains(document.activeElement)
- let index=ownedIndex(item)
- const owned=index>=0
- if(!owned){
-  insert(item)
-  index=names[group].length-1
-  itemMeta[group][index].fit={width:item.fit.width||0,length:item.fit.length||0}
- }
- selected[group]=index
- settings[group]={...item.fit}
- delete trials[group]
- draw()
- announce(owned?'Đã mặc '+names[group][index]+' từ tủ.':'Đã thêm '+names[group][index]+' vào tủ.')
- if(inFitting)focusAfterTrial(group)
-}
-function renderTrials(){
- const items=Object.values(trials)
- fitting.hidden=!items.length
- const count='Đang thử '+items.length+' món'
- if(trying.textContent!==count)trying.textContent=count
- trialList.replaceChildren()
- for(const item of items){
-  const row=document.createElement('div')
-  row.dataset.group=item.group
-  const select=document.createElement('button')
-  select.dataset.key='trial-'+item.group
-  const name=document.createElement('span')
-  name.textContent=item.name
-  select.append(illustration(item.group,item.cut,item.color,item.pattern),name)
-  select.setAttribute('aria-pressed',String(activeTrial===item.group))
-  select.onclick=()=>{
-   activeTrial=item.group
-   keepPlace(()=>{renderTrials();renderCloset()})
-   fabricTools.scrollIntoView({block:'nearest'})
-  }
-  const add=document.createElement('button')
-  add.dataset.key='trialadd-'+item.group
-  add.textContent=ownedIndex(item)<0?'Thêm vào tủ':'Mặc từ tủ'
-  add.setAttribute('aria-label',add.textContent+': '+item.name)
-  add.onclick=()=>addTrial(item.group)
-  const remove=document.createElement('button')
-  remove.dataset.key='trialdrop-'+item.group
-  remove.textContent='Bỏ'
-  remove.setAttribute('aria-label','Bỏ thử '+item.name)
-  remove.onclick=()=>endTrial(item.group)
-  row.append(select,add,remove)
-  trialList.append(row)
- }
-}
-function renderSamples(){
- const grid=document.createElement('div')
- grid.className='samples'
- let count=0
- for(const sample of catalog){
-  const {group,cut,name}=sample
-  if(filterGroup!=='all'&&Number(filterGroup)!==group)continue
-  const variants=sample.colors.filter(([label,color])=>matches(group,cut,name+' '+label,color))
-  if(!variants.length)continue
-  count+=variants.length
-  const card=document.createElement('article')
-  const picture=document.createElement('button')
-  picture.className='tryLook'
-  const label=document.createElement('b')
-  const choices=document.createElement('div')
-  choices.className='choices'
-  const action=document.createElement('button')
-  const current=trials[group]
-  const id=group+'-'+cut
-  const matching=current?.cut===cut&&variants.find(v=>v[1]===current.color)
-  let variant=matching||variants.find(v=>v[1]===cardColors.get(id))||variants[0]
-  // What the thumbnail shows is exactly what a tap applies.
-  const active=activeItem()
-  const pattern=!active?nextPattern:current?.pattern??'plain'
-  if(matching)card.classList.add('trying')
-  picture.dataset.key='try-'+id
-  action.dataset.key='add-'+id
-  function update(){
-   const [shade,color]=variant
-   label.textContent=patternName(name+' · '+shade,pattern)
-   picture.replaceChildren(illustration(group,cut,color,pattern))
-   picture.setAttribute('aria-label','Thử '+label.textContent)
-   Array.from(choices.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(variants[i]===variant)))
-   action.textContent=ownedIndex({group,cut,color,pattern})>=0?'Mặc từ tủ':'Thêm vào tủ'
-  }
-  function tryOn(){
-   activeTrial=group
-   nextPattern='plain'
-   cardColors.set(id,variant[1])
-   trials[group]={group,cut,name:label.textContent,baseName:name+' · '+variant[0],color:variant[1],pattern,fit:current?.cut===cut?current.fit:{}}
-   draw()
-  }
-  for(const option of variants){
-   const b=document.createElement('button')
-   b.title=option[0]
-   b.dataset.key='choice-'+id+'-'+option[1]
-   b.setAttribute('aria-label',name+' '+option[0])
-   b.append(swatch(option[1]))
-   b.onclick=()=>{variant=option;update();tryOn()}
-   choices.append(b)
-  }
-  picture.onclick=tryOn
-  action.onclick=()=>{tryOn();addTrial(group)}
-  update()
-  card.append(picture,label,choices,action)
-  grid.append(card)
- }
- resultCount.textContent=count+' lựa chọn'
- closetList.append(grid)
- if(!count)closetList.append('Không có mẫu phù hợp.')
-}
-category.append(new Option('Tất cả','all'),...groups.map((g,i)=>new Option(g,String(i))))
-category.onchange=()=>{filterGroup=category.value;aim(filterGroup);selectedCut='';renderCloset()}
-search.oninput=()=>{query=search.value;renderCloset()}
-fav.onchange=()=>{favoritesOnly=fav.checked;renderCloset()}
+searchBox.oninput=()=>{query=searchBox.value;renderCloset()}
+onlyFav.onchange=()=>{favoritesOnly=onlyFav.checked;renderCloset()}
 cutFilter.onchange=()=>{selectedCut=cutFilter.value;renderCloset()}
 colorFilter.onchange=()=>{selectedColor=colorFilter.value;renderCloset()}
 manual.onclick=()=>openEditor(filterGroup==='all'?null:Number(filterGroup))
-function swatch(color){
- const dot=document.createElement('span')
- dot.className='swatch'
- dot.style.background=color
- return dot
+manual.prepend(icon('plus'))
+// Shares the result line, so the clothes start one row higher.
+clearFilters.parentElement.append(manual)
+
+function setOptions(select,options,value){
+ const signature=JSON.stringify(options)
+ if(select.dataset.options!==signature){
+  select.dataset.options=signature
+  select.replaceChildren(...options.map(([text,id])=>new Option(text,id)))
+ }
+ select.value=value
 }
-function setGroup(value){
- selectedCut=selectedColor=''
- filterGroup=value
- aim(value)
- query=''
- favoritesOnly=false
- renderCloset()
+// Rebuilds both dropdowns with the number of results each choice would give.
+function syncFilters(){
+ const all=candidates()
+ const cutKey=e=>e.g+'-'+e.cut
+ const families=new Set(all.filter(e=>!selectedCut||cutKey(e)===selectedCut).map(e=>family(e.color)))
+ if(!families.has(selectedColor))selectedColor=''
+ const words=normalize(query.trim()).split(/\s+/)
+ const found=all.filter(e=>(browsing||!favoritesOnly||e.favorite)&&matchesQuery(e,words))
+ const perCut=new Map(),perColor=new Map()
+ for(const e of found){
+  if(!selectedColor||family(e.color)===selectedColor)perCut.set(cutKey(e),(perCut.get(cutKey(e))||0)+1)
+  if(!selectedCut||cutKey(e)===selectedCut)perColor.set(family(e.color),(perColor.get(family(e.color))||0)+1)
+ }
+ const cutOptions=[['Mọi kiểu','']]
+ cuts.forEach((list,g)=>inGroup(g)&&list.forEach((name,i)=>{
+  const id=g+'-'+i,count=perCut.get(id)||0
+  if(count||id===selectedCut)cutOptions.push([name+' ('+count+')',id])
+ }))
+ setOptions(cutFilter,cutOptions,selectedCut)
+ setOptions(colorFilter,[['Mọi màu',''],...colorFamilies.filter(([name])=>perColor.get(name)||name===selectedColor).map(([name])=>[name+' ('+(perColor.get(name)||0)+')',name])],selectedColor)
+ if(searchBox.value!==query)searchBox.value=query
+ onlyFav.checked=favoritesOnly
 }
-const productPhotos=[
- [['Áo thun kem','#fffaf0',0],['Sơ mi rêu','#65704b',3]],
- [['Quần âu navy','#25354e',1],['Chino be','#c1a47c',4],['Jeans đen','#26282b',7]],
- [['Sneaker trắng','#ffffff',2],['Loafer nâu','#754329',5]],
- [['Denim xanh','#456480',6]]
-]
-const previews=new Map()
-function illustration(g,cut,color,pattern='plain'){
- const image=document.createElement('span')
- image.className='product illustration'
- const key=[g,cut,color,pattern].join(':')
- if(!previews.has(key))previews.set(key,garmentPreview(g,cut,color,pattern))
- image.style.backgroundImage='url('+previews.get(key)+')'
- return image
-}
-function thumbnail(g,i){
- const color=colors[g][i]
- const photo=productPhotos[g].find(([name,shade])=>names[g][i]===name&&color===shade)
- const image=document.createElement('span')
- image.className='product'
- if(photo && (!itemMeta[g][i].pattern||itemMeta[g][i].pattern==='plain') && itemMeta[g][i].cut===[0,0,0,1,1,1,0,2][photo[2]]){
-  const pos=photo[2]
-  image.classList.add('photo')
-  image.style.backgroundPosition=pos%3*50+'% '+Math.floor(pos/3)*50+'%'
- }else if(color!=='transparent'){
-  return illustration(g,itemMeta[g][i].cut,color,itemMeta[g][i].pattern)
- }else image.textContent='—'
- return image
-}
+
 function renderCloset(){
+ if(panel==='colors')return
  keepPlace(buildCloset)
  syncPicker()
 }
 function buildCloset(){
- personal.setAttribute('aria-pressed',String(!browsing))
- samples.setAttribute('aria-pressed',String(browsing))
+ markTabs()
+ for(const chip of groupChips)chip.setAttribute('aria-pressed',String(chip.dataset.group===filterGroup))
  manual.hidden=browsing
  favoriteLabel.hidden=browsing
- cutFilter.replaceChildren(new Option('Mọi kiểu',''))
- cuts.forEach((list,g)=>{
-  if(filterGroup==='all'||Number(filterGroup)===g)list.forEach((name,i)=>cutFilter.add(new Option(name,g+'-'+i)))
+ syncFilters()
+ clearFilters.hidden=!hasFilter()
+ if(browsing)renderSamples()
+ else renderWardrobe()
+}
+// Moves and replaces only what differs, so untouched cards stay in the page.
+function syncChildren(parent,nodes){
+ nodes.forEach((node,i)=>{
+  if(parent.children[i]!==node)parent.insertBefore(node,parent.children[i]||null)
  })
- cutFilter.value=selectedCut
- const allowed=(g,cut)=>(filterGroup==='all'||Number(filterGroup)===g)&&(!selectedCut||selectedCut===g+'-'+cut)
- const available=browsing?catalog.filter(s=>allowed(s.group,s.cut)).flatMap(s=>s.colors.map(v=>v[1])):colors.flatMap((list,g)=>list.filter((v,i)=>allowed(g,itemMeta[g][i].cut)))
- const families=new Set(available.map(family))
- colorFilter.replaceChildren(new Option('Mọi màu',''),...colorFamilies.filter(v=>families.has(v[0])).map(v=>new Option(v[0],v[0])))
- if(!families.has(selectedColor))selectedColor=''
- colorFilter.value=selectedColor
- category.value=filterGroup
- renderFit()
+ while(parent.children.length>nodes.length)parent.lastElementChild.remove()
+}
+function emptyState(text,actions){
+ const box=el('div','empty',el('p','',text))
+ for(const [label,key,run] of actions){
+  const action=keyButton('btn',key,label)
+  action.onclick=run
+  box.append(action)
+ }
+ return box
+}
+function resetFilters(){
+ clearFilters.onclick()
+}
 
- if(search.value!==query)search.value=query
- fav.checked=favoritesOnly
- worn.querySelectorAll('button').forEach((b,g)=>b.setAttribute('aria-pressed',String(filterGroup===String(g))))
- closetList.replaceChildren()
- if(browsing)return renderSamples()
+// ---- catalog ----
+// A typical colour per cut, so the catalog opens as a varied rail instead of all white.
+const startColors={
+ '0-0':'Trắng','0-1':'Xanh phấn','0-2':'Xanh navy','0-3':'Yến mạch','0-4':'Xanh da trời','0-5':'Xanh xô thơm','0-6':'Xanh rêu','0-7':'Xám than','0-8':'Xám nhạt',
+ '1-0':'Xám than','1-1':'Kaki','1-2':'Xanh denim đậm','1-3':'Xám đá','1-4':'Be cát',
+ '2-0':'Trắng','2-1':'Nâu da bò','2-2':'Đen','2-3':'Nâu sô-cô-la',
+ '3-0':'Xanh denim','3-1':'Xanh ô liu','3-2':'Nâu camel','3-3':'Be cát','3-4':'Nâu xám','3-5':'Xanh lá đậm','3-6':'Xanh navy'
+}
+const chosenColors=new Map(),expanded=new Set(),cardCache=new Map()
+const sampleGrid=el('div','samples')
+const narrow=matchMedia('(max-width: 760px)')
+narrow.addEventListener('change',()=>renderCloset())
+function renderSamples(){
+ const words=normalize(query.trim()).split(/\s+/)
+ const cards=[]
  let count=0
- groups.forEach((g,gi)=>{
- if(filterGroup!=='all'&&Number(filterGroup)!==gi)return
- const grid=document.createElement('div')
- grid.className='grid'
- names[gi].forEach((name,i)=>{
- if((gi===3&&i===0&&(selectedCut||selectedColor))||!matches(gi,itemMeta[gi][i].cut,name,colors[gi][i])||(favoritesOnly&&!itemMeta[gi][i].favorite))return
- count++
- const card=document.createElement('div')
- const pick=document.createElement('button')
- pick.className=!trials[gi]&&selected[gi]===i?'selected':''
- pick.setAttribute('aria-pressed',String(!trials[gi]&&selected[gi]===i))
- const dot=swatch(colors[gi][i])
- if(colors[gi][i]!=='transparent')pick.title=cuts[gi][itemMeta[gi][i].cut]+' · '+colors[gi][i].toUpperCase()
- const text=document.createElement('span')
- text.className='productName'
- text.append(dot,name)
- pick.append(thumbnail(gi,i),text)
- pick.dataset.key='item-'+gi+'-'+i
- pick.onclick=()=>choose(gi,i)
- if(gi===3&&i===0){card.append(pick);grid.append(card);return}
- const heart=document.createElement('button')
- heart.dataset.key='heart-'+gi+'-'+i
- heart.textContent=itemMeta[gi][i].favorite?'♥':'♡'
+ for(const sample of catalog){
+  const {group,cut,name}=sample
+  if(!inGroup(group)||(selectedCut&&selectedCut!==group+'-'+cut))continue
+  const variants=sample.colors.filter(([label,color])=>(!selectedColor||family(color)===selectedColor)&&matchesQuery({g:group,cut,name:name+' '+label,color},words))
+  if(!variants.length)continue
+  count+=variants.length
+  cards.push(sampleCard(sample,variants))
+ }
+ resultCount.textContent=count+' màu · '+cards.length+' kiểu'
+ if(!count){
+  rack.replaceChildren(emptyState('Không có mẫu phù hợp.',[['Xóa bộ lọc','empty-clear',resetFilters]]))
+  return
+ }
+ if(rack.firstElementChild!==sampleGrid||rack.children.length!==1)rack.replaceChildren(sampleGrid)
+ syncChildren(sampleGrid,cards)
+}
+function sampleCard(sample,variants){
+ const {group,cut,name}=sample
+ const id=group+'-'+cut
+ const current=trials[group]
+ const matching=current?.cut===cut&&variants.find(v=>v[1]===current.color)
+ const variant=matching||variants.find(v=>v[1]===chosenColors.get(id))||variants.find(v=>v[0]===startColors[id])||variants[0]
+ // What the thumbnail shows is exactly what a tap applies.
+ const pattern=!activeItem()?nextPattern:current?.pattern??'plain'
+ const [shade,color]=variant
+ const owned=ownedIndex({group,cut,color,pattern})
+ const worn=owned>=0&&!current&&selected[group]===owned
+ const limit=narrow.matches?5:7
+ const open=expanded.has(id)
+ const signature=JSON.stringify([variants.map(v=>v[1]),color,pattern,!!matching,owned,worn,open,limit])
+ const cached=cardCache.get(id)
+ if(cached?.signature===signature)return cached.card
+
+ const title=patternName(name+' · '+shade,pattern)
+ const tryOn=(choice=variant)=>{
+  const [tone,hex]=choice
+  const trial=trials[group]
+  activeTrial=group
+  nextPattern='plain'
+  chosenColors.set(id,hex)
+  const base=name+' · '+tone
+  trials[group]={group,cut,name:patternName(base,pattern),baseName:base,color:hex,pattern,fit:trial?.cut===cut?trial.fit:{}}
+  draw()
+ }
+ const picture=keyButton('tryLook','try-'+id,illustration(group,cut,color,pattern))
+ picture.setAttribute('aria-label','Thử '+title)
+ picture.onclick=()=>tryOn()
+
+ const choices=el('div','choices')
+ choices.setAttribute('role','group')
+ choices.setAttribute('aria-label','Màu '+name)
+ const collapsible=variants.length>limit+1
+ const shown=!collapsible||open?variants:variants.slice(0,limit)
+ // The chosen colour takes the last place, so the row length stays the same.
+ if(!shown.includes(variant))shown[limit-1]=variant
+ for(const option of shown){
+  const choice=keyButton('choice','choice-'+id+'-'+option[1],swatch(option[1]))
+  choice.title=option[0]
+  choice.setAttribute('aria-label',name+' '+option[0])
+  choice.setAttribute('aria-pressed',String(option===variant))
+  choice.onclick=()=>tryOn(option)
+  choices.append(choice)
+ }
+ if(collapsible){
+  const more=keyButton('choices__more','more-colors-'+id,open?icon('chevron'):'+'+(variants.length-shown.length))
+  more.setAttribute('aria-expanded',String(open))
+  more.setAttribute('aria-label',open?'Thu gọn màu '+name:'Xem thêm '+(variants.length-shown.length)+' màu '+name)
+  more.onclick=()=>{
+   if(open)expanded.delete(id)
+   else expanded.add(id)
+   renderCloset()
+  }
+  choices.append(more)
+ }
+
+ const label=owned>=0?'Đã có trong tủ':'Thêm vào tủ'
+ const add=keyButton('btn card__add'+(owned>=0?' card__add--owned':''),'add-'+id,icon(owned>=0?'check':'plus'),el('span','',label))
+ add.setAttribute('aria-label',label+': '+title)
+ // addTrial (look.js) wears it, keeps the other try-ons and offers the undo.
+ add.onclick=()=>{
+  if(owned>=0)return wearOwned(group,owned)
+  tryOn()
+  addTrial(group)
+ }
+
+ const card=el('article',matching?'card trying':'card',picture,el('h3','card__name',name),el('p','card__shade',patternName(shade,pattern)),choices,add)
+ cardCache.set(id,{signature,card})
+ return card
+}
+function wearOwned(g,i){
+ const worn=selected[g]===i&&!trials[g]
+ choose(g,i)
+ announce((worn?'Đang mặc ':'Đã mặc ')+names[g][i]+'.')
+}
+// ---- my wardrobe ----
+function renderWardrobe(){
+ const words=normalize(query.trim()).split(/\s+/)
+ const sections=[]
+ let count=0
+ groups.forEach((group,g)=>{
+  if(!inGroup(g))return
+  const items=names[g].map((name,i)=>({g,i,cut:itemMeta[g][i].cut,name,color:colors[g][i]})).filter(e=>{
+   const none=g===3&&e.i===0
+   if(none&&(selectedCut||selectedColor))return false
+   if(selectedCut&&selectedCut!==g+'-'+e.cut)return false
+   if(selectedColor&&family(e.color)!==selectedColor)return false
+   return (!favoritesOnly||itemMeta[g][e.i].favorite)&&matchesQuery(e,words)
+  })
+  if(!items.length)return
+  count+=items.filter(e=>e.color!=='transparent').length
+  if(filterGroup==='all')sections.push(el('h2','grid__title',group))
+  sections.push(el('div','grid',...items.map(e=>itemCard(g,e.i))))
+ })
+ resultCount.textContent=count+' món'
+ if(!sections.length){
+  const catalogAction=['Tìm trong kho mẫu','empty-catalog',()=>{favoritesOnly=false;showPanel('catalog')}]
+  sections.push(favoritesOnly&&!query.trim()&&!selectedCut&&!selectedColor
+   ?emptyState('Chưa có món yêu thích ở đây. Bấm hình trái tim trên món đồ để đánh dấu.',[['Xem tất cả món','empty-clear',resetFilters]])
+   :emptyState('Không tìm thấy món đồ trong tủ.',[['Xóa bộ lọc','empty-clear',resetFilters],catalogAction]))
+ }
+ rack.replaceChildren(...sections)
+}
+function itemCard(g,i){
+ const name=names[g][i]
+ const worn=!trials[g]&&selected[g]===i
+ const pick=keyButton('item__pick','item-'+g+'-'+i,thumbnail(g,i))
+ pick.setAttribute('aria-pressed',String(worn))
+ const title=el('span','productName',name)
+ if(colors[g][i]!=='transparent'){
+  title.prepend(swatch(colors[g][i]))
+  pick.title=cuts[g][itemMeta[g][i].cut]+' · '+colors[g][i].toUpperCase()
+ }
+ pick.append(title)
+ if(worn)pick.append(el('span','item__worn',icon('check'),'Đang mặc'))
+ pick.onclick=()=>choose(g,i)
+ const card=el('div',worn?'item item--worn':'item',pick)
+ if(g===3&&i===0)return card
+ const favorite=itemMeta[g][i].favorite
+ const heart=keyButton('btn btn--icon btn--quiet item__fav','heart-'+g+'-'+i,icon(favorite?'heart-filled':'heart'))
  heart.setAttribute('aria-label','Yêu thích '+name)
- heart.setAttribute('aria-pressed',String(itemMeta[gi][i].favorite))
- heart.onclick=()=>{itemMeta[gi][i].favorite=!itemMeta[gi][i].favorite;persist();renderCloset()}
- card.append(pick,heart)
- const edit=document.createElement('button')
- edit.textContent='Sửa'
- edit.dataset.key='edit-'+gi+'-'+i
- edit.onclick=()=>openEditor(gi,i)
- card.append(edit)
- if(names[gi].length>1){
- const del=document.createElement('button')
- del.textContent='Xóa'
- del.dataset.key='del-'+gi+'-'+i
- del.onclick=()=>deleteItem(gi,i)
- card.append(del)
+ heart.setAttribute('aria-pressed',String(favorite))
+ heart.onclick=()=>{itemMeta[g][i].favorite=!favorite;persist();renderCloset()}
+ card.append(heart,...itemMenu(g,i))
+ return card
+}
+function itemMenu(g,i){
+ const id='menu-'+g+'-'+i
+ const more=keyButton('btn btn--icon btn--quiet item__more','more-'+g+'-'+i,icon('more'))
+ more.setAttribute('aria-label','Tùy chọn cho '+names[g][i])
+ more.setAttribute('popovertarget',id)
+ const menu=el('div','menu item__menu')
+ menu.id=id
+ menu.popover='auto'
+ const action=(className,key,mark,label,run)=>{
+  const node=keyButton(className,key+'-'+g+'-'+i,icon(mark),label)
+  node.onclick=()=>{
+   menu.hidePopover()
+   more.focus({preventScroll:true})
+   run(g,i)
+  }
+  menu.append(node)
  }
- grid.append(card)
+ action('','edit','edit','Sửa',openEditor)
+ if(names[g].length>1)action('btn--danger','del','trash','Xóa',deleteItem)
+ menu.addEventListener('toggle',e=>{
+  if(e.newState==='open')menu.firstElementChild.focus({preventScroll:true})
  })
- if(grid.childElementCount){
- const h=document.createElement('h2')
- h.textContent=g
- if(filterGroup==='all')closetList.append(h)
- closetList.append(grid)
+ menu.addEventListener('keydown',e=>{
+  const step={ArrowDown:1,ArrowUp:-1}[e.key]
+  if(!step)return
+  e.preventDefault()
+  const list=Array.from(menu.children)
+  list[(list.indexOf(document.activeElement)+step+list.length)%list.length].focus()
+ })
+ menu.addEventListener('focusout',e=>{
+  if(e.relatedTarget&&e.relatedTarget!==more&&!menu.contains(e.relatedTarget)&&menu.matches(':popover-open'))menu.hidePopover()
+ })
+ return [more,menu]
+}
+// Removes an owned item and keeps every index that pointed past it correct.
+function removeItem(g,i){
+ names[g].splice(i,1)
+ colors[g].splice(i,1)
+ itemMeta[g].splice(i,1)
+ const adjust=(s,st)=>{
+  if(s[g]===i){s[g]=0;st[g]=itemFit(g,0)}
+  else if(s[g]>i)s[g]--
  }
+ adjust(selected,settings)
+ archiveData=archiveData.filter(o=>o.trials?.[g]||o.selected[g]!==i)
+ archiveData.forEach(o=>adjust(o.selected,o.settings))
+}
+function deleteItem(g,i){
+ if(names[g].length<=1||(g===3&&i===0))return
+ const name=names[g][i]
+ const affected=archiveData.filter(o=>!o.trials?.[g]&&o.selected[g]===i).length
+ if(!confirm('Xóa '+name+'?'+(affected?' '+affected+' bộ đã lưu có món này cũng sẽ bị xóa.':'')))return
+ removeItem(g,i)
+ persist()
+ draw()
+ renderArchive()
+ announce('Đã xóa '+name+'.'+(affected?' Đã xóa kèm '+affected+' bộ đã lưu.':''))
+ ;(rack.querySelector('[data-key="item-'+g+'-'+Math.min(i,names[g].length-1)+'"]')||groupChips.find(c=>c.dataset.group===filterGroup)).focus({preventScroll:true})
+}
+
+// ---- editor: add or change an owned item ----
+const typeGroups=cuts.flatMap((group,g)=>group.map(()=>g))
+const types=cuts.flat()
+const cutOf=index=>index-typeGroups.indexOf(typeGroups[index])
+const editorColors=['#ffffff','#fffaf0','#c1a47c','#805438','#18191c','#858889','#43464b','#25354e','#4279b6','#acd1ed','#244f3f','#65704b','#bb3338','#742e3c','#efc9d0','#765288','#e9bf43','#db743a']
+ .map(hex=>[namedColors.get(hex),hex])
+let nameTouched=false
+const entryTitle=el('h2','editor__title')
+entryTitle.id='editorTitle'
+editor.setAttribute('aria-labelledby','editorTitle')
+const dismiss=keyButton('btn btn--icon btn--quiet editor__close','',icon('close'))
+dismiss.setAttribute('aria-label','Đóng')
+dismiss.onclick=()=>editor.close()
+
+const preview=el('span','product illustration editor__image')
+preview.setAttribute('role','img')
+const itemName=el('input','field')
+Object.assign(itemName,{id:'itemName',required:true,maxLength:80,autocomplete:'off'})
+itemName.pattern='.*\\S.*'
+const nameLabel=el('label','',"Tên món đồ")
+nameLabel.htmlFor='itemName'
+const nameError=el('p','editor__error')
+nameError.id='nameError'
+nameError.setAttribute('role','alert')
+itemName.setAttribute('aria-describedby','nameError')
+
+const kind=el('select','visually-hidden',...cuts.map((list,g)=>{
+ const set=el('optgroup','',...list.map(name=>new Option(name)))
+ set.label=groups[g]
+ return set
+}))
+kind.id='kind'
+kind.tabIndex=-1
+kind.setAttribute('aria-hidden','true')
+const kindGroups=el('div','chips')
+kindGroups.setAttribute('role','group')
+kindGroups.setAttribute('aria-label','Nhóm đồ')
+const groupButtons=groups.map((group,g)=>{
+ const chip=keyButton('chip','',icon(['shirt','trousers','shoe','jacket'][g]),group)
+ chip.onclick=()=>pickType(typeGroups.indexOf(g))
+ kindGroups.append(chip)
+ return chip
+})
+const tiles=types.map((name,index)=>{
+ const radio=el('input','visually-hidden')
+ radio.type='radio'
+ radio.name='cutTile'
+ radio.value=index
+ radio.onchange=()=>pickType(index)
+ const picture=el('span','product illustration')
+ return {radio,picture,node:el('label','tile',radio,picture,el('span','',name))}
+})
+const tileGrid=el('div','tiles',...tiles.map(t=>t.node))
+
+const shade=el('input','')
+shade.type='color'
+shade.id='shade'
+const palette=el('div','palette')
+const paletteButtons=editorColors.map(([name,hex])=>{
+ const node=keyButton('palette__color','',swatch(hex),el('span','',name))
+ node.onclick=()=>{shade.value=hex;syncEditor()}
+ palette.append(node)
+ return node
+})
+const custom=el('label','palette__custom',shade,el('span','','Màu khác'))
+palette.append(custom)
+
+const itemFabric=el('select','')
+itemFabric.id='itemFabric'
+const fabricLabelNode=el('label','editor__legend','Họa tiết')
+fabricLabelNode.htmlFor='itemFabric'
+const submitItem=el('button','btn btn--primary')
+submitItem.type='submit'
+const cancel=keyButton('btn','','Hủy')
+cancel.onclick=()=>editor.close()
+const legend=text=>el('legend','editor__legend',text)
+const set=(...children)=>el('fieldset','editor__set',...children)
+entry.append(
+ el('div','editor__head',entryTitle,dismiss),
+ el('div','editor__summary',preview,el('div','editor__name',nameLabel,itemName,nameError)),
+ set(legend('Loại đồ'),kindGroups,tileGrid,kind),
+ set(legend('Màu'),palette),
+ el('div','editor__set',fabricLabelNode,itemFabric),
+ el('div','editor__actions',cancel,submitItem)
+)
+fabricPicker(itemFabric)
+
+function colorName(hex){
+ return namedColors.get(hex)||family(hex)
+}
+function autoName(){
+ const fabric=itemFabric.value
+ return [types[kind.selectedIndex],colorName(shade.value),fabric==='plain'?'':fabrics[fabric]].filter(Boolean).join(' · ').slice(0,80)
+}
+function clearNameError(){
+ nameError.textContent=''
+ itemName.setCustomValidity('')
+ itemName.removeAttribute('aria-invalid')
+}
+function syncEditor(){
+ const index=kind.selectedIndex
+ const g=typeGroups[index]
+ groupButtons.forEach((chip,i)=>{
+  chip.setAttribute('aria-pressed',String(i===g))
+  chip.hidden=!!editing&&i!==g
  })
- resultCount.textContent=count+' mục'
- if(!count)closetList.append('Không tìm thấy món đồ.')
+ tiles.forEach((tile,i)=>{
+  tile.node.hidden=typeGroups[i]!==g
+  tile.radio.checked=i===index
+  if(!tile.node.hidden&&!tile.picture.style.backgroundImage)tile.picture.style.backgroundImage=illustration(typeGroups[i],cutOf(i),'#858889').style.backgroundImage
+ })
+ paletteButtons.forEach((node,i)=>node.setAttribute('aria-pressed',String(editorColors[i][1]===shade.value)))
+ custom.classList.toggle('palette__custom--chosen',!editorColors.some(c=>c[1]===shade.value))
+ // Not cached: dragging the custom picker would fill the cache with one-off colours.
+ preview.style.backgroundImage='url('+garmentPreview(g,cutOf(index),shade.value,itemFabric.value)+')'
+ preview.setAttribute('aria-label','Xem trước: '+autoName())
+ if(!nameTouched){
+  itemName.value=autoName()
+  clearNameError()
+ }
+}
+function pickType(index){
+ kind.selectedIndex=index
+ syncEditor()
+}
+kind.onchange=syncEditor
+shade.oninput=syncEditor
+itemFabric.addEventListener('change',syncEditor)
+itemName.oninput=()=>{
+ clearNameError()
+ nameTouched=!!itemName.value
+}
+// Leaving an emptied field brings the suggestion back.
+itemName.onchange=()=>{if(!itemName.value)syncEditor()}
+itemName.oninvalid=e=>{
+ e.preventDefault()
+ itemName.setCustomValidity('Nhập tên món đồ.')
+ nameError.textContent='Nhập tên món đồ.'
+ itemName.setAttribute('aria-invalid','true')
+ itemName.focus()
+}
+function openEditor(group=null,index=null){
+ editing=group!==null&&index!==null?{group,index}:null
+ entry.reset()
+ clearNameError()
+ entryTitle.textContent=editing?'Sửa món đồ':'Thêm vào tủ đồ'
+ submitItem.replaceChildren(icon(editing?'check':'plus'),editing?'Lưu':'Thêm vào tủ')
+ nameTouched=!!editing
+ if(editing){
+  itemName.value=names[group][index]
+  shade.value=colors[group][index]==='transparent'?'#ffffff':validColor(colors[group][index]).toLowerCase()
+  kind.selectedIndex=typeGroups.indexOf(group)+itemMeta[group][index].cut
+ }else{
+  shade.value='#25354e'
+  kind.selectedIndex=typeGroups.indexOf(group??0)
+ }
+ itemFabric.value=editing?itemMeta[group][index].pattern||'plain':'plain'
+ editor.showModal()
+ itemFabric.dispatchEvent(new Event('change'))
+ editor.scrollTop=0
+}
+entry.onsubmit=e=>{
+ e.preventDefault()
+ const name=itemName.value.trim()
+ if(!name)return
+ if(editing){
+  const {group:g,index:i}=editing
+  if(g===3&&i===0)return
+  names[g][i]=name
+  colors[g][i]=shade.value
+  itemMeta[g][i].cut=cutOf(kind.selectedIndex)
+  itemMeta[g][i].pattern=itemFabric.value
+  editor.close()
+  persist()
+  draw()
+  renderArchive()
+  announce('Đã lưu '+name+'.')
+  return
+ }
+ const g=typeGroups[kind.selectedIndex]
+ const before={meta:itemMeta[g][selected[g]],settings:settings[g],trial:trials[g]}
+ delete trials[g]
+ insert({group:g,name,color:shade.value,pattern:itemFabric.value,cut:cutOf(kind.selectedIndex)})
+ selected[g]=names[g].length-1
+ settings[g]={}
+ clearFilterState()
+ filterGroup=String(g)
+ aim(filterGroup)
+ editor.close()
+ persist()
+ draw()
+ renderArchive()
+ offerUndo(g,name,before)
+}
+function offerUndo(g,name,before){
+ const meta=itemMeta[g][selected[g]]
+ const pattern=meta.pattern||'plain',suffix=pattern==='plain'?'':' · '+fabrics[pattern]
+ const item={group:g,cut:meta.cut,name,baseName:suffix&&name.endsWith(suffix)?name.slice(0,-suffix.length):name,color:colors[g][selected[g]],pattern,fit:{}}
+ announce('Đã thêm '+name+' vào tủ.',{label:'Hoàn tác',action(){
+  const wearing=itemMeta[g][selected[g]]===meta&&!trials[g]
+  removeAdded(g,meta,item,before.meta)
+  if(wearing){
+   selected[g]=Math.max(0,itemMeta[g].indexOf(before.meta))
+   settings[g]=before.settings||{}
+   if(before.trial)trials[g]=before.trial
+  }
+  draw()
+  renderArchive()
+  announce('Đã bỏ '+name+' khỏi tủ.')
+ }})
 }

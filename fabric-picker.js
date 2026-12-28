@@ -10,17 +10,12 @@ const fabrics = {
 
 // Each swatch is the same weave tile that dresses the mannequin.
 const swatchCloth = '#3d5478'
-function swatchRules() {
-  if (typeof textileTile !== 'function') return ''
-  return Object.keys(fabrics).map(id => {
-    const tile = textileTile(id, swatchCloth, id === 'tartan' ? .9 : id === 'herringbone' ? 1.5 : 1.1)
-    if (!tile) return ''
-    return `.fabricPicker [data-fabric=${id}] {
-      background-image: url(${tile.toDataURL()});
-      background-size: ${tile.units}px ${tile.units}px;
-      background-position: center;
-    }`
-  }).join('')
+function dressSwatch(sample, id) {
+  sample.style.backgroundColor = swatchCloth
+  const tile = typeof textileTile === 'function' && textileTile(id, swatchCloth, id === 'tartan' ? .9 : id === 'herringbone' ? 1.5 : 1.1)
+  if (!tile) return
+  sample.style.backgroundImage = 'url(' + tile.toDataURL() + ')'
+  sample.style.backgroundSize = tile.units + 'px ' + tile.units + 'px'
 }
 
 function fabricPicker(select) {
@@ -28,71 +23,6 @@ function fabricPicker(select) {
     select.dispatchEvent(new Event('change'))
     return
   }
-  if (!document.getElementById('fabricPickerStyles')) {
-    const style = document.createElement('style')
-    style.id = 'fabricPickerStyles'
-    style.textContent = `
-      select.fabricNative {
-        position: absolute;
-        clip-path: inset(50%);
-        inline-size: var(--ds-space-2);
-        block-size: var(--ds-space-2);
-        min-height: 0;
-        padding: 0;
-        border: none;
-        overflow: hidden;
-      }
-      .fabricPicker {
-        display: flex;
-        min-width: 0;
-        max-width: 100%;
-        gap: var(--ds-space-6);
-        padding: var(--ds-space-4);
-        overflow-x: auto;
-        overscroll-behavior-inline: contain;
-        scrollbar-width: thin;
-        scroll-padding-inline: var(--ds-space-4);
-      }
-      .fabricPicker button {
-        display: grid;
-        /* Three and a half swatches, so the cut-off one shows that the row scrolls. */
-        flex: 0 0 calc((100% - var(--ds-space-6) * 3) / 3.5);
-        justify-items: center;
-        align-content: center;
-        gap: var(--ds-space-4);
-        min-width: var(--ds-space-64);
-        min-height: var(--ds-size-target-min);
-        padding: var(--ds-space-6);
-        font: var(--ds-text-body-sm);
-        white-space: nowrap;
-        color: var(--ds-color-text-primary);
-        border-radius: var(--ds-radius-8);
-      }
-      .fabricPicker button[aria-pressed=true] {
-        background: var(--ds-color-bg-accent-subtle);
-        border-color: var(--ds-color-border-focus);
-        color: var(--ds-color-text-accent);
-        font-weight: var(--ds-font-weight-heading);
-      }
-      select.fabricNative:focus-visible + .fabricPicker button[aria-pressed=true] {
-        outline: var(--ds-space-2) solid var(--ds-color-border-focus);
-        outline-offset: calc(var(--ds-space-2) * -1);
-      }
-      /* Swatches show cloth, so their colour stays the same in both themes. */
-      .fabricPicker span {
-        width: var(--ds-space-48);
-        height: var(--ds-space-32);
-        border-radius: var(--ds-radius-4);
-        background-color: ${swatchCloth};
-      }
-      @media (min-width: 48rem) {
-        .fabricPicker { flex-wrap: wrap }
-        .fabricPicker button { flex-basis: auto }
-      }
-    ` + swatchRules()
-    document.head.append(style)
-  }
-
   const initial = select.value || 'plain'
   const picker = document.createElement('div')
   picker.className = 'fabricPicker'
@@ -111,6 +41,7 @@ function fabricPicker(select) {
     const sample = document.createElement('span')
     sample.dataset.fabric = id
     sample.setAttribute('aria-hidden','true')
+    dressSwatch(sample, id)
     button.append(sample, title)
     button.value = id
     // The native select is the single tab stop; arrow keys change it.

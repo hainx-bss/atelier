@@ -1,0 +1,114 @@
+/* The "Gợi ý màu" panel. Controls come from ui.css; this file only lays the panel out.
+   Garment colours (chips, dots, little mannequins) are set by script. */
+#colorsPanel { display: grid; gap: var(--ds-space-24); min-width: 0; padding-block-start: var(--ds-space-12) }
+@media (max-width: 420px) {
+  .ideas__harmony { gap: var(--ds-space-4) }
+  .ideas__harmony .chip { flex: 1 1 auto; padding-inline: var(--ds-space-8) }
+}
+.ideas { display: grid; gap: var(--ds-space-8); min-width: 0 }
+.ideas__hint { color: var(--ds-color-text-secondary) }
+
+.colorIdeas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ds-space-96) * 2.5)), 1fr));
+  gap: var(--ds-space-8);
+}
+.colorIdea {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+  width: 100%;
+  height: 100%;
+  min-height: var(--ds-space-64);
+  padding: var(--ds-space-8);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  border-radius: var(--ds-radius-container);
+  background: var(--ds-color-surface-raised);
+  text-align: start;
+  transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.colorIdea:hover { border-color: var(--ds-color-border-strong) }
+.colorIdea:active { background: var(--ds-color-bg-neutral-subtle) }
+.colorIdea__chip {
+  flex-shrink: 0;
+  width: var(--ds-space-48);
+  height: var(--ds-space-48);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-control-sm);
+  forced-color-adjust: none;
+}
+.colorIdea__text { display: grid; gap: var(--ds-space-2); min-width: 0 }
+.colorIdea__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ds-space-8);
+  font: var(--ds-text-title-sm);
+}
+.colorIdea__owned {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  color: var(--ds-color-text-accent);
+  font: var(--ds-text-label-md);
+}
+.colorIdea__owned .icon { width: var(--ds-size-icon-sm); height: var(--ds-size-icon-sm) }
+.colorIdea__why { color: var(--ds-color-text-secondary) }
+
+.outfitIdeas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ds-space-96) + var(--ds-space-40))), 1fr));
+  gap: var(--ds-space-12);
+}
+.outfitIdeas > .empty { grid-column: 1 / -1 }
+.outfitIdea { position: relative; display: grid; min-width: 0 }
+.outfitIdea__wear {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--ds-space-6);
+  min-width: 0;
+  padding: var(--ds-space-8);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  border-radius: var(--ds-radius-container);
+  background: var(--ds-color-surface-raised);
+  text-align: center;
+  transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.outfitIdea__wear:hover { border-color: var(--ds-color-border-strong) }
+.outfitIdea__wear:active { background: var(--ds-color-bg-neutral-subtle) }
+.outfitIdea__figure {
+  width: 100%;
+  height: calc(var(--ds-space-96) * 2);
+  padding-block: var(--ds-space-8);
+  border-radius: var(--ds-radius-control-sm);
+  background: var(--ds-color-surface-sunken);
+  object-fit: contain;
+}
+.outfitIdea__why { font: var(--ds-text-emphasized-body-sm) }
+.outfitIdea__items { color: var(--ds-color-text-secondary); font: var(--ds-text-body-sm) }
+.outfitIdea__save {
+  position: absolute;
+  inset-block-start: var(--ds-space-12);
+  inset-inline-end: var(--ds-space-12);
+}
+
+.favoriteColors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-4) }
+.favoriteColors__item {
+  display: grid;
+  place-items: center;
+  width: var(--ds-size-target-touch);
+  height: var(--ds-size-target-touch);
+  border: var(--ds-border-width-2) solid transparent;
+  border-radius: var(--ds-radius-full);
+}
+.favoriteColors__item:hover { background: var(--ds-color-bg-neutral-subtle) }
+.favoriteColors__item[aria-pressed="true"] { border-color: var(--ds-color-border-focus) }
+.favoriteColors__item .swatch { width: var(--ds-space-24); height: var(--ds-space-24) }
+.favoriteColors__custom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  margin-inline-start: var(--ds-space-8);
+  cursor: pointer;
+}
