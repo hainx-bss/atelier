@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="app.css">
 <header><strong>Phối.</strong><small>Tủ đồ nam</small><a href="flat.html">Xem trải phẳng</a></header>
 <main>
-<figure><canvas width="520" height="1200" aria-label="Mannequin nam mặc bộ đồ đang chọn"></canvas>
+<figure><canvas width="520" height="1200" tabindex="0" aria-label="Kéo ngang hoặc dùng phím trái, phải để xoay mannequin"></canvas>
 <figcaption id="caption"></figcaption>
-<button onclick="downloadLook()">Tải ảnh bộ đồ</button></figure>
+<button onclick="model.turn(0)">Chính diện</button> <button onclick="model.turn(Math.PI)">Mặt sau</button> <button onclick="downloadLook()">Tải ảnh bộ đồ</button></figure>
 <aside>
 <section><h1>Thử phối đồ</h1><button onclick="next()">Đổi bộ ↻</button></section>
 <div class="row"><button onclick="openEditor()">＋ Thêm đồ</button><button onclick="saved.showModal()">Đã lưu</button><button class="dark" onclick="save()">♡ Lưu bộ</button></div>
@@ -29,6 +29,7 @@
 <button class="dark">Thêm</button><button type="button" onclick="editor.close()">Hủy</button>
 </form></dialog>
 <dialog id="saved"><h2>Bộ đã lưu</h2><div id="archive"></div><button onclick="saved.close()">Đóng</button></dialog>
+<script src="vendor/three.js"></script>
 <script src="mannequin.js"></script>
 <script src="suggestions.js"></script>
 <script>
@@ -94,13 +95,19 @@ function apply(outfit){
  draw()
  preview()
 }
-const ctx=document.querySelector('canvas').getContext('2d')
-ctx.scale(2,2)
-ctx.translate(130,0)
+const canvas=document.querySelector('canvas')
+let model
+try{
+ model=createMannequin(canvas)
+}catch{
+ canvas.hidden=true
+ canvas.insertAdjacentText('afterend','Bật WebGL 2 trong trình duyệt để xem mô hình 3D.')
+ document.querySelectorAll('figure button').forEach(button=>button.disabled=true)
+}
 function downloadLook(){
  const link=document.createElement('a')
  link.download='phoi-do.png'
- link.href=ctx.canvas.toDataURL()
+ link.href=model.canvas.toDataURL()
  link.click()
 }
 function preview(){
@@ -108,7 +115,7 @@ function preview(){
 }
 function draw(){
  const shirt=isShirt(selected[0])
- paint(ctx,selected,colors,settings,shirt)
+ model?.paint(selected,colors,settings,shirt)
  styles.replaceChildren()
  control(0,'tuck','Sơ vin')
  if(shirt&&!selected[3])control(0,'roll','Xắn tay')

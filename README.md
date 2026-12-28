@@ -4,7 +4,7 @@ Mở index.html trong trình duyệt. model.html chuyển đến màn hình chí
 
 Chọn áo, quần, giày và áo khoác. Thêm món theo kiểu và màu. Chọn màu yêu thích để xem ba bộ gợi ý. Bấm bảng màu để mặc thử. Lưu bộ để mở lại cùng cách mặc. Tủ đồ dùng localStorage trên trình duyệt hiện tại. Dữ liệu phụ thuộc vào quyền lưu của trình duyệt khi mở file trực tiếp.
 
-Hình vẽ dùng dáng mẫu theo loại đồ. Gợi ý xét tối đa tám món gần màu yêu thích mỗi nhóm, ưu tiên màu trung tính và bộ đa dạng. Áo khoác che tay sơ mi nên tùy chọn xắn tay hiện khi bỏ áo khoác.
+Mô hình 3D dùng dáng mẫu theo loại đồ. Cần trình duyệt hỗ trợ WebGL 2. Kéo ngang hoặc dùng phím trái, phải khi chọn khung xem. Hai nút Chính diện và Mặt sau đặt góc nhìn. Ảnh PNG giữ góc hiện tại và nền trong suốt. Gợi ý xét tối đa tám món gần màu yêu thích mỗi nhóm, ưu tiên màu trung tính và bộ đa dạng. Áo khoác che tay sơ mi nên tùy chọn xắn tay hiện khi bỏ áo khoác.
 
 ## Quản lý tủ đồ
 
@@ -13,6 +13,10 @@ Thêm hoặc sửa món bằng tên, kiểu và màu. Chọn nhanh một trong t
 Mở Gợi ý phối màu để chọn màu nhanh và khóa nhóm đồ. Bấm Tải ảnh bộ đồ để lưu hình mannequin dạng PNG. Dữ liệu phoi-v1 được chuyển sang phoi-v2 khi mở trang.
 
 Xem [hướng dẫn giao diện](STYLE-GUIDE.md), [hệ thống thiết kế](DESIGN.md) và [bảng mẫu](opendesigner/overview.html).
+
+## Kết xuất 3D
+
+mannequin.js tạo lưới từ các tiết diện theo chiều cao. Vật liệu vải dùng màu sRGB từ tủ đồ, độ nhám cao và vân dệt tạo bằng bản đồ pháp tuyến. Đây là mô hình tĩnh, không mô phỏng chuyển động vải. Three.js 0.188.0 được đóng gói cục bộ trong vendor/three.js để mở qua file://. Giấy phép MIT nằm trong vendor/THREE-LICENSE.txt.
 
 ## Lộ trình
 

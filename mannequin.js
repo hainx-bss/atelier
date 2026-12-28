@@ -1,101 +1,161 @@
-function paint(ctx, selected, colors, settings, shirt) {
- const pigments = {skin:'#bdb0a0', hair:'#51483f', lips:'#987f71', eye:'#66594d', floor:'#aaa69a', stitch:'#dfd5c1'};
- const [top,pants,shoes,coat]=selected.map((v,i)=>colors[i][v]);
- const path=(d,c)=>{ctx.fillStyle=c;ctx.fill(new Path2D(d))};
- const shade=(hex,k)=>{
-  if(!/^#[0-9a-f]{3,6}$/i.test(hex))return hex;
-  let h=hex.slice(1);if(h.length===3)h=h.split('').map(c=>c+c).join('');
-  return '#'+[0,2,4].map(i=>Math.round(k<0?parseInt(h.slice(i,i+2),16)*(1+k):parseInt(h.slice(i,i+2),16)+(255-parseInt(h.slice(i,i+2),16))*k).toString(16).padStart(2,'0')).join('');
- };
- const fabric=(c,x1,x2)=>{
-  const g=ctx.createLinearGradient(x1,0,x2,0);
-  for(const [p,k] of [[0,-.32],[.13,-.09],[.38,.15],[.65,.02],[.88,-.12],[1,-.33]])g.addColorStop(p,shade(c,k));
-  return g;
- };
- const line=(d,c,w=1)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke(new Path2D(d))};
- const mirror=(fn)=>{for(const s of [-1,1]){ctx.save();ctx.scale(s,1);fn();ctx.restore()}};
- ctx.clearRect(-130,0,260,600);
- ctx.save();ctx.translate(0,570);ctx.scale(1,.13);
- const shadow=ctx.createRadialGradient(0,0,4,0,0,99);shadow.addColorStop(0,'#625c5055');shadow.addColorStop(1,'#625c5000');
- ctx.fillStyle=shadow;ctx.fillRect(-100,-100,200,200);ctx.restore();
- const skin=fabric(pigments.skin,-30,30);
- path('M-15 68 L15 68 L17 95 Q0 109 -17 95Z',skin);
- mirror(()=>{
-  path('M49 112 Q69 111 73 133 L84 209 L90 297 Q96 311 88 326 Q85 331 81 324 L75 312 L72 319 Q67 318 68 304 L61 218 L48 164Z',fabric(pigments.skin,48,92));
-  line('M80 299 Q83 306 85 314 M76 306 L79 318','#82746588',.8);
-  path('M13 490 H46 L45 547 H13Z',fabric(pigments.skin,12,48));
- });
- mirror(()=>{
-  const hem=settings[1]?.cuff?511:529;
-  const outer=selected[1]===1?48:55;
-  path('M0 247 H52 Q62 288 56 326 L'+outer+' '+hem+' H7 L0 345Z',fabric(pants,0,60));
-  path('M9 337 Q22 376 16 442 L12 '+hem+' H7 L0 345Z',shade(pants,-.18));
-  line('M43 282 Q43 302 53 309 M32 320 Q24 379 31 424 L27 '+(hem-7),shade(pants,-.19),1);
-  line('M12 337 Q22 330 33 329 M39 453 Q33 463 18 467 M42 479 Q32 487 16 489',shade(pants,-.15),1.4);
-  line('M20 345 Q25 334 34 335 M38 458 L22 465',shade(pants,.15),1);
-  if(settings[1]?.cuff){
-   path('M7 496 H'+outer+' V511 H7Z',fabric(shade(pants,.13),7,outer));
-   line('M9 498 H'+(outer-2),shade(pants,-.22));
+// Dimensions in centimetres. The front of the mannequin faces +Z.
+function createMannequin(canvas) {
+ const T = THREE
+ const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true})
+ const scene = new T.Scene()
+ const camera = new T.OrthographicCamera(-41,41,185,-4,1,500)
+ camera.position.set(0,6,260)
+ camera.lookAt(0,0,0)
+ const body = new T.Group()
+ scene.add(body)
+ const key = new T.DirectionalLight(0xffffff,1.55)
+ key.position.set(-75,65,100)
+ scene.add(key,new T.HemisphereLight(0xffffff,0xffffff,2.08))
+
+ // A repeating weave perturbs the surface normal, leaving the dye colour intact.
+ const pixels = new Uint8Array(64*64*4)
+ for(let i=0;i<4096;i++){
+  const x=i%64,y=Math.floor(i/64)
+  const thread=(x+y)%2?1:-1
+  const grain=Math.sin(i*47.23)*13
+  pixels.set([128+thread*22+grain,128-thread*18+grain,250,255],i*4)
+ }
+ const weave = new T.DataTexture(pixels,64,64)
+ weave.wrapS=weave.wrapT=T.RepeatWrapping
+ weave.needsUpdate=true
+ const shadow=new T.Mesh(new T.SphereGeometry(1,48,12),new T.MeshBasicMaterial({color:0x343a35,transparent:true,opacity:.12,depthWrite:false}))
+ shadow.scale.set(29,.1,14)
+ shadow.position.y=-.4
+ scene.add(shadow)
+ const render=()=>renderer.render(scene,camera)
+ canvas.addEventListener('webglcontextrestored',render)
+ function turn(angle){
+  body.rotation.y=angle
+  render()
+ }
+ let drag
+ canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId)
+  drag={x:e.clientX,angle:body.rotation.y}
+ }
+ canvas.onpointermove=e=>{
+  if(drag)turn(drag.angle+(e.clientX-drag.x)*.016)
+ }
+ canvas.onpointerup=canvas.onpointercancel=()=>{drag=null}
+ canvas.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  turn(body.rotation.y+(e.key==='ArrowRight'?.2:-.2))
+ }
+ function paint(selection,colors,settings,shirt){
+  const [top,pants,shoes,coat]=selection.map((v,g)=>colors[g][v])
+  const materials=new Map()
+  for(const mesh of body.children){
+   mesh.geometry.dispose()
+   mesh.material.dispose()
   }
-  path('M10 541 Q25 536 44 537 Q49 542 62 549 Q72 553 71 562 L66 566 H9Z',fabric(shoes,8,72));
-  path('M9 560 Q35 564 71 558 L70 565 Q41 570 9 567Z',selected[2]===1?shade(shoes,-.35):'#e3dfd2');
-  line('M19 545 Q34 544 46 550 M22 548 Q35 547 45 553',shade(shoes,-.25),1.1);
-  line('M51 552 Q59 553 64 557',shade(shoes,.25),1);
- });
- const face='M-26 40 Q-28 14 -10 10 Q0 5 15 12 Q29 19 26 43 L23 59 Q19 76 7 82 Q0 86 -7 82 Q-20 76 -23 59Z';
- mirror(()=>path('M22 42 Q32 38 30 50 Q28 60 22 60Z',fabric(pigments.skin,21,31)));
- path(face,fabric(pigments.skin,-28,28));
- path('M-26 42 Q-30 19 -19 12 Q-7 2 12 9 Q31 13 27 39 L23 45 L21 26 Q8 30 -3 23 Q-12 31 -22 29 L-23 43Z',fabric(pigments.hair,-28,28));
- line('M-19 17 Q-8 9 8 13 M-10 19 Q0 12 17 17',shade(pigments.hair,.19),1.2);
- mirror(()=>{
-  line('M5 39 Q13 35 19 40',pigments.eye,1.7);
-  line('M7 44 Q13 42 18 44',pigments.eye,1);
-  path('M9 52 Q17 49 20 53 Q17 59 11 59Z','#a98d791e');
- });
- line('M1 43 L-3 57 Q0 60 4 57','#8f7868aa',1);
- line('M-8 67 Q0 69 8 67',pigments.lips,1.4);
- line('M-4 73 Q0 75 4 73','#d3beaa',1);
- const body='M-16 89 Q0 104 16 89 L58 102 Q69 106 73 124 L84 177 L61 182 L54 151 L51 222 L56 267 H-56 L-51 222 L-54 151 L-61 182 L-84 177 L-73 124 Q-69 106 -58 102Z';
- path(body,fabric(top,-83,83));
- ctx.save();ctx.clip(new Path2D(body));
- const glow=ctx.createLinearGradient(0,90,0,267);glow.addColorStop(0,'#ffffff18');glow.addColorStop(.35,'#ffffff00');glow.addColorStop(1,'#00000016');ctx.fillStyle=glow;ctx.fillRect(-90,89,180,180);
- mirror(()=>{
-  path('M53 147 Q43 169 47 207 L52 246 Q43 220 40 202 Q44 169 53 147Z','#00000019');
-  line('M49 159 Q45 172 43 179 M48 220 Q37 231 27 234 M50 246 Q40 247 34 252',shade(top,-.16),1.3);
-  line('M38 231 Q31 236 22 237 M45 248 Q38 250 32 253',shade(top,.13),1.1);
-  line('M65 174 L80 171',shade(top,-.18),1);
- });
- ctx.restore();
- line('M-16 91 Q0 111 16 91',shade(top,-.2),2.4);
- if(settings[0]?.tuck){
-  path('M-55 248 H55 L56 268 H-56Z',fabric(pants,-55,55));
-  line('M-54 251 H54',shade(pants,-.23),2);
- }
- if(shirt){
-  mirror(()=>{
-   if(!settings[0]?.roll){
-    path('M53 142 L77 141 Q84 208 92 292 L65 294Z',fabric(top,53,93));
-    line('M66 277 L90 275',shade(top,-.22),1.2);
+  body.clear()
+  function surface(color,cloth=true){
+   const id=color+cloth
+   if(!materials.has(id)){
+    const mat=new T.MeshStandardMaterial({color,roughness:cloth?.98:.68,side:T.DoubleSide})
+    if(cloth){
+     mat.normalMap=weave
+     mat.normalScale.set(.46,.46)
+    }
+    materials.set(id,mat)
    }
-   path('M16 89 L31 94 L20 116 L0 104Z',fabric(shade(top,.06),0,32));
-   line('M17 94 L24 98 L19 111 L3 104',shade(top,-.2),1);
-  });
-  line('M0 106 V'+(settings[0]?.tuck?248:267),shade(top,-.2),1.6);
-  for(let y=119;y<247;y+=21){ctx.fillStyle=shade(top,-.3);ctx.beginPath();ctx.arc(2,y,1.4,0,Math.PI*2);ctx.fill()}
- }
- if(selected[3]){
-  mirror(()=>{
-   const jacket='M16 87 L61 100 Q76 105 79 130 L96 294 H63 L57 179 L61 278 H22 L15 130Z';
-   path(jacket,fabric(coat,13,96));
-   path('M16 87 L37 93 L25 121 L15 113Z',fabric(shade(coat,.08),15,37));
-   path('M22 265 H60 L61 278 H22Z M64 281 H94 L96 294 H63Z',fabric(shade(coat,-.1),22,96));
-   line('M58 133 Q55 150 57 179 M25 222 L48 214',shade(coat,-.27),1.6);
-   line('M67 226 Q76 236 86 239 M67 264 Q74 269 87 268',shade(coat,-.16),1.3);
-   if(settings[3]?.close)path('M0 105 L17 94 L24 278 H0Z',fabric(coat,0,25));
-   if(selected[3]===1){
-    path('M28 150 H49 V174 L39 180 L28 174Z',fabric(shade(coat,.04),28,49));
-    line('M28 154 H49 M29 172 L39 177 L48 172',shade(coat,-.25),1);
+   return materials.get(id)
+  }
+  const skin=surface('#b9b6af',false)
+  function oval(mat,x,y,z,w,h,d){
+   const mesh=new T.Mesh(new T.SphereGeometry(1,40,28),mat)
+   mesh.scale.set(w,h,d)
+   mesh.position.set(x,y,z)
+   body.add(mesh)
+  }
+  // Each ring specifies height, horizontal and depth radii, and centre.
+  function loft(mat,rings,opening=0,fold=0){
+   const coords=[],uv=[],indices=[]
+   const n=72
+   const smooth=[]
+   for(let j=0;j<rings.length-1;j++){
+    const a=rings[j],b=rings[j+1]
+    for(let k=0;k<4;k++){
+     const t=k/4
+     smooth.push(Array.from({length:5},(_,i)=>{
+      const start=a[i]||0,end=b[i]||0
+      const prev=rings[j-1]?.[i]??start,next=rings[j+2]?.[i]??end
+      const slope=(end-prev)/2,finish=(next-start)/2
+      if(i===0)return start+(end-start)*t
+      return start+(end-start)*t*t*(3-2*t)+t*(1-t)*(slope*(1-t)-finish*t)
+     }))
+    }
    }
-  });
+   smooth.push(rings.at(-1))
+   for(const [row,[y,w,d,x=0,z=0]] of smooth.entries()){
+    for(let i=0;i<=n;i++){
+     const a=opening+(Math.PI*2-2*opening)*i/n
+     const ripple=1+fold*(Math.cos(a*7+y*.09)+.5*Math.sin(a*11-y*.15))
+     coords.push(x+w*Math.sin(a)*ripple,y,z+d*Math.cos(a)*ripple)
+     uv.push(a*1.2,y*.12)
+     const v=row*(n+1)+i
+     if(row&&i)indices.push(v-n-2,v-n-1,v,v-n-2,v,v-1)
+    }
+   }
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+   geo.setIndex(indices)
+   geo.computeVertexNormals()
+   body.add(new T.Mesh(geo,mat))
+  }
+  loft(skin,[[155,5.5,5.7],[165,5,5.4],[168,4,4]])
+  loft(skin,[[160,1,2,0,3],[161,3.8,5,0,2],[165,6.5,8],[170,7.4,9],[175,7.6,9],[179,6.2,7],[181,3,4],[181.5,0,0]])
+  const tucked=settings[0]?.tuck
+  const hem=tucked?97:88
+  const torso=[[hem,tucked?15:18.4,tucked?10:12.6],[99,17.2,11.9],[110,15,10],[119,16.5,11],[135,19.5,12],[143,21,11],[148,20,10],[151,17,9],[155,8,6.7],[156,5.7,5.8]]
+  const shirtMat=surface(top)
+  loft(shirtMat,torso,0,.012)
+  loft(shirtMat,[[154,7,6.5],[155,7.5,7],[156,6,6],[shirt?159:156.6,5.8,6]])
+  const trouser=surface(pants)
+  loft(trouser,[[82,13,9],[85,16.5,11.7],[92,17.9,12],[97,16.8,11.5],[98,16.4,11],[98.1,0,0]],0,.008)
+  if(tucked)loft(trouser,[[94,17.8,12],[97,17.4,11.8],[98,17.2,11.8]])
+  const legEnd=settings[1]?.cuff?12:7
+  const jacket=selection[3]!==0
+  for(const side of [-1,1]){
+   const leg=side*9
+   loft(skin,[[4,4,4,leg],[18,4,4,leg]])
+   loft(trouser,[[legEnd,7.5,7.4,leg],[legEnd+2,7.6,7.5,leg],[23,7.2,7.5,leg],[44,7.9,8,leg],[51,7.6,8.1,leg],[65,8.4,9,leg],[78,9.1,10.8,leg],[83,9.3,11.6,leg],[89,8.7,10.8,leg]],0,.019)
+   if(settings[1]?.cuff)loft(trouser,[[12,7.8,7.8,leg],[15,7.9,8,leg]])
+   const shoe=surface(shoes,false)
+   loft(shoe,[[1,5.7,12,leg,4],[3,5.7,12,leg,4],[5,5.5,11.6,leg,4],[6,5,9,leg,2],[8,4.7,5.5,leg],[9,4.4,4.7,leg]])
+   loft(surface(selection[2]===1?shoes:'#e8e7e4',false),[[0,0,0,leg,4],[0,5.9,12.3,leg,4],[2,5.9,12.3,leg,4]])
+   const arm=side*24
+   oval(skin,arm,85,1,3.2,7.5,4)
+   oval(skin,arm-side*2.8,87,4,1.4,4,1.5)
+   loft(skin,[[89,2.9,3.4,arm],[104,4,4.2,arm],[113,4.3,4.5,arm],[130,5,5,side*22],[144,5.3,5.4,side*19]])
+   const end=shirt?(settings[0]?.roll?111:92):129
+   const sleeves=(mat,y,extra)=>loft(mat,[
+    [y,4.8+extra,5+extra,arm],[y+3,5+extra,5.3+extra,arm],
+    [Math.max(y+4,118),5.6+extra,5.7+extra,arm],
+    [137,6+extra,6+extra,side*22],[146,5.8+extra,6+extra,side*19],
+    [150,3.5+extra,4+extra,side*17],[152,0,0,side*16]
+   ],0,.014)
+   sleeves(shirtMat,end,0)
+   if(jacket){
+    sleeves(surface(coat),91,1.3)
+    loft(surface(coat),[[90.5,5.6,5.8,arm],[91,6.2,6.4,arm],[95,6.2,6.5,arm]])
+   }
+  }
+  if(jacket){
+   const outer=surface(coat)
+   const gap=settings[3]?.close?0:.38
+   loft(outer,torso.map(([y,w,d],i)=>[i===0?86:y,w+2,d+1.8]),gap,.009)
+   loft(outer,[[85,20.5,14.5],[86,20.7,14.7],[89,20.5,14.5]],gap)
+   loft(outer,[[154,10,8.6],[157,8,7.5],[158,7.4,7]],gap)
+  }
+  render()
  }
+ return {canvas,paint,turn}
 }

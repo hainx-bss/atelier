@@ -709,6 +709,8 @@ Your own decisions first (the newest value per path), then your changes to stand
 | R1 Tủ đồ nam | model | Done | Đã triển khai trên index.html |
 | R1 Tủ đồ nam | palettes | Done | Đã triển khai trên index.html |
 | R1 Tủ đồ nam | responsive | Done | Đã triển khai trên index.html |
+| R2 Mannequin 3D | mesh | Done | Three.js, WebGL 2, màu sRGB, vân dệt |
+| R2 Mannequin 3D | cloth | Done | Three.js, WebGL 2, màu sRGB, vân dệt |
 
 Every item is done or skipped on purpose.
 

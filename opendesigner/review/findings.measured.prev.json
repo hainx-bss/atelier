@@ -1,5 +1,5 @@
 {
-  "made": "2026-12-28T22:28:42",
+  "made": "2026-12-28T22:29:32",
   "system": "Phối",
   "probes": 4,
   "inputs": [
@@ -9,30 +9,6 @@
     "probe768.json"
   ],
   "findings": [
-    {
-      "id": "M-MS02-9112",
-      "case": "MS-02",
-      "severity": "warn",
-      "basis": "measured",
-      "title": "Font weights one step apart",
-      "where": [
-        "index.html · 1440x960 · light",
-        "index.html · 360x844 · light",
-        "index.html · 390x844 · light",
-        "index.html · 768x844 · light"
-      ],
-      "measured": "400 on 55 element(s), 500 on 1 element(s), 600 on 9 element(s); 400 and 500 are one step apart, which can read as a mistake rather than a level; 500 and 600 are one step apart, which can read as a mistake rather than a level",
-      "expected": "three weights at most in a system, and two in any one view, clearly apart, such as 400 and 600 (DC-L19-24; it marks two neighbouring weights reading as a mistake as inferred)",
-      "evidence": [
-        "header > small",
-        "aside > details > summary",
-        "header > strong"
-      ],
-      "fix": "give each weight a job (body, labels, headings) and merge the near ones; try size or space before a third weight",
-      "standard": "DC-L19-24",
-      "status": "confirmed",
-      "decided": "rule"
-    },
     {
       "id": "M-MS08-3364",
       "case": "MS-08",
@@ -78,11 +54,11 @@
       "decided": "rule"
     },
     {
-      "id": "M-MS01-8272",
+      "id": "M-MS01-0303",
       "case": "MS-01",
       "severity": "info",
       "basis": "measured",
-      "title": "Spacing off the ladder (3 value(s), 23 of 324 uses)",
+      "title": "Spacing off the ladder (3 value(s), 23 of 323 uses)",
       "where": [
         "index.html · 1440x960 · light",
         "index.html · 360x844 · light",

@@ -510,7 +510,7 @@
   },
   "research": {},
   "hashes": {
-    "DESIGN.md": "4bf7078ce4f90552",
+    "DESIGN.md": "6bddb4623a804235",
     "PRODUCT.md": "e2d0989cf2c6cb86"
   },
   "exports": {
@@ -2662,6 +2662,28 @@
           }
         ],
         "closed": "2026-12-28"
+      },
+      {
+        "id": "R2",
+        "title": "Mannequin 3D",
+        "started": "2026-12-28",
+        "items": [
+          {
+            "id": "mesh",
+            "what": "mesh",
+            "status": "done",
+            "date": "2026-12-28",
+            "note": "Three.js, WebGL 2, màu sRGB, vân dệt"
+          },
+          {
+            "id": "cloth",
+            "what": "cloth",
+            "status": "done",
+            "date": "2026-12-28",
+            "note": "Three.js, WebGL 2, màu sRGB, vân dệt"
+          }
+        ],
+        "closed": "2026-12-28"
       }
     ]
   },
@@ -2669,7 +2691,8 @@
     "last": {
       "date": "2026-12-28",
       "decisions": 14,
-      "rounds": 1
+      "rounds": 2,
+      "toFix": 84
     }
   }
 }

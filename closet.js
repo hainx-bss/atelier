@@ -178,9 +178,10 @@ function renderCloset(){
  const dot=document.createElement('span')
  dot.className='swatch'
  dot.style.background=colors[gi][i]
+ if(colors[gi][i]!=='transparent')pick.title=colors[gi][i].toUpperCase()
  pick.append(dot,name)
  pick.onclick=()=>choose(gi,i)
- if(gi===3&&i===0){grid.append(card);return}
+ if(gi===3&&i===0){card.append(pick);grid.append(card);return}
  const heart=document.createElement('button')
  heart.textContent=itemMeta[gi][i].favorite?'♥':'♡'
  heart.setAttribute('aria-label','Yêu thích '+name)

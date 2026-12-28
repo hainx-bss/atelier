@@ -135,3 +135,5 @@ summary { font-weight: var(--ds-font-weight-heading) }
 #styles, #suggestionControls { display: flex; flex-wrap: wrap; gap: var(--ds-space-4) }
 #suggestionControls p { flex-basis: 100% }
 #styles label { margin-right: var(--ds-space-0) }
+canvas { cursor: grab; touch-action: pan-y }
+canvas:active { cursor: grabbing }

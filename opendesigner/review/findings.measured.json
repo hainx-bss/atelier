@@ -1,5 +1,5 @@
 {
-  "made": "2026-12-28T22:29:32",
+  "made": "2026-12-28T22:38:54",
   "system": "Phối",
   "probes": 4,
   "inputs": [
@@ -34,6 +34,25 @@
       "decided": "rule"
     },
     {
+      "id": "M-MS22-6105",
+      "case": "MS-22",
+      "severity": "warn",
+      "basis": "measured",
+      "title": "Blocks with no gap between them",
+      "where": [
+        "index.html · 768x844 · light"
+      ],
+      "measured": "main > figure > button:nth-of-type(3) is 0 px from main > figure > button:nth-of-type(2) (vertical)",
+      "expected": "a step of the spacing scale between boxes with rounded corners; boxes that share an edge on purpose have square corners where they meet",
+      "evidence": [
+        "main > figure > button:nth-of-type(3)"
+      ],
+      "fix": "gap: var(--ds-space-16) (16 px) on the parent",
+      "standard": "tokens",
+      "status": "confirmed",
+      "decided": "rule"
+    },
+    {
       "id": "M-EN09-0433",
       "case": "EN-09",
       "severity": "info",
@@ -54,18 +73,18 @@
       "decided": "rule"
     },
     {
-      "id": "M-MS01-0303",
+      "id": "M-MS01-2471",
       "case": "MS-01",
       "severity": "info",
       "basis": "measured",
-      "title": "Spacing off the ladder (3 value(s), 23 of 323 uses)",
+      "title": "Spacing off the ladder (3 value(s), 25 of 338 uses)",
       "where": [
         "index.html · 1440x960 · light",
         "index.html · 360x844 · light",
         "index.html · 390x844 · light",
         "index.html · 768x844 · light"
       ],
-      "measured": "89.41px x11 (nearest 96); 89.39px x11 (nearest 96); 986.16px x1 (nearest 96)",
+      "measured": "89.41px x12 (nearest 96); 89.39px x12 (nearest 96); 986.16px x1 (nearest 96)",
       "expected": "steps: 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96",
       "evidence": [
         "div:nth-of-type(1) > button.selected:nth-of-type(1) > span.swatch",
@@ -77,11 +96,11 @@
       "decided": "rule"
     },
     {
-      "id": "M-MS02-3693",
+      "id": "M-MS02-2784",
       "case": "MS-02",
       "severity": "info",
       "basis": "measured",
-      "title": "Font sizes off the type scale (1 value(s), 1 of 65 text elements)",
+      "title": "Font sizes off the type scale (1 value(s), 1 of 68 text elements)",
       "where": [
         "index.html · 1440x960 · light",
         "index.html · 360x844 · light",
@@ -132,12 +151,12 @@
         "index.html · 1440x960 · light",
         "index.html · 768x844 · light"
       ],
-      "measured": "30 of 57 have none in the stylesheets I can read",
+      "measured": "30 of 61 have none in the stylesheets I can read",
       "expected": "a hover cue on pointer devices (and nothing that only appears on hover)",
       "evidence": [
         "header > a",
-        "main > figure > button",
-        "aside > section > button"
+        "main > figure > canvas",
+        "main > figure > button:nth-of-type(1)"
       ],
       "fix": "confirm by hovering a few; touch-only products can skip this",
       "standard": null,

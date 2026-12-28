@@ -2,7 +2,7 @@
 
 ## Mục tiêu
 
-Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Giữ mannequin nam chính diện, mặt giản lược, ánh sáng mềm, bóng dưới chân và nếp gấp theo phom. Mỗi món có màu thật do người dùng chọn. Mẫu vẽ dùng chung hình dáng cho từng loại.
+Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Mở ở góc chính diện. Mannequin nam có mặt giản lược, ánh sáng trung tính, bóng dưới chân và nếp gấp theo phom. Kéo ngang hoặc dùng phím mũi tên để xoay. Mỗi món có màu thật do người dùng chọn. Lưới 3D dùng chung phom cho từng loại. Màu sRGB của món là màu vật liệu. Ánh sáng và hướng bề mặt thay đổi màu nhìn thấy. Dùng bản đồ pháp tuyến để tạo vân vải.
 
 ## Nguồn giá trị
 
