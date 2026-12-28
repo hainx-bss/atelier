@@ -46,10 +46,9 @@ canvas {
  height: min(68vh, 100vw);
  max-width: 100%;
  object-fit: contain;
- cursor: grab;
- touch-action: pan-y;
+
 }
-canvas:active { cursor: grabbing }
+
 .views { justify-content: center; margin-top: var(--ds-space-12) }
 .views button { background: transparent }
 figcaption { margin-top: var(--ds-space-12); overflow-wrap: anywhere }
@@ -201,3 +200,9 @@ button:disabled { opacity: var(--ds-opacity-disabled-content); cursor: default }
 @media(max-width:760px) {
  #worn button { padding-inline: var(--ds-space-2) }
 }
+#fitPanel { margin-top: 0; border: none }
+#fitPanel summary { font: var(--ds-text-label-lg); margin: 0; color: var(--ds-color-text-accent); overflow-wrap: anywhere }
+#fitControls label { display: grid; grid-template-columns: 6em minmax(0,1fr) 5em; gap: var(--ds-space-8) }
+#fitControls input { accent-color: var(--ds-color-bg-action-primary); padding: 0; width: 100% }
+#fitControls output { text-align: right }
+#fitControls button { margin-top: var(--ds-space-8) }

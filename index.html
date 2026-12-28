@@ -13,10 +13,10 @@
 <main>
 <figure>
 <div class="studio">
-<canvas width="520" height="1200" tabindex="0" aria-label="Kéo ngang hoặc dùng phím trái, phải để xoay mannequin"></canvas>
+<canvas width="520" height="1200" aria-label="Mannequin nam mặc bộ đồ đang chọn"></canvas>
 <div class="views">
-<button onclick="model.turn(0)">Chính diện</button>
-<button onclick="model.turn(Math.PI)">Mặt sau</button>
+<button onclick="model.showBack(false)">Chính diện</button>
+<button onclick="model.showBack(true)">Mặt sau</button>
 <button onclick="downloadLook()">Tải ảnh</button>
 </div>
 </div>
@@ -26,6 +26,10 @@
 <section><h1>Thử phối đồ</h1><button id="shuffle" onclick="next()">Đổi bộ ↻</button></section>
 <div id="worn" aria-label="Đang mặc"></div>
 <div id="styles" aria-label="Cách mặc"></div>
+<details id="fitPanel">
+<summary id="fitTitle">Chỉnh phom</summary>
+<div id="fitControls"></div>
+</details>
 <div id="options"></div>
 <details><summary>Gợi ý phối màu</summary>
 <label>Màu yêu thích <input type="color" id="favorite" value="#456480" onchange="persist();suggest()"></label>
@@ -41,7 +45,6 @@
 <button class="dark">Thêm</button><button type="button" onclick="editor.close()">Hủy</button>
 </form></dialog>
 <dialog id="saved"><h2>Bộ đã lưu</h2><div id="archive"></div><button onclick="saved.close()">Đóng</button></dialog>
-<script src="vendor/three.js"></script>
 <script src="mannequin.js"></script>
 <script src="suggestions.js"></script>
 <script>
@@ -54,7 +57,7 @@ const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['
 function choose(group,index){
  if(selected[group]===index)return
  selected[group]=index
- settings[group]={}
+ settings[group]=itemFit(group,index)
  draw()
 }
 function control(group,key,label){
@@ -65,6 +68,7 @@ function control(group,key,label){
  settings[group]??={}
  settings[group][key]=box.checked
  paintLook()
+ if(key==='tuck')renderFit()
  persist()
  }
  const line=document.createElement('label')
@@ -111,19 +115,12 @@ function renderArchive(){
  })
 }
 function apply(outfit){
- settings=Object.fromEntries(outfit.map((v,g)=>[g,v===selected[g]?settings[g]||{}:{}]))
+ settings=Object.fromEntries(outfit.map((v,g)=>[g,v===selected[g]?settings[g]||{}:itemFit(g,v)]))
  selected=outfit.slice()
  draw()
 }
 const canvas=document.querySelector('canvas')
-let model
-try{
- model=createMannequin(canvas)
-}catch{
- canvas.hidden=true
- canvas.insertAdjacentText('afterend','Bật WebGL 2 trong trình duyệt để xem mô hình 3D.')
- document.querySelectorAll('figure button').forEach(button=>button.disabled=true)
-}
+const model=createMannequin(canvas)
 function downloadLook(){
  const link=document.createElement('a')
  link.download='phoi-do.png'
@@ -131,7 +128,61 @@ function downloadLook(){
  link.click()
 }
 function paintLook(){
- model?.paint(selected,colors,settings,isShirt(selected[0]))
+ model.paint(selected,colors,settings,selected.map((v,g)=>itemMeta[g][v].cut))
+}
+function renderFit(){
+ const group=Number(filterGroup)
+ const item=selected[group]
+ fitPanel.hidden=filterGroup==='all'||(group===3&&!item)
+ if(fitPanel.hidden)return
+ const meta=itemMeta[group][item]
+ fitTitle.textContent='Chỉnh phom · '+names[group][item]+' · '+cuts[group][meta.cut]
+ fitControls.replaceChildren()
+ const fit=settings[group]??={}
+ const labels=[['width','Độ rộng',['Ôm sát','Gọn','Chuẩn','Rộng','Rất rộng']],['length','Chiều dài',['Rất ngắn','Ngắn','Chuẩn','Dài','Rất dài']]]
+ if(group===2)labels[0][2][0]='Hẹp'
+ if(group===0&&settings[0]?.tuck){
+  const note=document.createElement('p')
+  note.textContent='Bỏ sơ vin để xem chiều dài áo.'
+  fitControls.append(note)
+ }
+ for(const [key,text,levels] of labels){
+  const line=document.createElement('label')
+  const slider=document.createElement('input')
+  slider.type='range'
+  slider.min=-2
+  slider.max=2
+  slider.step=1
+  slider.value=fit[key]??0
+  slider.disabled=group===0&&key==='length'&&!!fit.tuck
+  slider.setAttribute('aria-label',text)
+  const output=document.createElement('output')
+  function update(){
+   output.textContent=levels[Number(slider.value)+2]
+   slider.setAttribute('aria-valuetext',output.textContent)
+  }
+  update()
+  slider.oninput=()=>{
+   fit[key]=Number(slider.value)
+   meta.fit={...meta.fit,[key]:fit[key]}
+   update()
+   paintLook()
+   persist()
+  }
+  line.append(text,slider,output)
+  fitControls.append(line)
+ }
+ const reset=document.createElement('button')
+ reset.textContent='Về phom chuẩn'
+ reset.onclick=()=>{
+  delete fit.width
+  delete fit.length
+  delete meta.fit
+  renderFit()
+  paintLook()
+  persist()
+ }
+ fitControls.append(reset)
 }
 const slots=groups.map((group,g)=>{
  const slot=document.createElement('button')
@@ -146,14 +197,14 @@ function draw(){
  styles.replaceChildren()
  control(0,'tuck','Sơ vin')
  if(shirt&&!selected[3])control(0,'roll','Xắn tay')
- control(1,'cuff','Xắn gấu')
+ if(itemMeta[1][selected[1]].cut!==4)control(1,'cuff','Xắn gấu')
  if(selected[3])control(3,'close','Đóng áo khoác')
  persist()
  caption.textContent=selected.map((v,i)=>names[i][v]).filter((n,i)=>i!==3||selected[3]).join(' · ')
  slots.forEach((slot,g)=>{
   slot.firstChild.style.background=colors[g][selected[g]]
   slot.title=names[g][selected[g]]
- slot.setAttribute('aria-label',groups[g]+' · '+slot.title)
+  slot.setAttribute('aria-label',groups[g]+' · '+slot.title)
   slot.setAttribute('aria-pressed',String(filterGroup===String(g)))
  })
  renderCloset()

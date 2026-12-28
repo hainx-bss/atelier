@@ -1,8 +1,13 @@
 let selected=[0,0,0,1],archiveData=[],settings={}
 const key='phoi-v2'
-const types=['Áo thun','Sơ mi','Quần dài','Giày','Áo khoác']
-const typeGroups=[0,0,1,2,3]
-const itemMeta=names.map((a,g)=>a.map((n,i)=>({shirt:g===0&&i===1,favorite:false})))
+const cuts=[
+ ['Áo thun','Sơ mi','Polo','Áo len'],
+ ['Quần âu','Chino','Jeans','Quần ống rộng','Quần short'],
+ ['Sneaker','Loafer','Sneaker cổ cao','Boot'],
+ ['Denim','Bomber','Áo khoác dài']
+]
+const defaults=[[0,1,0],[0,1,2],[0,1,0],[0,0,1]]
+const itemMeta=names.map((a,g)=>a.map((n,i)=>({cut:defaults[g][i],favorite:false})))
 let editing=null,filterGroup='0',query='',favoritesOnly=false
 function validColor(c){
  if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c.slice(1).split('').map(v=>v+v).join('')
@@ -17,7 +22,7 @@ function insert(item){
  if(!Number.isInteger(g)||g<0||g>3||typeof item.name!=='string'||!item.name.trim())return
  names[g].push(item.name.trim().slice(0,40))
  colors[g].push(validColor(item.color))
- itemMeta[g].push({shirt:!!item.shirt,favorite:!!item.favorite})
+ itemMeta[g].push({cut:item.cut??(g===0&&item.shirt?1:0),favorite:!!item.favorite})
 }
 function persist(){
  try{
@@ -57,10 +62,28 @@ try{
  }
  }
  }catch{ /* Keep the built-in wardrobe if stored data is unreadable. */ }
-function isShirt(i){return !!itemMeta[0][i]?.shirt}
+itemMeta.forEach((group,g)=>group.forEach((item,i)=>{
+ if(!cuts[g][item.cut]){
+  const original=productPhotosForMigration(g,names[g][i])
+  item.cut=g===0?Number(!!item.shirt):original
+ }
+ delete item.shirt
+}))
+function productPhotosForMigration(g,name){
+ const known=[[],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu'],['Denim xanh','Bomber nâu']]
+ return Math.max(0,known[g].indexOf(name))
+}
+function isShirt(i){return itemMeta[0][i]?.cut===1}
+function itemFit(g,i){
+ return {...itemMeta[g][i].fit}
+}
 const entryTitle=entry.querySelector('h2')
 const submitItem=entry.querySelector('button:not([type="button"])')
-kind.replaceChildren(...types.map(t=>new Option(t)))
+const typeGroups=cuts.flatMap((group,g)=>group.map(()=>g))
+const types=cuts.flat()
+function showTypes(group){
+ kind.replaceChildren(...(group===null?types:cuts[group]).map(t=>new Option(t)))
+}
 const typeLabel=document.createElement('label')
 typeLabel.append('Loại đồ ',kind)
 itemName.before(typeLabel)
@@ -82,17 +105,17 @@ for(const [index,c] of ['#ffffff','#f3e8d1','#bca583','#787878','#242424','#2535
 shade.closest('label').after(swatches)
 function openEditor(group=null,index=null){
  editing=group!==null&&index!==null?{group,index}:null
- kind.replaceChildren(...types.map(t=>new Option(t)))
+ showTypes(editing?group:null)
  entry.reset()
  entryTitle.textContent=editing?'Sửa món đồ':'Thêm vào tủ đồ'
  submitItem.textContent=editing?'Lưu':'Thêm'
- kind.disabled=!!editing&&editing.group!==0
+ kind.disabled=false
  if(editing){
  const g=editing.group,i=editing.index
- if(g===0)kind.replaceChildren(...types.slice(0,2).map(t=>new Option(t)))
+
  itemName.value=names[g][i]
  shade.value=colors[g][i]==='transparent'?'#ffffff':validColor(colors[g][i])
- kind.selectedIndex=g===0?(isShirt(i)?1:0):typeGroups.indexOf(g)
+ kind.selectedIndex=itemMeta[g][i].cut
  }else if(group!==null)kind.selectedIndex=typeGroups.indexOf(group)
  editor.showModal()
 }
@@ -105,10 +128,10 @@ entry.onsubmit=e=>{
  if(g===3&&i===0)return
  names[g][i]=name
  colors[g][i]=shade.value
- itemMeta[g][i].shirt=g===0&&kind.selectedIndex===1
+ itemMeta[g][i].cut=kind.selectedIndex
  }else{
  const g=typeGroups[kind.selectedIndex]
- insert({group:g,name,color:shade.value,shirt:kind.selectedIndex===1})
+ insert({group:g,name,color:shade.value,cut:kind.selectedIndex-typeGroups.indexOf(g)})
  selected[g]=names[g].length-1
  filterGroup=String(g)
  query=''
@@ -128,7 +151,7 @@ function deleteItem(g,i){
  colors[g].splice(i,1)
  itemMeta[g].splice(i,1)
  const adjust=(s,st)=>{
- if(s[g]===i){s[g]=0;st[g]={}}
+ if(s[g]===i){s[g]=0;st[g]=itemFit(g,0)}
  else if(s[g]>i)s[g]--
  }
  adjust(selected,settings)
@@ -162,7 +185,7 @@ function thumbnail(g,i){
  const photo=productPhotos[g].find(([name,shade])=>names[g][i]===name&&color===shade)
  const image=document.createElement('span')
  image.className='product'
- if(photo && (g!==0||isShirt(i)===(photo[2]===3))){
+ if(photo && itemMeta[g][i].cut===[0,0,0,1,1,1,0,2][photo[2]]){
   const pos=photo[2]
   image.classList.add('photo')
   image.style.backgroundPosition=pos%3*50+'% '+Math.floor(pos/3)*50+'%'
@@ -204,6 +227,7 @@ function renderCloset(){
  closetBuilt=true
  }
  category.value=filterGroup
+ renderFit()
  if(search.value!==query)search.value=query
  fav.checked=favoritesOnly
  worn.querySelectorAll('button').forEach((b,g)=>b.setAttribute('aria-pressed',String(filterGroup===String(g))))
@@ -223,7 +247,7 @@ function renderCloset(){
  pick.className=selected[gi]===i?'selected':''
  pick.setAttribute('aria-pressed',String(selected[gi]===i))
  const dot=swatch(colors[gi][i])
- if(colors[gi][i]!=='transparent')pick.title=colors[gi][i].toUpperCase()
+ if(colors[gi][i]!=='transparent')pick.title=cuts[gi][itemMeta[gi][i].cut]+' · '+colors[gi][i].toUpperCase()
  const text=document.createElement('span')
  text.className='productName'
  text.append(dot,name)
