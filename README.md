@@ -1,21 +1,16 @@
 # Phối — Tủ đồ nam
 
-Mở model.html để thử 81 tổ hợp trên mannequin nam. Hình vẽ minh họa màu sắc và dáng tổng thể. Ưu tiên duyệt bố cục này trước khi triển khai.
+Mở index.html trong trình duyệt. model.html chuyển đến màn hình chính. flat.html giữ bản thử nghiệm trải phẳng riêng.
 
-Mở index.html trực tiếp trong trình duyệt. Mockup dùng ảnh mẫu tạo bằng AI. Thử chọn đồ, đổi bộ, chỉnh áo, tải ảnh và lưu bộ trong phiên. Dùng ảnh nền trắng để xem rõ. Ba bảng màu mẫu đổi thứ tự theo sở thích. Thêm đồ mới sẽ đưa bộ hiện tại vào danh sách bảng màu. Tải lại trang sẽ xóa dữ liệu phiên.
+Chọn áo, quần, giày và áo khoác. Thêm món theo kiểu và màu. Chọn màu yêu thích để xem ba bộ gợi ý. Bấm bảng màu để mặc thử. Lưu bộ để mở lại cùng cách mặc. Tủ đồ dùng localStorage trên trình duyệt hiện tại. Dữ liệu phụ thuộc vào quyền lưu của trình duyệt khi mở file trực tiếp.
 
-## Kế hoạch sau khi duyệt
+Hình vẽ dùng dáng mẫu theo loại đồ. Gợi ý xét tối đa sáu món gần màu yêu thích mỗi nhóm, ưu tiên bộ có ít màu nổi. Áo khoác che tay sơ mi nên tùy chọn xắn tay hiện khi bỏ áo khoác.
 
-1. Chốt giao diện trên điện thoại và máy tính, kiểu xem trải phẳng, nhóm đồ nam và thao tác mặc. Xác nhận có cần hình người mặc ở phiên bản sau.
-2. Tách giao diện thành React + TypeScript với Vite. Tổ chức src/wardrobe, src/outfits, src/colors, src/storage và tests. Dùng IndexedDB cho dữ liệu cá nhân trên thiết bị. Thêm xuất và nhập bản sao lưu.
-3. Tủ đồ. Thêm, sửa, xóa, tìm theo loại, màu, mùa, dịp và phong cách. Chuẩn hóa ảnh, cho chỉnh vùng cắt và màu chính. Mỗi Item có ID, tên, ảnh, loại, màu, nhãn và trạng thái sẵn dùng.
-4. Phối đồ. Outfit lưu danh sách ID theo lớp, vị trí, tỷ lệ và cách mặc từng món. Hỗ trợ áo trong, áo khoác, quần, giày, thắt lưng, đồng hồ. Dùng ảnh biến thể hoặc mặt nạ để sơ vin, xắn tay, mở cúc và xắn gấu. Kiểm tra món bị xóa trước khi mở bộ đã lưu.
-5. Gợi ý. Preference lưu màu yêu thích, màu tránh, phong cách và dịp. Tạo tổ hợp từ món sẵn dùng, lọc theo dịp và màu tránh, chấm điểm theo màu thích, độ tương phản và nhóm màu trung tính. Hiển thị lý do, cho khóa một món và đổi phần còn lại. Khi thiếu món, đề xuất bộ một phần.
-6. Kiểm thử và phát hành. Kiểm tra tủ trống, ảnh lỗi, lưu qua lần tải lại, chỉnh độc lập từng bộ, gợi ý chỉ dùng đồ có sẵn, bàn phím và màn hình 360px. Chạy kiểm tra kiểu, test và build trên GitHub Actions. Triển khai bản tĩnh sau nghiệm thu.
+## Lộ trình
 
-## Mở rộng ưu tiên
-
-- Theo dõi đồ đang giặt và lịch mặc để tránh lặp bộ.
-- Gói đồ theo chuyến đi bằng các món dùng chung nhiều bộ.
-- Thống kê món ít mặc và gợi ý phối lại.
-- Đồng bộ nhiều thiết bị và xem trên mẫu người nam khi có nhu cầu.
+1. Kiểm tra trên điện thoại, bàn phím và trình duyệt khác nhau. Tách phần vẽ, lưu và gợi ý thành module có kiểm thử.
+2. Thêm sửa, xóa, tìm kiếm và lọc theo dịp, mùa, phong cách. Chuyển sang ID ổn định và IndexedDB để lưu ảnh. Kiểm tra bộ tham chiếu món đã xóa. Hỗ trợ sao lưu và khôi phục.
+3. Thêm kiểu dáng, độ rộng, chiều dài, phụ kiện và điều chỉnh từng lớp. Cho phép chọn ảnh tham khảo khi thêm đồ.
+4. Thêm màu tránh, khóa món, lọc theo dịp, giải thích gợi ý và xử lý tủ thiếu món.
+5. Kiểm tra lưu qua lần tải lại, lỗi ảnh, tủ trống, màn hình 360px và thao tác bàn phím. Chạy kiểm thử tự động trên GitHub Actions trước khi phát hành bản tĩnh.
+6. Mở rộng lịch mặc, trạng thái đang giặt, gợi ý hành lý, thống kê món ít mặc và đồng bộ thiết bị.
