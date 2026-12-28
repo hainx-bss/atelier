@@ -6,6 +6,10 @@ Chọn một trong bốn nhóm đang mặc để mở phần tương ứng trong
 
 Mannequin 2D hiển thị chính diện và mặt sau. Ảnh PNG giữ góc hiện tại và nền trong suốt. Gợi ý xét tối đa tám món gần màu yêu thích mỗi nhóm, ưu tiên màu trung tính và bộ đa dạng. Áo khoác che tay sơ mi nên tùy chọn xắn tay hiện khi bỏ áo khoác.
 
+## Kho mẫu
+
+Kho mẫu có 25 kiểu trơn, 46 màu và 505 tổ hợp. Tìm kiếm hỗ trợ tiếng Việt không dấu. Lọc theo nhóm, kiểu dáng và họ màu. Chạm hình hoặc ô màu để thử trên mannequin, sau đó chọn Thêm vào tủ hoặc Bỏ thử. Mặc từ tủ dùng lại món cùng kiểu và mã màu. Chỉ những món trong Tủ của tôi được dùng để gợi ý phối đồ.
+
 ## Quản lý tủ đồ
 
 Thêm hoặc sửa món bằng tên, kiểu và màu. Chọn nhanh một trong tám màu hoặc dùng bộ chọn màu. Tìm kiếm, lọc theo nhóm và đánh dấu yêu thích bằng nút tim. Giữ ít nhất một áo, quần và đôi giày. Khi xóa món, hộp thoại thông báo số bộ đã lưu sẽ bị xóa cùng món đó. Thay đổi tên và màu được áp dụng cho các bộ đã lưu.
@@ -18,7 +22,7 @@ Xem [hướng dẫn giao diện](STYLE-GUIDE.md), [hệ thống thiết kế](DE
 
 Chọn nhóm đang mặc, mở Chỉnh phom và điều chỉnh độ rộng, chiều dài theo năm mức. Về phom chuẩn đặt lại cả hai mức. Khi sơ vin, bỏ sơ vin để xem chiều dài áo. Với giày, chiều dài thay đổi phần mũi ở góc trước. Mỗi món nhớ phom gần nhất. Bộ đã lưu giữ thông số tại thời điểm lưu.
 
-Các kiểu áo gồm thun, sơ mi, polo, len. Các kiểu quần gồm âu, chino, jeans, ống rộng và short. Giày gồm sneaker, loafer, sneaker cổ cao và boot. Áo khoác gồm denim, bomber và áo khoác dài. Dùng Sửa để đổi kiểu trong cùng nhóm.
+Ngoài áo thun cổ tròn, cổ V, dài tay, polo và áo len, có sơ mi cổ bẻ, Oxford, cổ trụ và ngắn tay. Các kiểu quần gồm âu, chino, jeans, ống rộng và short. Giày gồm sneaker, loafer, sneaker cổ cao và boot. Áo khoác gồm denim, bomber, áo dài thân, Harrington, blouson, áo gió và blazer. Dùng Sửa để đổi kiểu trong cùng nhóm.
 
 mannequin.js vẽ các lớp trên Canvas 2D bằng tọa độ chung cho vai, cạp, gấu và cổ chân. Các mức là tỷ lệ minh họa, không phải số đo may mặc.
 

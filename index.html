@@ -23,6 +23,11 @@
 </div>
 </div>
 <figcaption id="caption" aria-live="polite"></figcaption>
+<section id="fitting" hidden>
+<span id="trying" aria-live="polite"></span>
+<button onclick="endTrial()">Bỏ thử</button>
+
+</section>
 </figure>
 <aside>
 <section><h1>Thử phối đồ</h1><button id="shuffle" onclick="next()">Đổi bộ ↻</button></section>
@@ -32,7 +37,27 @@
 <summary id="fitTitle">Chỉnh phom</summary>
 <div id="fitControls"></div>
 </details>
-<div id="options"></div>
+<div id="options">
+<section class="wardrobeNav">
+<div class="angles">
+<button id="personal" onclick="switchMode(false)">Tủ của tôi</button>
+<button id="samples" onclick="switchMode(true)">Kho mẫu</button>
+</div>
+<button id="manual">＋ Thêm đồ</button>
+</section>
+<div class="filters">
+<input type="search" id="searchBox" aria-label="Tìm món đồ" placeholder="Tìm tên, kiểu, màu…">
+<select id="categoryBox" aria-label="Lọc loại đồ"></select>
+<select id="cutFilter" aria-label="Kiểu dáng"></select>
+<select id="colorFilter" aria-label="Màu sắc"></select>
+</div>
+<section class="filterStatus">
+<label id="favoriteLabel"><input type="checkbox" id="onlyFav"> Yêu thích</label>
+<span id="resultCount" aria-live="polite"></span>
+<button id="clearFilters" onclick="setGroup('all')">Xóa bộ lọc</button>
+</section>
+<div id="rack"></div>
+</div>
 <details><summary>Gợi ý phối màu</summary>
 <label>Màu yêu thích <input type="color" id="favorite" value="#456480" onchange="persist();suggest()"></label>
 <div id="suggestions"></div>
@@ -54,6 +79,7 @@ const groups=['Áo','Quần','Giày','Áo khoác']
 const names=[['Áo thun kem','Sơ mi rêu','Áo thun đen'],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu','Sneaker đen'],['Không mặc','Denim xanh','Bomber nâu']]
 const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['#ffffff','#754329','#222222'],['transparent','#456480','#805438']]
 </script>
+<script src="catalog.js"></script>
 <script src="closet.js"></script>
 <script>
 function choose(group,index){
@@ -78,6 +104,7 @@ function control(group,key,label){
  styles.append(line)
 }
 function save(){
+ if(trial)return
  const current=structuredClone({selected,settings})
  if(!archiveData.some(o=>JSON.stringify(o)===JSON.stringify(current)))archiveData.push(current)
  persist()
@@ -136,7 +163,18 @@ function downloadLook(){
  link.click()
 }
 function paintLook(){
- model.paint(selected,colors,settings,selected.map((v,g)=>itemMeta[g][v].cut))
+ const styles=selected.map((v,g)=>itemMeta[g][v].cut)
+ if(!trial){
+  model.paint(selected,colors,settings,styles)
+  return
+ }
+ const {group,cut,color}=trial
+ const palette=colors.slice()
+ palette[group]=[color,color]
+ const outfit=selected.slice()
+ outfit[group]=1
+ styles[group]=cut
+ model.paint(outfit,palette,{...settings,[group]:{}},styles)
 }
 function renderFit(){
  const group=Number(filterGroup)
@@ -200,6 +238,9 @@ const slots=groups.map((group,g)=>{
  return slot
 })
 function draw(){
+ trial=null
+ fitting.hidden=true
+ document.querySelector('header .dark').disabled=false
  paintLook()
  const shirt=isShirt(selected[0])
  styles.replaceChildren()

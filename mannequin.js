@@ -23,10 +23,12 @@ function createMannequin(canvas,onlyGroup=null){
   const short=trouser===4
   const cuff=!short&&settings[1]?.cuff
   const skin='#d5b69d'
-  const hem=tuck?248:276+length(0)*12
-  const jacketHem=[284,258,354][jacket]+length(3)*12
+  const buttonDown=[1,4,5,6].includes(shirt)
+  const rollable=[1,4,5].includes(shirt)
+  const hem=tuck?248:(buttonDown?283:276)+length(0)*12
+  const jacketHem=[284,258,354,265,271,290,303][jacket]+length(3)*12
   const topWidth=52+width(0)*4+(shirt===3?3:0)
-  const jacketWidth=59+width(3)*4
+  const jacketWidth=59+width(3)*4+([4,5].includes(jacket)?4:0)
   const shoulder=outer?61+width(3)*1.5:57+width(0)*1.5
   // The elbows and wrists stay fixed when the garment gains ease.
   const armX=76
@@ -166,11 +168,11 @@ function createMannequin(canvas,onlyGroup=null){
   if(!back)seam('M0 255 V302')
   }
   function sleeves(color,long,rolled=false){
-   const end=long?rolled?224:294:shirt===2?186:169
-   const rib=long?12:6
+   const end=long?rolled?224:294:shirt===6?195:shirt===2?186:169
+   const rib=long?(outer&&[1,3,4].includes(jacket)?17:12):6
    mirror(()=>{
     const a=armX
-    const ease=width(outer?3:0)*1.5
+    const ease=width(outer?3:0)*1.5+(outer&&jacket===4?2:0)
     const endWidth=(rolled?15:long?12:17)+ease
     const left=a-endWidth,right=a+endWidth
     const crown=Math.max(84,shoulder+23+ease)
@@ -195,7 +197,7 @@ function createMannequin(canvas,onlyGroup=null){
    })
   }
   if(onlyGroup===1||onlyGroup===2)return
-  if(!outer)sleeves(top,shirt===1||shirt===3,shirt===1&&settings[0]?.roll)
+  if(!outer)sleeves(top,rollable||shirt===3||shirt===7,rollable&&settings[0]?.roll)
   if(onlyGroup!==3){
   const waist=tuck?thigh:topWidth
   if(outer){
@@ -203,7 +205,8 @@ function createMannequin(canvas,onlyGroup=null){
    ctx.clip(new Path2D(`M${-shoulder+3} 76 H${shoulder-3} V${jacketHem} H${-shoulder+3}Z M-130 ${jacketHem} H130 V600 H-130Z`))
   }
   const chest=shoulder-3
-  const topShape=`M-16 88 Q0 108 16 88 Q34 96 ${shoulder} 104 L${chest} 155 Q${waist-5} 202 ${waist} ${hem-9} L${waist-1} ${hem} Q0 ${hem+5} ${1-waist} ${hem} L${-waist} ${hem-9} Q${5-waist} 202 ${-chest} 155 L${-shoulder} 104 Q-34 96 -16 88Z`
+  const neck=shirt===8&&!back?'L0 118 L16 88':'Q0 108 16 88'
+  const topShape=`M-16 88 ${neck} Q34 96 ${shoulder} 104 L${chest} 155 Q${waist-5} 202 ${waist} ${hem-9} L${waist-1} ${hem} Q0 ${hem+5} ${1-waist} ${hem} L${-waist} ${hem-9} Q${5-waist} 202 ${-chest} 155 L${-shoulder} 104 Q-34 96 -16 88Z`
   shape(cloth(top,-topWidth,topWidth),topShape)
   ctx.save()
   ctx.clip(new Path2D(topShape))
@@ -218,12 +221,37 @@ function createMannequin(canvas,onlyGroup=null){
    seam(`M${-waist} ${hem-6} H${waist}`)
   }
   if(tuck)seam(`M${-waist} 248 H${waist}`)
-  if(shirt===1||shirt===2){
+  if(buttonDown||shirt===2){
    if(!back){
-    seam(`M0 105 V${shirt===1?hem:143}`)
-    for(let y=116;y<(shirt===1?hem-5:143);y+=20)shape('#ffffff90',`M-2 ${y} h4 v4 h-4Z`)
-    mirror(()=>edge('M16 87 L32 96 L20 119 L0 103Z'))
-   }else edge('M-16 88 H16 L30 104 H-30Z')
+    const end=buttonDown?hem:143
+    seam(`M-3 100 V${end} M3 100 V${end}`)
+    for(let y=111;y<end-4;y+=21){
+     shape('#ffffffb0',`M-1.8 ${y} a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0`)
+     seam(`M-1.8 ${y} a1.8 1.8 0 1 0 3.6 0`)
+    }
+    if(shirt===5){
+     shape(cloth(top,-17,17),'M-17 85 Q0 96 17 85 V95 Q0 106 -17 95Z')
+     seam('M-17 95 Q0 106 17 95 M0 91 V101')
+    }else{
+     mirror(()=>{
+      const point=shirt===4?123:shirt===6?108:115
+      const collar=`M16 86 L31 95 L20 ${point} L1 100Z`
+      shape(cloth(top,0,30),collar)
+      edge(collar)
+      seam(collar)
+      if(shirt===4)shape('#ffffffca','M18 117 h3 v3 h-3Z')
+     })
+    }
+    if(shirt===4||shirt===6){
+     seam('M14 141 H39 V165 L27 170 L14 165Z M14 145 H39')
+     edge('M14 141 H39 V145 H14Z')
+    }
+   }else{
+    edge('M-16 88 H16 L30 104 H-30Z')
+    if(buttonDown)seam('M-51 127 Q0 137 51 127 M-4 132 V148 M4 132 V148')
+   }
+  }else if(shirt===8&&!back){
+   seam('M-20 90 L0 124 L20 90')
   }else if(shirt===3){
    shape(top,'M-19 79 H19 V103 H-19Z')
    edge('M-19 81 H19 V97 H-19Z')
@@ -232,15 +260,24 @@ function createMannequin(canvas,onlyGroup=null){
   }
   if(outer){
    sleeves(coat,true)
-   const gap=back||settings[3]?.close?0:21
+   const zipped=back||settings[3]?.close
+   const gap=zipped?0:jacket===6?13:21
+   const ribbed=[1,3,4].includes(jacket)
    const w=shoulder
-   const lower=jacket===1?jacketWidth-6:jacket===2?jacketWidth+6:jacketWidth
+   const lower=ribbed?jacketWidth-6:jacket===2?jacketWidth+6:jacketWidth
+   const band=ribbed?16:jacket===6?3:10
    if(onlyGroup===3){
     shape(cloth(coat,-w,w),`M-20 90 Q0 102 20 90 L${w-3} 110 L${lower-2} ${jacketHem} H${2-lower} L${3-w} 110Z`)
     edge(`M-20 90 Q0 102 20 90 L${w-3} 110 L${lower-2} ${jacketHem} H${2-lower} L${3-w} 110Z`)
    }
    mirror(()=>{
-    const panel=`M${gap?16:0} 87 Q${w-18} 94 ${w} 104 Q${w+2} 127 ${w-4} 157 Q${lower-8} 213 ${lower} ${jacketHem} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem} L${gap?17:0} 123Z`
+    const side=ribbed
+     ?`Q${lower+14} 209 ${lower+6} ${jacketHem-band-5} L${lower} ${jacketHem-band} V${jacketHem}`
+     :`Q${lower-8} 213 ${lower} ${jacketHem}`
+    const opening=jacket===6&&!back
+     ?`L${gap} 195 L18 87`
+     :`L${gap?17:0} 123`
+    const panel=`M${gap||jacket===6&&!back?16:0} 87 Q${w-18} 94 ${w} 104 Q${w+2} 127 ${w-4} 157 ${side} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem} ${opening}Z`
     shape(cloth(coat,0,w),panel)
     ctx.save()
     ctx.clip(new Path2D(panel))
@@ -248,7 +285,28 @@ function createMannequin(canvas,onlyGroup=null){
     edge(`M${w} 150 Q42 188 22 191 Q46 189 ${w} 164Z`)
     edge(`M${w} ${jacketHem-48} Q41 ${jacketHem-27} 26 ${jacketHem-30} Q41 ${jacketHem-20} ${w} ${jacketHem-36}Z`)
     if(!back){
-     seam(`M${gap+4} 126 L${gap+5} ${jacketHem-3}`)
+     if(jacket!==6)seam(`M${gap+4} 126 L${gap+5} ${jacketHem-3}`)
+     if(jacket===3){
+      const y=jacketHem-48
+      edge(`M25 ${y} l23 -15 l4 7 l-23 15Z`)
+      seam(`M25 ${y} l23 -15 l4 7 l-23 15Z`)
+      shape('#cfbf9f',`M37 ${y-4} h3 v3 h-3Z`)
+     }
+     if(jacket===4){
+      const y=jacketHem-59
+      seam(`M38 ${y} l12 -25 M40 ${y+1} l12 -25`)
+      edge('M25 136 H52 V146 L38 150 L25 146Z')
+      seam('M25 136 H52 V165 L38 172 L25 165Z M25 146 L38 150 L52 146')
+     }
+     if(jacket===5){
+      seam(`M30 209 L48 192 M27 206 L45 189 M25 ${jacketHem-15} H${lower}`)
+      highlight('M0 130 Q32 147 67 130 L67 149 Q35 161 0 146Z')
+     }
+     if(jacket===6){
+      const y=jacketHem-68
+      edge(`M20 ${y} H53 v9 H20Z`)
+      seam(`M20 ${y} H53 v9 H20Z M42 167 Q35 203 39 ${y}`)
+     }
      if(jacket===0){
       for(let y=134;y<jacketHem-6;y+=28){
        const x=gap?19+(y-123)*4/(jacketHem-123):2
@@ -260,13 +318,36 @@ function createMannequin(canvas,onlyGroup=null){
      seam(`M0 122 Q42 139 ${w} 128 M46 175 L${w-13} ${jacketHem-9}`)
      if(!back)edge('M29 145 H49 V154 H29Z')
     }
+    if(back&&jacket===3)seam('M0 125 L23 134 L42 125 L62 133')
+    if(back&&jacket===6)seam(`M0 95 V${jacketHem-33}`)
     ctx.restore()
+    if(!back&&jacket===3){
+     shape(cloth(coat,5,30),'M17 81 L29 85 L27 104 L13 104Z')
+     seam('M17 81 L29 85 L27 104 L13 104Z')
+     shape('#c7b996','M18 93 h4 v4 h-4Z')
+     seam('M29 94 Q48 114 56 157')
+    }
+    if(!back&&jacket===4){
+     shape(cloth(coat,8,38),'M14 84 L31 92 L34 118 L13 103Z')
+     seam('M14 84 L31 92 L34 118 L13 103Z')
+    }
+    if(!back&&jacket===5){
+     shape(cloth(coat,10,49),'M13 88 Q46 69 46 102 L26 133 L17 114Z')
+     seam('M14 88 Q37 81 35 106 L25 129 M29 117 V150')
+     shape('#242729','M27 145 h4 v7 h-4Z')
+    }
+    if(!back&&jacket===6){
+     const lapel=`M18 87 L37 107 L29 111 L39 117 L${gap} 195Z`
+     shape(cloth(coat,7,39),lapel)
+     edge(lapel)
+     seam(lapel)
+    }
     if(!back&&jacket===0){
      shape(cloth(coat,10,40),'M15 87 L35 94 L23 116 L14 104Z')
      seam('M35 95 L23 116 L14 104')
     }
-    edge(`M${gap} ${jacketHem-10} H${lower} V${jacketHem} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem}Z`)
-    seam(`M${gap} ${jacketHem-10} H${lower}`)
+    edge(`M${gap} ${jacketHem-band} H${lower} V${jacketHem} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem}Z`)
+    seam(`M${gap} ${jacketHem-band} H${lower}`)
     if(!back){
      if(jacket===0){
       seam('M29 145 H49 V168 L39 174 L29 168Z')
@@ -276,8 +357,20 @@ function createMannequin(canvas,onlyGroup=null){
      if(jacket===2)edge('M16 87 L38 100 L19 142 L32 131 L20 171Z')
     }
    })
-   if(back)seam(`M-16 88 Q0 105 16 88`)
-   if(!gap&&!back)seam(`M0 99 V${jacketHem}`)
+   if(back){
+    seam('M-16 88 Q0 105 16 88')
+    if(jacket===5){
+     const hood='M-34 101 Q0 71 34 101 Q46 129 0 156 Q-46 129 -34 101Z'
+     shape(cloth(coat,-34,34),hood)
+     seam(hood)
+    }
+   }else{
+    if(jacket===6){
+     seam('M24 150 L47 146 M24 153 L47 149')
+     for(const y of [198,222])shape('#302925',`M${gap+2} ${y} h5 v5 h-5Z`)
+    }
+    if(!gap)seam(`M0 ${jacket===6?195:99} V${jacketHem}`)
+   }
   }
  }
  return {canvas,paint,showBack}
