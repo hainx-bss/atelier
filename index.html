@@ -26,7 +26,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}nav button{padding:8px 11px}
 dialog{border:0;border-radius:16px;max-width:90vw}form{display:grid;gap:12px}
 @media(max-width:820px){main{grid-template-columns:1fr}.stage{grid-template-rows:repeat(2,40vw)}h1{font-size:26px}}
 </style>
-<header><strong>Phối.</strong><small>Tủ đồ nam · Bản thử nghiệm</small><button onclick="saved.showModal()">Đã lưu (<span id="count">0</span>)</button></header>
+<header><strong>Phối.</strong><a href="model.html">Xem trên mannequin nam</a><button onclick="saved.showModal()">Đã lưu (<span id="count">0</span>)</button></header>
 <main><article>
 <section><h1>Phối đồ hôm nay</h1><button onclick="pick((look+1)%sets.length)">↻ Đổi bộ</button></section>
 <div class="stage" id="stage"></div>
