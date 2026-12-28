@@ -2,7 +2,7 @@
 
 ## Mục tiêu
 
-Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Mở ở góc chính diện. Mannequin 2D có mặt giản lược và bóng dưới chân. Chọn Chính diện hoặc Mặt sau để đổi góc nhìn. Màu gốc của trang phục lấy từ mã sRGB trong tủ. Các lớp sáng tối tạo khối cho vải và nếp gấp. Ô màu bên cạnh tên món giữ nguyên giá trị gốc. Đường may, cổ áo, gấu và đế giày giúp phân biệt kiểu dáng. Mỗi món có năm mức rộng và năm mức dài.
+Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Mở ở góc chính diện. Mannequin 2D có mặt giản lược và bóng dưới chân. Chọn Chính diện hoặc Mặt sau để đổi góc nhìn. Màu gốc của trang phục lấy từ mã sRGB trong tủ. Các lớp sáng tối tạo khối cho vải và nếp gấp. Ô màu bên cạnh tên món giữ nguyên giá trị gốc. Họa tiết vải vẽ đè lên màu gốc, dưới đường may và túi. Đường may, cổ áo, gấu và đế giày giúp phân biệt kiểu dáng. Mỗi món có năm mức rộng và năm mức dài.
 
 ## Nguồn giá trị
 
@@ -28,6 +28,14 @@ Dùng system-ui, thân chữ 14 px, tiêu đề nhóm 19 px, tiêu đề trang 2
 - Dùng vùng chạm tối thiểu 44 px cho nút và nhãn bao quanh hộp kiểm. Giữ viền bàn phím rõ và nhãn cho điều khiển. Hộp thoại dùng dialog, hỗ trợ Escape. Khi xóa, nêu số bộ bị ảnh hưởng trước khi xác nhận.
 - Ưu tiên một nút chính mỗi vùng. Dùng động từ ngắn, tiếng Việt có dấu. Tránh chuyển động tự phát.
 - Bảng màu quần áo gồm trắng, kem, be, xám, đen, navy, rêu và nâu. Các màu này là dữ liệu trang phục, độc lập với màu giao diện.
+
+## Thử đồ và họa tiết
+
+- Khung Đang thử nằm trên bộ lọc: số món, mỗi món một dòng gồm hình, tên đầy đủ, Thêm vào tủ hoặc Mặc từ tủ, Bỏ; phía trên có Lưu bộ và Bỏ thử tất cả. Dòng của món đang chọn dùng aria-pressed và viền xanh.
+- Chỉ có một bộ chọn họa tiết, mỗi nút gồm mẫu dệt và tên. Nhãn nêu đích: "Họa tiết · tên món" hoặc "Họa tiết cho món tiếp theo".
+- Hình trên thẻ phải trùng với thứ sẽ mặc khi chạm.
+- Không cắt ngắn tên ghép màu và họa tiết. Cho tên xuống dòng.
+- Sau khi thêm, bỏ hoặc chọn bằng bàn phím, giữ tiêu điểm ở điều khiển tương ứng.
 
 ## Kiểm tra
 

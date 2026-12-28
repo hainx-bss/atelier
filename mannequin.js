@@ -1,18 +1,100 @@
+// Weave tiles are transparent yarn over the garment colour, so one base colour drives the whole cloth.
+// `repeat` is the pattern period in mannequin units (about 3 mm each).
+const textileRepeats={pinstripe:8,stripe:14,check:16,gingham:10,tartan:34,herringbone:14}
+const textileTiles=new Map()
+function textileTile(style,color,zoom=1){
+ if(!Object.hasOwn(textileRepeats,style))return null
+ const key=style+':'+color+':'+zoom
+ if(textileTiles.has(key))return textileTiles.get(key)
+ const [r,g,b]=color.slice(1).match(/../g).map(hex=>parseInt(hex,16))
+ const luma=.2126*r+.7152*g+.0722*b
+ const light=luma>140
+ // Dark thread on pale cloth, pale thread on deep cloth; warm cloth takes a brown thread.
+ const yarn=light?(r-b>28?'#4a2e1d':'#1f3254'):'#f6efdf'
+ // Full strength looks harsh at both ends of the lightness scale.
+ const strength=luma>225?.88:luma<45?.78:1
+ const size=textileRepeats[style]
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=Math.round(size*zoom*2)
+ tile.units=size*zoom
+ const ink=tile.getContext('2d')
+ ink.scale(tile.width/size,tile.height/size)
+ function paint(tone,opacity){
+  ink.fillStyle=ink.strokeStyle=tone
+  ink.globalAlpha=Math.min(1,opacity*strength)
+ }
+ // A band that crosses the tile edge wraps, keeping the repeat seamless.
+ function band(start,width,opacity,axis='both',tone=yarn){
+  paint(tone,opacity)
+  for(const at of [start-size,start,start+size]){
+   if(axis!=='horizontal')ink.fillRect(at,0,width,size)
+   if(axis!=='vertical')ink.fillRect(0,at,size,width)
+  }
+ }
+ switch(style){
+  case 'pinstripe':
+   band(-.55,1.1,.62,'vertical')
+   break
+  case 'stripe':
+   band(4,6,light?.74:.66,'horizontal')
+   break
+  case 'check':
+   band(-.6,1.2,.55,'vertical')
+   band(-.6,1.2,.55,'horizontal')
+   break
+  case 'gingham':
+   band(0,5,light?.4:.27,'vertical')
+   band(0,5,light?.4:.27,'horizontal')
+   break
+  case 'tartan':
+   band(-7,14,light?.24:.38,'vertical','#0b1220')
+   band(-7,14,light?.24:.38,'horizontal','#0b1220')
+   band(12,7,light?.2:.15,'vertical')
+   band(12,7,light?.2:.15,'horizontal')
+   band(9,1,.55)
+   band(21,1,.55)
+   band(26,1.4,.85,'both',light?'#94333a':'#dcae55')
+   break
+  case 'herringbone':
+   paint(yarn,.06)
+   ink.fillRect(size/2,0,size/2,size)
+   paint(yarn,light?.44:.27)
+   ink.lineWidth=1.3
+   for(const [left,fall] of [[0,-1],[size/2,1]]){
+    ink.save()
+    ink.beginPath()
+    ink.rect(left+.25,0,size/2-.5,size)
+    ink.clip()
+    ink.beginPath()
+    for(let y=-12;y<=size+12;y+=3){
+     ink.moveTo(left,y)
+     ink.lineTo(left+size/2,y+fall*size/2)
+    }
+    ink.stroke()
+    ink.restore()
+   }
+ }
+ textileTiles.set(key,tile)
+ return tile
+}
+
 // Orthographic garment patterns. Shared anchors keep every layer aligned.
 function createMannequin(canvas,onlyGroup=null){
  const ctx=canvas.getContext('2d')
  let back=false
  let look
+ // One canvas pattern per tile; only its transform changes between cut pieces.
+ const prints=new WeakMap()
  function showBack(value){
   back=value
   render()
  }
- function paint(selection,colors,settings,cuts){
-  look={selection,colors,settings,cuts}
+ function paint(selection,colors,settings,cuts,patterns=[]){
+  look={selection,colors,settings,cuts,patterns}
   render()
  }
  function render(){
-  const {selection,colors,settings,cuts}=look
+  const {selection,colors,settings,cuts,patterns}=look
   const [top,pants,shoes,coat]=selection.map((v,g)=>colors[g][v])
   const [shirt,trouser,shoe,jacket]=cuts
   const level=(g,key)=>Math.max(-2,Math.min(2,Number(settings[g]?.[key])||0))
@@ -44,13 +126,41 @@ function createMannequin(canvas,onlyGroup=null){
    ctx.fillStyle=color
    ctx.fill(new Path2D(path))
   }
+  // Pale and dark side of the cloth, shared by the base colour and the shading over a print.
+  const folds=[[0,-.19],[.18,-.04],[.38,.09],[.62,0],[.83,-.06],[1,-.24]]
+  const printed=group=>Object.hasOwn(textileRepeats,patterns[group])
+  // `anchor` pins the repeat to the body, so fit changes reveal cloth instead of stretching it.
+  // `angle` is the grain of the cut piece; `shift` offsets a folded or separately cut piece.
+  function fabric(group,fill,path,angle=0,anchor=[0,88],shift=0){
+   shape(fill,path)
+   if(!printed(group))return
+   // Wardrobe thumbnails use a coarser repeat that survives being scaled down.
+   const zoom=group===2?(onlyGroup===null?.65:1):onlyGroup===null?1:1.55
+   const tile=textileTile(patterns[group],colors[group][selection[group]],zoom)
+   let print=prints.get(tile)
+   if(!print)prints.set(tile,print=ctx.createPattern(tile,'repeat'))
+   print.setTransform(new DOMMatrix()
+    .translate(anchor[0],anchor[1])
+    .rotate(angle)
+    .translate(shift*tile.units,shift*tile.units)
+    .scale(tile.units/tile.width))
+   ctx.save()
+   if(group===2)ctx.globalAlpha=.6
+   shape(print,path)
+   ctx.restore()
+   if(!fill.range)return
+   const shade=ctx.createLinearGradient(fill.range[0],0,fill.range[1],0)
+   for(const [at,n] of folds)shade.addColorStop(at,n<0?`rgba(9,15,28,${-n*.8})`:`rgba(255,255,255,${n*.7})`)
+   shape(shade,path)
+  }
   function cloth(color,x1,x2){
    const fill=ctx.createLinearGradient(x1,0,x2,0)
+   fill.range=[x1,x2]
    function tint(n){
     const channels=color.slice(1).match(/../g).map(c=>parseInt(c,16))
     return 'rgb('+channels.map(c=>Math.round(n>0?c+(255-c)*n:c*(1+n))).join(',')+')'
    }
-   for(const [at,n] of [[0,-.19],[.18,-.04],[.38,.09],[.62,0],[.83,-.06],[1,-.24]])fill.addColorStop(at,tint(n))
+   for(const [at,n] of folds)fill.addColorStop(at,tint(n))
    return fill
   }
   function highlight(path){
@@ -116,12 +226,34 @@ function createMannequin(canvas,onlyGroup=null){
    const sole=shoe===1||shoe===3?'#36342f':'#e9e7e2'
    const leather=cloth(shoes,heel,tip)
    const upperPath=`M${heel} ${upper} Q32 ${upper+6} ${outside} ${upper} L${outside} 534 C${outside+1} 544 ${tip+2} 545 ${tip} 559 Q36 565 ${heel} 560 Q${heel-2} 552 ${heel} ${upper}Z`
-   shape(leather,upperPath)
+   fabric(2,leather,upperPath,0,[legX,upper])
    shape(sole,`M${heel} 557 Q35 562 ${tip} 556 L${tip} 563 Q${tip-4} 570 ${heel+1} 566Z`)
    seam(`M${heel} 557 Q35 562 ${tip} 556`)
+   if(back&&printed(2)){
+    // Solid collar binding and heel counter keep a printed shoe from reading as a sock.
+    ctx.save()
+    ctx.clip(new Path2D(upperPath))
+    const counter=`M${heel+3} 570 V552 Q${legX} 534 ${outside-3} 552 V570Z`
+    shape(leather,`M${heel-3} ${upper} H${outside+3} V${upper+9} H${heel-3}Z`)
+    shape(leather,counter)
+    seam(`M${heel-1} ${upper+9} H${outside+1}`)
+    seam(counter)
+    ctx.restore()
+   }
    if(!back){
+    if(printed(2)){
+     // Toe cap and lace panel are separate solid pieces.
+     ctx.save()
+     ctx.clip(new Path2D(upperPath))
+     const cap=`M${tip-17} 570 Q${tip-15} 549 ${tip+4} 548 V570Z`
+     shape(leather,cap)
+     seam(cap)
+     if(shoe!==1)shape(leather,`M25 ${upper} L37 ${upper+3} L45 548 L32 552Z`)
+     ctx.restore()
+    }
     seam(`M${heel+3} 537 Q32 555 ${tip-2} 553`)
     if(shoe===1){
+     if(printed(2))shape(leather,`M${heel+4} 538 L${outside} 537 L${outside+3} 543 H${heel+4}Z`)
      highlight(`M${heel+4} 538 L${outside} 537 L${outside+3} 543 H${heel+4}Z`)
     }else{
      for(let y=538;y<=549;y+=4)seam(`M${27+(y-538)*.6} ${y} l14 -3`)
@@ -136,7 +268,7 @@ function createMannequin(canvas,onlyGroup=null){
    const pantPath=short
     ?`M0 242 H${thigh} Q${thigh+6} 274 ${thigh+5} 310 L${outerLeg} ${bottom} Q32 ${bottom+4} ${inner} ${bottom} L0 306Z`
     :`M0 242 H${thigh} Q${thigh+7} 271 ${thigh+6} 303 C${thigh+5} 349 ${32+knee} 373 ${32+knee} 407 Q${outerLeg+3} 425 ${outerLeg} ${bottom-22} L${outerLeg+1} ${bottom-10} L${outerLeg} ${bottom} Q32 ${bottom+5} ${inner} ${bottom} L${inner+1} ${bottom-14} Q${inner-1} 458 ${32-knee} 410 Q${32-knee-2} 347 0 306Z`
-   shape(cloth(pants,inner,outerLeg),pantPath)
+   fabric(1,cloth(pants,inner,outerLeg),pantPath,-1.5,[legX,242])
    ctx.save()
    ctx.clip(new Path2D(pantPath))
    shape('#101a2310',`M0 293 Q20 301 45 289 Q25 304 12 303 L19 366 L0 320Z`)
@@ -150,6 +282,14 @@ function createMannequin(canvas,onlyGroup=null){
    }
    ctx.restore()
    if(short)seam(`M${inner} ${bottom-6} Q32 ${bottom-2} ${outerLeg} ${bottom-6}`)
+   if(cuff&&printed(1)){
+    // The turn-up is folded cloth, so its repeat breaks from the leg.
+    ctx.save()
+    ctx.clip(new Path2D(pantPath))
+    fabric(1,cloth(pants,inner,outerLeg),`M${inner-2} ${bottom-13} H${outerLeg+3} V${bottom+6} H${inner-2}Z`,-1.5,[legX,242],.5)
+    ctx.restore()
+    seam(`M${inner} ${bottom-13} H${outerLeg}`)
+   }
    if(cuff)edge(`M${inner} ${bottom-13} H${outerLeg} V${bottom} H${inner}Z`)
    if(trouser===0)seam(`M32 321 V${bottom-5}`)
    if(trouser===2){
@@ -163,7 +303,7 @@ function createMannequin(canvas,onlyGroup=null){
    seam('M79 325 Q83 320 83 308 M74 322 L77 307 M68 288 Q75 291 82 288')
   })
   if(onlyGroup===null||onlyGroup===1){
-  shape(cloth(pants,-thigh,thigh),`M${-thigh} 242 H${thigh} V255 H${-thigh}Z`)
+  fabric(1,cloth(pants,-thigh,thigh),`M${-thigh} 242 H${thigh} V255 H${-thigh}Z`,0,[0,242])
   seam(`M${1-thigh} 254 H${thigh-1}`)
   if(!back)seam('M0 255 V302')
   }
@@ -181,7 +321,9 @@ function createMannequin(canvas,onlyGroup=null){
      :long
      ?`M${shoulder-12} 102 Q${crown-5} 104 ${crown} 138 L${a+15+ease} 204 Q${a+19+ease} 216 ${a+15+ease} 229 L${right+2} ${end-rib} L${right} ${end} Q76 ${end+4} ${left} ${end} L${left-3} ${end-rib} L${a-17-ease} 211 L${shoulder-6} 151Z`
      :`M${shoulder-12} 101 Q${crown-4} 102 ${crown} 130 L${right} ${end-5} Q73 ${end+3} ${left-4} ${end} L${shoulder-9} 146Z`
-    shape(cloth(color,a-18,a+17),sleeve)
+    const group=outer?3:0
+    const grain=long?-4:-9
+    fabric(group,cloth(color,a-18,a+17),sleeve,grain,[70,88])
     ctx.save()
     ctx.clip(new Path2D(sleeve))
     edge('M50 115 Q65 141 83 146 Q68 145 60 139 L64 210 L47 186Z')
@@ -190,6 +332,12 @@ function createMannequin(canvas,onlyGroup=null){
      edge('M56 178 Q70 208 92 199 Q76 211 58 199 L76 218 L58 211Z')
      highlight('M60 221 Q76 206 95 208 L88 213 Q73 213 60 221Z')
      edge(`M94 ${end-34} Q73 ${end-25} 64 ${end-32} Q78 ${end-18} 93 ${end-27}Z`)
+    }
+    if(long&&printed(group)){
+     const band=`M48 ${end-rib} Q76 ${end-rib+4} 100 ${end-rib-3} V${end+8} H48Z`
+     // Knit and elastic cuffs are solid; a woven cuff or a rolled sleeve is cut across the grain.
+     if(outer?[1,3,4].includes(jacket):shirt===3||shirt===7)shape(cloth(color,a-18,a+17),band)
+     else fabric(group,cloth(color,a-18,a+17),band,90+grain,[a,end],.5)
     }
     edge(`M48 ${end-rib} H100 V${end+4} H48Z`)
     seam(`M48 ${end-rib} Q76 ${end-rib+4} 98 ${end-rib-3}`)
@@ -207,7 +355,7 @@ function createMannequin(canvas,onlyGroup=null){
   const chest=shoulder-3
   const neck=shirt===8&&!back?'L0 118 L16 88':'Q0 108 16 88'
   const topShape=`M-16 88 ${neck} Q34 96 ${shoulder} 104 L${chest} 155 Q${waist-5} 202 ${waist} ${hem-9} L${waist-1} ${hem} Q0 ${hem+5} ${1-waist} ${hem} L${-waist} ${hem-9} Q${5-waist} 202 ${-chest} 155 L${-shoulder} 104 Q-34 96 -16 88Z`
-  shape(cloth(top,-topWidth,topWidth),topShape)
+  fabric(0,cloth(top,-topWidth,topWidth),topShape)
   ctx.save()
   ctx.clip(new Path2D(topShape))
   mirror(()=>{
@@ -216,6 +364,10 @@ function createMannequin(canvas,onlyGroup=null){
    edge(`M${waist} ${hem-53} Q25 ${hem-19} 5 ${hem-22} Q30 ${hem-12} ${waist} ${hem-39}Z`)
   })
   ctx.restore()
+  // A pinstriped shirt has its back yoke cut across the grain.
+  if(back&&buttonDown&&patterns[0]==='pinstripe'){
+   fabric(0,cloth(top,-topWidth,topWidth),`M-16 88 Q0 108 16 88 Q34 96 ${shoulder} 104 L51 127 Q0 137 -51 127 L${-shoulder} 104 Q-34 96 -16 88Z`,90)
+  }
   if(!tuck){
    edge(`M${-waist} ${hem-6} H${waist} V${hem} H${-waist}Z`)
    seam(`M${-waist} ${hem-6} H${waist}`)
@@ -224,19 +376,20 @@ function createMannequin(canvas,onlyGroup=null){
   if(buttonDown||shirt===2){
    if(!back){
     const end=buttonDown?hem:143
+    if(printed(0))highlight(`M-3 100 H3 V${end} H-3Z`)
     seam(`M-3 100 V${end} M3 100 V${end}`)
     for(let y=111;y<end-4;y+=21){
      shape('#ffffffb0',`M-1.8 ${y} a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0`)
      seam(`M-1.8 ${y} a1.8 1.8 0 1 0 3.6 0`)
     }
     if(shirt===5){
-     shape(cloth(top,-17,17),'M-17 85 Q0 96 17 85 V95 Q0 106 -17 95Z')
+     fabric(0,cloth(top,-17,17),'M-17 85 Q0 96 17 85 V95 Q0 106 -17 95Z')
      seam('M-17 95 Q0 106 17 95 M0 91 V101')
     }else{
      mirror(()=>{
       const point=shirt===4?123:shirt===6?108:115
       const collar=`M16 86 L31 95 L20 ${point} L1 100Z`
-      shape(cloth(top,0,30),collar)
+      fabric(0,cloth(top,0,30),collar,32,[16,86])
       edge(collar)
       seam(collar)
       if(shirt===4)shape('#ffffffca','M18 117 h3 v3 h-3Z')
@@ -253,7 +406,7 @@ function createMannequin(canvas,onlyGroup=null){
   }else if(shirt===8&&!back){
    seam('M-20 90 L0 124 L20 90')
   }else if(shirt===3){
-   shape(top,'M-19 79 H19 V103 H-19Z')
+   fabric(0,printed(0)?cloth(top,-19,19):top,'M-19 79 H19 V103 H-19Z')
    edge('M-19 81 H19 V97 H-19Z')
   }else seam('M-18 91 Q0 110 18 91')
   if(outer)ctx.restore()
@@ -267,8 +420,11 @@ function createMannequin(canvas,onlyGroup=null){
    const lower=ribbed?jacketWidth-6:jacket===2?jacketWidth+6:jacketWidth
    const band=ribbed?16:jacket===6?3:10
    if(onlyGroup===3){
-    shape(cloth(coat,-w,w),`M-20 90 Q0 102 20 90 L${w-3} 110 L${lower-2} ${jacketHem} H${2-lower} L${3-w} 110Z`)
-    edge(`M-20 90 Q0 102 20 90 L${w-3} 110 L${lower-2} ${jacketHem} H${2-lower} L${3-w} 110Z`)
+    // Seen through an open front: the lining, which is never printed.
+    const lining=`M-20 90 Q0 102 20 90 L${w-3} 110 L${lower-2} ${jacketHem} H${2-lower} L${3-w} 110Z`
+    shape(cloth(coat,-w,w),lining)
+    edge(lining)
+    if(printed(3))edge(lining)
    }
    mirror(()=>{
     const side=ribbed
@@ -278,7 +434,7 @@ function createMannequin(canvas,onlyGroup=null){
      ?`L${gap} 195 L18 87`
      :`L${gap?17:0} 123`
     const panel=`M${gap||jacket===6&&!back?16:0} 87 Q${w-18} 94 ${w} 104 Q${w+2} 127 ${w-4} 157 ${side} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem} ${opening}Z`
-    shape(cloth(coat,0,w),panel)
+    fabric(3,cloth(coat,0,w),panel)
     ctx.save()
     ctx.clip(new Path2D(panel))
     highlight(`M${w-3} 174 Q44 207 29 213 Q47 211 ${w} 188Z`)
@@ -322,29 +478,36 @@ function createMannequin(canvas,onlyGroup=null){
     if(back&&jacket===6)seam(`M0 95 V${jacketHem-33}`)
     ctx.restore()
     if(!back&&jacket===3){
-     shape(cloth(coat,5,30),'M17 81 L29 85 L27 104 L13 104Z')
+     fabric(3,cloth(coat,5,30),'M17 81 L29 85 L27 104 L13 104Z')
      seam('M17 81 L29 85 L27 104 L13 104Z')
      shape('#c7b996','M18 93 h4 v4 h-4Z')
      seam('M29 94 Q48 114 56 157')
     }
     if(!back&&jacket===4){
-     shape(cloth(coat,8,38),'M14 84 L31 92 L34 118 L13 103Z')
+     fabric(3,cloth(coat,8,38),'M14 84 L31 92 L34 118 L13 103Z')
      seam('M14 84 L31 92 L34 118 L13 103Z')
     }
     if(!back&&jacket===5){
-     shape(cloth(coat,10,49),'M13 88 Q46 69 46 102 L26 133 L17 114Z')
+     fabric(3,cloth(coat,10,49),'M13 88 Q46 69 46 102 L26 133 L17 114Z')
      seam('M14 88 Q37 81 35 106 L25 129 M29 117 V150')
      shape('#242729','M27 145 h4 v7 h-4Z')
     }
     if(!back&&jacket===6){
      const lapel=`M18 87 L37 107 L29 111 L39 117 L${gap} 195Z`
-     shape(cloth(coat,7,39),lapel)
+     fabric(3,cloth(coat,7,39),lapel,20,[18,87])
      edge(lapel)
      seam(lapel)
     }
     if(!back&&jacket===0){
-     shape(cloth(coat,10,40),'M15 87 L35 94 L23 116 L14 104Z')
+     fabric(3,cloth(coat,10,40),'M15 87 L35 94 L23 116 L14 104Z')
      seam('M35 95 L23 116 L14 104')
+    }
+    // Ribbed hems are a solid knit trim.
+    if(ribbed&&printed(3)){
+     ctx.save()
+     ctx.clip(new Path2D(panel))
+     shape(cloth(coat,0,w),`M${gap} ${jacketHem-band} H${lower+2} V${jacketHem+4} H${gap}Z`)
+     ctx.restore()
     }
     edge(`M${gap} ${jacketHem-band} H${lower} V${jacketHem} Q${lower-20} ${jacketHem+3} ${gap} ${jacketHem}Z`)
     seam(`M${gap} ${jacketHem-band} H${lower}`)
@@ -361,7 +524,7 @@ function createMannequin(canvas,onlyGroup=null){
     seam('M-16 88 Q0 105 16 88')
     if(jacket===5){
      const hood='M-34 101 Q0 71 34 101 Q46 129 0 156 Q-46 129 -34 101Z'
-     shape(cloth(coat,-34,34),hood)
+     fabric(3,cloth(coat,-34,34),hood)
      seam(hood)
     }
    }else{
@@ -377,7 +540,7 @@ function createMannequin(canvas,onlyGroup=null){
 }
 
 // Reuse the same garment outlines in the wardrobe, without the body or other layers.
-function garmentPreview(group,cut,color){
+function garmentPreview(group,cut,color,pattern='plain'){
  const sheet=document.createElement('canvas')
  const bounds=[[79,298],[235,537],[485,572],[84,359]][group]
  const span=Math.max(220,bounds[1]-bounds[0])
@@ -388,11 +551,15 @@ function garmentPreview(group,cut,color){
  const colors=Array.from({length:4},()=>[color,color])
  const cuts=[0,0,0,0]
  cuts[group]=cut
- model.paint([0,0,0,Number(group===3)],colors,{},cuts)
+ const patterns=[]
+ patterns[group]=pattern
+ model.paint([0,0,0,Number(group===3)],colors,{},cuts,patterns)
  const image=document.createElement('canvas')
  image.width=image.height=192
  const size=group===2?180:group===1&&cut===4?190:span+8
  const y=group===1&&cut===4?319:center
- image.getContext('2d').drawImage(sheet,260-size,2*y-size,size*2,size*2,0,0,192,192)
+ const thumb=image.getContext('2d')
+ if(Object.hasOwn(textileRepeats,pattern))thumb.imageSmoothingQuality='high'
+ thumb.drawImage(sheet,260-size,2*y-size,size*2,size*2,0,0,192,192)
  return image.toDataURL()
 }

@@ -23,15 +23,15 @@
 </div>
 </div>
 <figcaption id="caption" aria-live="polite"></figcaption>
-<section id="fitting" hidden>
-<span id="trying" aria-live="polite"></span>
-<button onclick="endTrial()">Bỏ thử</button>
 
-</section>
 </figure>
 <aside>
 <section><h1>Thử phối đồ</h1><button id="shuffle" onclick="next()">Đổi bộ ↻</button></section>
 <div id="worn" aria-label="Đang mặc"></div>
+<div id="fitting" hidden>
+<section><b id="trying" aria-live="polite"></b><button class="dark" onclick="save()">Lưu bộ</button><button onclick="endTrial()">Bỏ thử tất cả</button></section>
+<div id="trialList"></div>
+</div>
 <div id="styles" aria-label="Cách mặc"></div>
 <details id="fitPanel">
 <summary id="fitTitle">Chỉnh phom</summary>
@@ -51,6 +51,7 @@
 <select id="cutFilter" aria-label="Kiểu dáng"></select>
 <select id="colorFilter" aria-label="Màu sắc"></select>
 </div>
+<div id="fabricTools" hidden><label for="fabric">Họa tiết</label><select id="fabric"></select></div>
 <section class="filterStatus">
 <label id="favoriteLabel"><input type="checkbox" id="onlyFav"> Yêu thích</label>
 <span id="resultCount" aria-live="polite"></span>
@@ -66,12 +67,14 @@
 </main>
 <dialog id="editor"><form id="entry">
 <h2>Thêm vào tủ đồ</h2>
-<input required maxlength="40" placeholder="Tên món đồ" aria-label="Tên món đồ" id="itemName" pattern=".*\S.*">
+<input required maxlength="80" placeholder="Tên món đồ" aria-label="Tên món đồ" id="itemName" pattern=".*\S.*">
 <select id="kind"></select>
 <label>Màu <input type="color" id="shade"></label>
+<div><label for="itemFabric">Họa tiết</label><select id="itemFabric"></select></div>
 <button class="dark">Thêm</button><button type="button" onclick="editor.close()">Hủy</button>
 </form></dialog>
-<dialog id="saved"><h2>Bộ đã lưu</h2><div id="archive"></div><button onclick="saved.close()">Đóng</button></dialog>
+<p id="notice" class="notice" role="status"></p>
+<dialog id="saved" onclose="savedStatus.textContent=''"><h2>Bộ đã lưu</h2><p id="savedStatus" role="status"></p><div id="archive"></div><button onclick="saved.close()">Đóng</button></dialog>
 <script src="mannequin.js"></script>
 <script src="suggestions.js"></script>
 <script>
@@ -80,21 +83,24 @@ const names=[['Áo thun kem','Sơ mi rêu','Áo thun đen'],['Quần âu navy','
 const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['#ffffff','#754329','#222222'],['transparent','#456480','#805438']]
 </script>
 <script src="catalog.js"></script>
+<script src="fabric-picker.js"></script>
 <script src="closet.js"></script>
 <script>
 function choose(group,index){
- if(selected[group]===index)return
+ if(selected[group]===index&&!trials[group])return
+ delete trials[group]
+ if(selected[group]!==index)settings[group]=itemFit(group,index)
  selected[group]=index
- settings[group]=itemFit(group,index)
  draw()
 }
 function control(group,key,label){
  const box=document.createElement('input')
  box.type='checkbox'
- box.checked=!!settings[group]?.[key]
+ box.dataset.key='style-'+group+'-'+key
+ box.checked=!!(trials[group]?.fit??settings[group])?.[key]
  box.onchange=()=>{
- settings[group]??={}
- settings[group][key]=box.checked
+ const fit=trials[group]?.fit??(settings[group]??={})
+ fit[key]=box.checked
  paintLook()
  if(key==='tuck')renderFit()
  persist()
@@ -104,12 +110,14 @@ function control(group,key,label){
  styles.append(line)
 }
 function save(){
- if(trial)return
- const current=structuredClone({selected,settings})
- if(!archiveData.some(o=>JSON.stringify(o)===JSON.stringify(current)))archiveData.push(current)
+ const current=structuredClone({selected,settings,trials})
+ const known=archiveData.some(o=>JSON.stringify(o)===JSON.stringify(current))
+ if(!known)archiveData.push(current)
  persist()
  renderArchive()
  saved.showModal()
+ const count=Object.keys(trials).length
+ savedStatus.textContent=(known?'Bộ này đã được lưu trước đó.':'Đã lưu bộ.')+(count?' '+count+' món đang thử chưa thêm vào tủ.':'')
 }
 function renderArchive(){
  archive.replaceChildren()
@@ -118,16 +126,19 @@ function renderArchive(){
  archiveData.forEach((outfit,i)=>{
  const row=document.createElement('p')
  const open=document.createElement('button')
- open.textContent=outfit.selected.map((v,g)=>names[g][v]).filter((_,g)=>g!==3||outfit.selected[g]).join(' · ')
+ open.textContent=outfit.selected.map((v,g)=>outfit.trials?.[g]?.name??names[g][v]).filter((_,g)=>g!==3||outfit.selected[g]||outfit.trials?.[g]).join(' · ')
  const palette=document.createElement('span')
  palette.className='palette'
  outfit.selected.forEach((v,g)=>{
-  if(g!==3||v)palette.append(swatch(colors[g][v]))
+  if(g!==3||v||outfit.trials?.[g])palette.append(swatch(outfit.trials?.[g]?.color??colors[g][v]))
  })
  open.prepend(palette)
  open.onclick=()=>{
  selected=outfit.selected.slice()
  settings=structuredClone(outfit.settings)
+ trials=structuredClone(outfit.trials||{})
+ activeTrial=null
+ nextPattern='plain'
  saved.close()
  draw()
 
@@ -138,12 +149,15 @@ function renderArchive(){
  archiveData.splice(i,1)
  persist()
  renderArchive()
+ const rows=archive.querySelectorAll('p')
+ ;(rows.length?rows[Math.min(i,rows.length-1)].lastElementChild:saved.lastElementChild).focus()
  }
  row.append(open,remove)
  archive.append(row)
  })
 }
 function apply(outfit){
+ for(const g of Object.keys(trials))if(!suggestionLocks[g])delete trials[g]
  settings=Object.fromEntries(outfit.map((v,g)=>[g,v===selected[g]?settings[g]||{}:itemFit(g,v)]))
  selected=outfit.slice()
  draw()
@@ -152,7 +166,7 @@ const canvas=document.querySelector('canvas')
 const model=createMannequin(canvas)
 function changeView(back){
  model.showBack(back)
- document.querySelectorAll('.angles button').forEach((button,i)=>{
+ document.querySelectorAll('.views .angles button').forEach((button,i)=>{
   button.setAttribute('aria-pressed',String(i===Number(back)))
  })
 }
@@ -163,31 +177,33 @@ function downloadLook(){
  link.click()
 }
 function paintLook(){
- const styles=selected.map((v,g)=>itemMeta[g][v].cut)
- if(!trial){
-  model.paint(selected,colors,settings,styles)
-  return
- }
- const {group,cut,color}=trial
- const palette=colors.slice()
- palette[group]=[color,color]
  const outfit=selected.slice()
- outfit[group]=1
- styles[group]=cut
- model.paint(outfit,palette,{...settings,[group]:{}},styles)
+ const palette=colors.slice()
+ const cuts=selected.map((v,g)=>itemMeta[g][v].cut)
+ const patterns=selected.map((v,g)=>itemMeta[g][v].pattern||'plain')
+ const fit={...settings}
+ for(const item of Object.values(trials)){
+  const g=item.group
+  outfit[g]=1
+  palette[g]=[item.color,item.color]
+  cuts[g]=item.cut
+  patterns[g]=item.pattern
+  fit[g]=item.fit
+ }
+ model.paint(outfit,palette,fit,cuts,patterns)
 }
 function renderFit(){
  const group=Number(filterGroup)
  const item=selected[group]
- fitPanel.hidden=filterGroup==='all'||(group===3&&!item)
+ fitPanel.hidden=filterGroup==='all'||(group===3&&!item&&!trials[group])
  if(fitPanel.hidden)return
- const meta=itemMeta[group][item]
- fitTitle.textContent='Chỉnh phom · '+names[group][item]+' · '+cuts[group][meta.cut]
+ const meta=trials[group]||itemMeta[group][item]
+ fitTitle.textContent='Chỉnh phom · '+(meta.name||names[group][item])+' · '+cuts[group][meta.cut]
  fitControls.replaceChildren()
- const fit=settings[group]??={}
+ const fit=trials[group]?.fit??(settings[group]??={})
  const labels=[['width','Độ rộng',['Ôm sát','Gọn','Chuẩn','Rộng','Rất rộng']],['length','Chiều dài',['Rất ngắn','Ngắn','Chuẩn','Dài','Rất dài']]]
  if(group===2)labels[0][2][0]='Hẹp'
- if(group===0&&settings[0]?.tuck){
+ if(group===0&&fit.tuck){
   const note=document.createElement('p')
   note.textContent='Bỏ sơ vin để xem chiều dài áo.'
   fitControls.append(note)
@@ -199,6 +215,7 @@ function renderFit(){
   slider.min=-2
   slider.max=2
   slider.step=1
+  slider.dataset.key='fit-'+key
   slider.value=fit[key]??0
   slider.disabled=group===0&&key==='length'&&!!fit.tuck
   slider.setAttribute('aria-label',text)
@@ -210,7 +227,7 @@ function renderFit(){
   update()
   slider.oninput=()=>{
    fit[key]=Number(slider.value)
-   meta.fit={...meta.fit,[key]:fit[key]}
+   if(!trials[group])meta.fit={...meta.fit,[key]:fit[key]}
    update()
    paintLook()
    persist()
@@ -220,11 +237,12 @@ function renderFit(){
  }
  const reset=document.createElement('button')
  reset.textContent='Về phom chuẩn'
+ reset.dataset.key='fit-reset'
  reset.onclick=()=>{
   delete fit.width
   delete fit.length
-  delete meta.fit
-  renderFit()
+  if(!trials[group])delete meta.fit
+  keepPlace(renderFit)
   paintLook()
   persist()
  }
@@ -238,32 +256,36 @@ const slots=groups.map((group,g)=>{
  return slot
 })
 function draw(){
- trial=null
- fitting.hidden=true
- document.querySelector('header .dark').disabled=false
+ keepPlace(renderLook)
+}
+function renderLook(){
+ activeItem()
  paintLook()
- const shirt=isShirt(selected[0])
+ renderTrials()
+ const wornCut=g=>trials[g]?.cut??itemMeta[g][selected[g]].cut
+ const hasCoat=trials[3]||selected[3]
  styles.replaceChildren()
  control(0,'tuck','Sơ vin')
- if(shirt&&!selected[3])control(0,'roll','Xắn tay')
- if(itemMeta[1][selected[1]].cut!==4)control(1,'cuff','Xắn gấu')
- if(selected[3])control(3,'close','Đóng áo khoác')
+ if([1,4,5].includes(wornCut(0))&&!hasCoat)control(0,'roll','Xắn tay')
+ if(wornCut(1)!==4)control(1,'cuff','Xắn gấu')
+ if(hasCoat)control(3,'close','Đóng áo khoác')
  persist()
  caption.replaceChildren()
  selected.forEach((v,g)=>{
-  if(g===3&&!v)return
+  if(g===3&&!v&&!trials[g])return
   const item=document.createElement('span')
-  item.append(swatch(colors[g][v]),names[g][v])
+  item.append(swatch(trials[g]?.color??colors[g][v]),trials[g]?.name??names[g][v])
   caption.append(item)
  })
  slots.forEach((slot,g)=>{
-  slot.firstChild.style.background=colors[g][selected[g]]
-  slot.title=names[g][selected[g]]
+  slot.firstChild.style.background=trials[g]?.color??colors[g][selected[g]]
+  slot.title=trials[g]?.name??names[g][selected[g]]
   slot.setAttribute('aria-label',groups[g]+' · '+slot.title)
   slot.setAttribute('aria-pressed',String(filterGroup===String(g)))
  })
  renderCloset()
  suggest()
+ suggestions.querySelectorAll('button').forEach((button,i)=>button.dataset.key='suggest-'+i)
 }
 function next(){
  apply(selected.map((v,g)=>suggestionLocks[g]?v:(v+1)%names[g].length))
