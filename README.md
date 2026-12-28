@@ -1,6 +1,6 @@
 # Phối — Tủ đồ nam
 
-Mở model.html để thử 27 tổ hợp trên mannequin nam. Hình vẽ minh họa màu sắc và dáng tổng thể. Ưu tiên duyệt bố cục này trước khi triển khai.
+Mở model.html để thử 81 tổ hợp trên mannequin nam. Hình vẽ minh họa màu sắc và dáng tổng thể. Ưu tiên duyệt bố cục này trước khi triển khai.
 
 Mở index.html trực tiếp trong trình duyệt. Mockup dùng ảnh mẫu tạo bằng AI. Thử chọn đồ, đổi bộ, chỉnh áo, tải ảnh và lưu bộ trong phiên. Dùng ảnh nền trắng để xem rõ. Ba bảng màu mẫu đổi thứ tự theo sở thích. Thêm đồ mới sẽ đưa bộ hiện tại vào danh sách bảng màu. Tải lại trang sẽ xóa dữ liệu phiên.
 
