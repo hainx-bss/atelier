@@ -63,10 +63,12 @@ output { font-variant-numeric: tabular-nums }
   font: var(--ds-text-body-sm);
 }
 @media (max-width: 420px) {
-  .topbar small { visibility: hidden; font-size: 0 }
+  .topbar small { display: none }
+  .topbar .brand { margin-inline-end: auto }
 }
 .topbar .btn { white-space: nowrap }
 @media (max-width: 360px) {
+  .topbar .brand { font: var(--ds-text-title-md) }
   .topbar .btn { gap: var(--ds-space-4); padding-inline: var(--ds-space-8) }
 }
 
