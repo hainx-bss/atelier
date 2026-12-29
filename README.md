@@ -2,6 +2,11 @@
 
 Mở index.html trong trình duyệt. Không cần cài đặt hay build. model.html chuyển đến màn hình chính, flat.html giữ bản thử nghiệm trải phẳng riêng.
 
+
+## Kiểm thử và phát hành
+
+Cần Node và Google Chrome: `npm ci`, rồi `npm test`. GitHub Actions (.github/workflows/site.yml) chạy các kiểm thử này trên mỗi pull request và mỗi lần đẩy lên main. Khi repo public, main đạt kiểm thử thì được đưa lên GitHub Pages.
+
 ## Màn hình
 
 Mannequin và năm ô đang mặc (Áo, Lớp giữa, Quần, Giày, Áo khoác) luôn nằm trên màn hình. Phần còn lại là ba tab: Tủ của tôi, Kho mẫu, Gợi ý màu. Chạm món nào thì mannequin mặc ngay.
@@ -33,7 +38,7 @@ Trong tủ: tim để đánh dấu yêu thích, nút ba chấm để sửa hoặ
 
 - Bộ đồ từ tủ: chọn một món (ví dụ áo khoác xanh) thì mọi bộ đều giữ món đó và ghép phần còn lại từ đồ trong tủ. Món đang thử từ kho mẫu cũng dùng được. Hiện 12 bộ, Xem thêm tới 60. Bỏ dấu Giữ để xem mọi bộ.
 - Từng món: các món trong tủ hợp với bộ đang mặc, hợp nhất đứng trước, rồi tới Màu nên thêm vào tủ (tối đa 12 màu của kiểu đang mặc, dấu móc áo là màu đã có).
-- Chạm vào gợi ý thì các gợi ý khác đứng yên, mục đang mặc được đánh dấu. Khung có kích thước cố định nên trang không nhảy (kiểm trong work/colors-test.cjs).
+- Chạm vào gợi ý thì các gợi ý khác đứng yên, mục đang mặc được đánh dấu. Khung có kích thước cố định nên trang không nhảy (kiểm trong tests/colors-test.cjs).
 - Kiểu phối (Tất cả, Trung tính, Cùng tông, Tương phản) và màu bạn thích. Màu gần màu bạn thích được xếp lên trước.
 
 ### Luật màu (suggestions.js, tính trên OKLCH)
