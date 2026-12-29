@@ -1,0 +1,565 @@
+/* Phối UI kit: reset, type, topbar and every shared control.
+   Page files (look.css, wardrobe.css, colors.css) only place and compose these classes.
+   Every value is an OpenDesigner token. Breakpoints: 761px (two columns) and 1100px.
+
+   Classes: .btn (--primary --quiet --danger --icon), .segmented, .chips > .chip[aria-pressed],
+   .toggle-chip (button[aria-pressed] or label with a checkbox), .check, .field, .select,
+   .swatch, .menu (popover), .sheet (dialog), .notice (toast), .icon, .empty, .visually-hidden.
+   State colours come from aria-pressed / :checked, never from an extra class. */
+
+/* Reset. :where() keeps it weaker than any class. */
+*, *::before, *::after { box-sizing: border-box }
+:where(body, h1, h2, h3, h4, p, figure, ul, ol, fieldset) { margin: 0 }
+:where(ul, ol) { padding: 0; list-style: none }
+:where(fieldset) { padding: 0; border: 0; min-width: 0 }
+:where(img, canvas, svg) { max-width: 100% }
+:where(button, input, select, textarea) { font: inherit; color: inherit; max-width: 100% }
+:where(button) {
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-control-sm);
+  background: transparent;
+  cursor: pointer;
+}
+:where(button, label, summary, .btn) { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+:where(button:disabled) { cursor: default }
+
+html {
+  color-scheme: light dark;
+  accent-color: var(--ds-color-bg-action-primary);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  max-width: var(--ds-layout-container-max);
+  margin-inline: auto;
+  padding-inline: var(--ds-layout-margin-compact);
+  background: var(--ds-color-surface-base);
+  color: var(--ds-color-text-primary);
+  font: var(--ds-text-body-md);
+  overflow-wrap: break-word;
+}
+@media (min-width: 761px) { body { padding-inline: var(--ds-layout-margin-expanded) } }
+
+h1 { font: var(--ds-text-title-lg); text-wrap: balance }
+h2 { font: var(--ds-text-title-md); text-wrap: balance }
+h3 { font: var(--ds-text-title-sm) }
+a { color: var(--ds-color-text-link); text-underline-offset: var(--ds-space-2) }
+output { font-variant-numeric: tabular-nums }
+::selection { background: var(--ds-color-bg-accent-subtle-pressed); color: var(--ds-color-text-primary) }
+:focus-visible { outline: var(--ds-border-width-2) solid var(--ds-color-border-focus); outline-offset: var(--ds-border-width-2) }
+
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding-block: var(--ds-space-8);
+  border-bottom: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+}
+.topbar .brand { font: var(--ds-text-title-lg); color: var(--ds-color-text-accent) }
+.topbar small {
+  margin-inline-end: auto;
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-body-sm);
+}
+@media (max-width: 420px) {
+  .topbar small { visibility: hidden; font-size: 0 }
+}
+.topbar .btn { white-space: nowrap }
+@media (max-width: 360px) {
+  .topbar .btn { gap: var(--ds-space-4); padding-inline: var(--ds-space-8) }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-6);
+  min-height: var(--ds-size-target-touch);
+  padding: var(--ds-space-8) var(--ds-space-16);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-raised);
+  color: var(--ds-color-text-primary);
+  font: var(--ds-text-label-lg);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover),
+    border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover),
+    transform var(--ds-motion-duration-micro) var(--ds-motion-easing-exit);
+}
+.btn:hover { background: var(--ds-color-bg-neutral-subtle); border-color: var(--ds-color-border-strong) }
+.btn:active { background: var(--ds-color-bg-neutral-subtle-pressed); transform: translateY(var(--ds-border-width-1)) }
+.btn[aria-pressed="true"], .btn[aria-expanded="true"] {
+  border-color: var(--ds-color-border-focus);
+  background: var(--ds-color-bg-accent-subtle);
+  color: var(--ds-color-text-accent);
+}
+.btn--primary {
+  border-color: var(--ds-color-bg-action-primary);
+  background: var(--ds-color-bg-action-primary);
+  color: var(--ds-color-text-on-action);
+}
+.btn--primary:hover { border-color: var(--ds-color-bg-action-primary-hover); background: var(--ds-color-bg-action-primary-hover) }
+.btn--primary:active { border-color: var(--ds-color-bg-action-primary-pressed); background: var(--ds-color-bg-action-primary-pressed) }
+.btn--quiet { border-color: transparent; background: transparent }
+.btn--quiet:hover { border-color: transparent }
+.btn--danger { color: var(--ds-color-text-danger) }
+.btn--danger:hover { border-color: var(--ds-color-border-danger); background: var(--ds-color-bg-danger-subtle) }
+.btn--danger:active { background: var(--ds-color-bg-danger-subtle) }
+.btn--icon {
+  flex-shrink: 0;
+  width: var(--ds-size-target-touch);
+  padding: 0;
+}
+.btn:disabled, .btn[aria-disabled="true"] {
+  border-color: transparent;
+  background: var(--ds-color-bg-disabled);
+  color: var(--ds-color-text-disabled);
+  cursor: default;
+  transform: none;
+}
+.btn--quiet:disabled { background: transparent }
+
+.icon { flex-shrink: 0; width: var(--ds-size-icon-md); height: var(--ds-size-icon-md); vertical-align: middle }
+
+/* Segmented control: one choice out of a few, always visible. */
+.segmented {
+  display: inline-flex;
+  gap: var(--ds-space-2);
+  max-width: 100%;
+  padding: var(--ds-space-2);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-sunken);
+}
+.segmented > button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-6);
+  min-width: 0;
+  min-height: var(--ds-size-target-touch);
+  padding: var(--ds-space-4) var(--ds-space-12);
+  border: var(--ds-border-width-1) solid transparent;
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-label-lg);
+  cursor: pointer;
+  transition:
+    background-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover),
+    color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.segmented > button:hover { background: var(--ds-color-bg-neutral-subtle); color: var(--ds-color-text-primary) }
+.segmented > button:active { background: var(--ds-color-bg-neutral-subtle-pressed) }
+.segmented > button[aria-pressed="true"] {
+  border-color: var(--ds-color-border-default);
+  background: var(--ds-color-surface-raised);
+  color: var(--ds-color-text-accent);
+  font-weight: var(--ds-font-weight-heading);
+}
+.segmented > button:disabled { background: transparent; color: var(--ds-color-text-disabled) }
+
+/* Chips (filters) and toggle chips (on/off options). Selected = tint + accent border. */
+.chips { display: flex; flex-wrap: wrap; gap: var(--ds-space-8) }
+.chip, .toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-6);
+  min-height: var(--ds-size-target-touch);
+  padding: var(--ds-space-8) var(--ds-space-16);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-raised);
+  color: var(--ds-color-text-primary);
+  font: var(--ds-text-label-lg);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover),
+    border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.chip:hover, .toggle-chip:hover { border-color: var(--ds-color-border-strong); background: var(--ds-color-bg-neutral-subtle) }
+.chip:active, .toggle-chip:active { background: var(--ds-color-bg-neutral-subtle-pressed) }
+.chip[aria-pressed="true"],
+.toggle-chip[aria-pressed="true"],
+.toggle-chip:has(input:checked) {
+  border-color: var(--ds-color-border-focus);
+  background: var(--ds-color-bg-accent-subtle);
+  color: var(--ds-color-text-accent);
+  font-weight: var(--ds-font-weight-heading);
+}
+.chip[aria-pressed="true"]:hover,
+.toggle-chip[aria-pressed="true"]:hover,
+.toggle-chip:has(input:checked):hover { background: var(--ds-color-bg-accent-subtle-hover) }
+.chip:disabled, .toggle-chip:disabled, .toggle-chip:has(input:disabled) {
+  border-color: transparent;
+  background: var(--ds-color-bg-disabled);
+  color: var(--ds-color-text-disabled);
+  cursor: default;
+}
+.toggle-chip:has(input:focus-visible) { outline: var(--ds-border-width-2) solid var(--ds-color-border-focus); outline-offset: var(--ds-border-width-2) }
+.toggle-chip input:focus-visible { outline: none }
+
+/* Checkbox, alone, inside .check or inside .toggle-chip. */
+input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: var(--ds-size-icon-md);
+  height: var(--ds-size-icon-md);
+  margin: 0;
+  border: var(--ds-border-width-1) solid var(--ds-color-border-input);
+  border-radius: var(--ds-radius-detail);
+  background: var(--ds-color-bg-field);
+  cursor: pointer;
+}
+input[type="checkbox"]::before {
+  content: "";
+  width: var(--ds-space-12);
+  height: var(--ds-space-12);
+  background: var(--ds-color-text-on-action);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5 4.8 9 10 3' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+}
+input[type="checkbox"]:checked { border-color: var(--ds-color-bg-action-primary); background: var(--ds-color-bg-action-primary) }
+input[type="checkbox"]:checked::before { opacity: 1 }
+input[type="checkbox"]:disabled { border-color: var(--ds-color-border-subtle); background: var(--ds-color-bg-disabled); cursor: default }
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  min-height: var(--ds-size-target-touch);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Text fields, search and the closed select share one shape. */
+.field, .select {
+  min-height: var(--ds-size-target-touch);
+  min-width: 0;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-input);
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-color-bg-field);
+  color: var(--ds-color-text-primary);
+  font: var(--ds-text-body-md);
+  font-size: var(--ds-font-size-input);
+  transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+@media (min-width: 761px) and (pointer: fine) { .field, .select { font-size: var(--ds-font-size-14) } }
+.field::placeholder { color: var(--ds-color-text-secondary) }
+.field:hover, .select:hover { border-color: var(--ds-color-text-secondary) }
+.field:focus-visible, .select:focus-visible { border-color: var(--ds-color-border-focus); outline-offset: 0 }
+.field:disabled, .select:disabled {
+  border-color: var(--ds-color-border-subtle);
+  background-color: var(--ds-color-bg-disabled);
+  color: var(--ds-color-text-disabled);
+  cursor: default;
+}
+.field[aria-invalid="true"] { border-color: var(--ds-color-border-danger) }
+.field[type="search"] { appearance: none }
+.field::-webkit-search-cancel-button { cursor: pointer }
+
+/* Select, fallback for every browser: own chevron (two strokes), native popup. */
+.select {
+  appearance: none;
+  padding-inline-end: var(--ds-space-40);
+  background-image:
+    linear-gradient(45deg, transparent 42%, currentColor 43% 57%, transparent 58%),
+    linear-gradient(135deg, transparent 42%, currentColor 43% 57%, transparent 58%);
+  background-size: var(--ds-space-6) var(--ds-space-6);
+  background-position:
+    right calc(var(--ds-space-16) + var(--ds-space-6)) center,
+    right var(--ds-space-16) center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.select option { background: var(--ds-color-surface-overlay); color: var(--ds-color-text-primary) }
+
+/* Select, styled popup where the browser supports it (Chrome, Edge). */
+@supports (appearance: base-select) {
+  .select, .select::picker(select) { appearance: base-select }
+  .select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-8);
+    padding-inline-end: var(--ds-space-12);
+    background-image: none;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .select::picker-icon {
+    content: "";
+    flex-shrink: 0;
+    width: var(--ds-size-icon-sm);
+    height: var(--ds-size-icon-sm);
+    background: var(--ds-color-icon-default);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate var(--ds-motion-duration-short) var(--ds-motion-easing-enter);
+  }
+  .select:open { border-color: var(--ds-color-border-focus) }
+  .select:open::picker-icon { rotate: 180deg }
+  .select::picker(select) {
+    min-width: anchor-size(width);
+    max-height: min(calc(var(--ds-space-96) * 4), 55dvh);
+    margin-block: var(--ds-space-4);
+    padding: var(--ds-space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--ds-border-width-1) solid var(--ds-color-border-default);
+    border-radius: var(--ds-radius-overlay);
+    background: var(--ds-color-surface-overlay);
+    color: var(--ds-color-text-primary);
+    scrollbar-width: thin;
+  }
+  .select option {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-8);
+    min-height: var(--ds-size-target-touch);
+    padding: var(--ds-space-8) var(--ds-space-12);
+    border-radius: var(--ds-radius-control-sm);
+    background: transparent;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .select option:hover, .select option:focus-visible { background: var(--ds-color-bg-neutral-subtle); outline-offset: calc(var(--ds-border-width-2) * -1) }
+  .select option:checked {
+    background: var(--ds-color-bg-accent-subtle);
+    color: var(--ds-color-text-accent);
+    font-weight: var(--ds-font-weight-heading);
+  }
+  .select option::checkmark {
+    content: "";
+    order: 1;
+    flex-shrink: 0;
+    width: var(--ds-size-icon-sm);
+    height: var(--ds-size-icon-sm);
+    margin-inline-start: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* Range sliders */
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: var(--ds-size-target-touch);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--ds-space-6);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-border-strong);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--ds-space-24);
+  height: var(--ds-space-24);
+  margin-top: calc((var(--ds-space-6) - var(--ds-space-24)) / 2);
+  border: var(--ds-space-6) solid var(--ds-color-bg-action-primary);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-raised);
+  transition: transform var(--ds-motion-duration-micro) var(--ds-motion-easing-exit);
+}
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.12) }
+input[type="range"]::-moz-range-track {
+  height: var(--ds-space-6);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-border-strong);
+}
+input[type="range"]::-moz-range-thumb {
+  width: var(--ds-space-12);
+  height: var(--ds-space-12);
+  border: var(--ds-space-6) solid var(--ds-color-bg-action-primary);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-raised);
+}
+input[type="range"]:disabled { cursor: default; opacity: var(--ds-opacity-disabled-content) }
+
+/* Colour input */
+input[type="color"] {
+  appearance: none;
+  width: var(--ds-size-target-touch);
+  height: var(--ds-size-target-touch);
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-input);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-bg-field);
+  cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0 }
+input[type="color"]::-webkit-color-swatch { border: var(--ds-border-width-1) solid var(--ds-color-border-default); border-radius: var(--ds-radius-full) }
+input[type="color"]::-moz-color-swatch { border: var(--ds-border-width-1) solid var(--ds-color-border-default); border-radius: var(--ds-radius-full) }
+
+/* A garment colour dot. The colour itself is set by script. */
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--ds-space-16);
+  height: var(--ds-space-16);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-full);
+  vertical-align: middle;
+}
+
+/* Overflow menu: <div popover class="menu"> of buttons, opened with popovertarget. */
+.menu {
+  min-width: calc(var(--ds-space-96) * 2);
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-overlay);
+  color: var(--ds-color-text-primary);
+}
+.menu:popover-open { display: grid; gap: var(--ds-space-2) }
+@supports (position-area: bottom) {
+  .menu[popover] {
+    inset: auto;
+    margin: var(--ds-space-4) 0;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  min-height: var(--ds-size-target-touch);
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: 0;
+  border-radius: var(--ds-radius-control-sm);
+  font: var(--ds-text-label-lg);
+  text-align: start;
+  cursor: pointer;
+}
+.menu button:hover { background: var(--ds-color-bg-neutral-subtle) }
+.menu button:active { background: var(--ds-color-bg-neutral-subtle-pressed) }
+.menu button:focus-visible { outline-offset: calc(var(--ds-border-width-2) * -1) }
+.menu button:disabled { background: transparent; color: var(--ds-color-text-disabled); cursor: default }
+.menu button.btn--danger { color: var(--ds-color-text-danger) }
+.menu button.btn--danger:hover { background: var(--ds-color-bg-danger-subtle) }
+
+/* Sheet: a dialog, centred on wide screens, from the bottom on phones. */
+.sheet {
+  width: min(calc(var(--ds-space-96) * 6), calc(100% - var(--ds-space-32)));
+  max-height: min(calc(var(--ds-space-96) * 8), calc(100dvh - var(--ds-space-32)));
+  padding: var(--ds-space-24);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--ds-border-width-1) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-overlay);
+  background: var(--ds-color-surface-overlay);
+  color: var(--ds-color-text-primary);
+}
+.sheet::backdrop { background: var(--ds-color-overlay-scrim) }
+.sheet h2 { margin-block-end: var(--ds-space-16) }
+.sheet[open] { animation: sheet-in var(--ds-motion-duration-medium) var(--ds-motion-easing-enter) }
+@keyframes sheet-in { from { opacity: 0; translate: 0 var(--ds-space-24) } }
+html:has(dialog.sheet:modal) { overflow: hidden }
+@media (max-width: 760px) {
+  .sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 86dvh;
+    margin: auto 0 0;
+    padding: var(--ds-space-16) var(--ds-space-16) calc(var(--ds-space-16) + env(safe-area-inset-bottom));
+    border-width: var(--ds-border-width-1) 0 0;
+    border-radius: var(--ds-radius-overlay) var(--ds-radius-overlay) 0 0;
+  }
+}
+
+/* Toast. Stays in the DOM as a live region and is invisible while empty. */
+.notice {
+  position: fixed;
+  z-index: 20;
+  inset-inline: var(--ds-space-16);
+  bottom: calc(var(--ds-space-16) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+  width: fit-content;
+  max-width: calc(100% - var(--ds-space-32));
+  min-height: var(--ds-space-48);
+  margin-inline: auto;
+  padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-4) var(--ds-space-16);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-bg-inverse);
+  color: var(--ds-color-text-inverse);
+  font: var(--ds-text-body-md);
+}
+.notice:not(:has(button)) { padding-inline-end: var(--ds-space-16); pointer-events: none }
+.notice:empty { visibility: hidden }
+.notice:not(:empty) { animation: sheet-in var(--ds-motion-duration-medium) var(--ds-motion-easing-enter) }
+.notice button {
+  flex-shrink: 0;
+  min-height: var(--ds-size-target-touch);
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: var(--ds-border-width-1) solid currentColor;
+  border-radius: var(--ds-radius-control-sm);
+  background: transparent;
+  color: inherit;
+  font: var(--ds-text-label-lg);
+  font-weight: var(--ds-font-weight-heading);
+}
+.notice button:hover { background: var(--ds-color-text-inverse); color: var(--ds-color-bg-inverse) }
+.notice button:focus-visible { outline-color: currentColor }
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-32) var(--ds-space-16);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-sunken);
+  color: var(--ds-color-text-secondary);
+  text-align: center;
+  text-wrap: balance;
+}
+.visually-hidden {
+  position: absolute;
+  width: var(--ds-border-width-1);
+  height: var(--ds-border-width-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[hidden] { display: none !important }
+
+/* Motion tokens already shorten under reduced motion; drop movement altogether here. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open], .notice:not(:empty) { animation: none }
+  .btn:active, input[type="range"]:hover::-webkit-slider-thumb { transform: none }
+  .select::picker-icon { transition: none }
+}
+
+/* Windows high contrast: keep selection and shapes visible when colours are replaced. */
+@media (forced-colors: active) {
+  .btn, .chip, .toggle-chip, .segmented > button, .menu button { border: var(--ds-border-width-1) solid ButtonText }
+  .btn:disabled, .chip:disabled { border-color: GrayText; color: GrayText }
+  [aria-pressed="true"], .toggle-chip:has(input:checked), .select option:checked {
+    outline: var(--ds-border-width-2) solid Highlight;
+    outline-offset: calc(var(--ds-border-width-4) * -1);
+  }
+  .swatch, [data-fabric], input[type="color"]::-webkit-color-swatch { forced-color-adjust: none }
+  input[type="checkbox"] { appearance: auto }
+  input[type="checkbox"]::before { display: none }
+  .select { appearance: auto; background-image: none }
+  .select::picker-icon { background: ButtonText }
+  input[type="range"]::-webkit-slider-runnable-track { background: CanvasText }
+  input[type="range"]::-webkit-slider-thumb { border-color: ButtonText }
+  .notice:not(:empty) { border: var(--ds-border-width-1) solid CanvasText }
+}

@@ -1,34 +1,61 @@
 # Phối — Hướng dẫn giao diện
 
-## Mục tiêu
+## Ý chính
 
-Người dùng nhìn thấy màu, lớp áo và tỷ lệ cả bộ trước khi chọn từng món. Mở ở góc chính diện. Mannequin 2D có mặt giản lược và bóng dưới chân. Chọn Chính diện hoặc Mặt sau để đổi góc nhìn. Màu gốc của trang phục lấy từ mã sRGB trong tủ. Các lớp sáng tối tạo khối cho vải và nếp gấp. Ô màu bên cạnh tên món giữ nguyên giá trị gốc. Đường may, cổ áo, gấu và đế giày giúp phân biệt kiểu dáng. Mỗi món có năm mức rộng và năm mức dài.
+Phòng thử đồ: mannequin và năm ô đang mặc (Áo, Lớp giữa, Quần, Giày, Áo khoác) luôn hiện, mọi thứ khác là dãy quần áo bên cạnh. Giao diện trầm, quần áo mang màu. Xanh lá chỉ dành cho hành động chính, mục đang chọn và viền focus.
 
 ## Nguồn giá trị
 
-OpenDesigner quản lý giao diện trong opendesigner/tokens/. Chạy engine.py build sau khi cập nhật bằng engine.py set. Trang nhập opendesigner/build/css/tokens.css trước app.css. DESIGN.md mô tả hệ thống và overview.html cho xem các mẫu. Dùng biến ngữ nghĩa để giao diện thích ứng sáng và tối. Đọc màu món từ dữ liệu, giữ nguyên khi đổi chủ đề.
+OpenDesigner quản lý token trong opendesigner/tokens/. Thêm giá trị bằng `engine.py set ... --why`, rồi `engine.py build`. CSS chỉ dùng biến `--ds-*`. Ngoại lệ: màu quần áo là dữ liệu, đặt bằng script và giữ nguyên ở cả hai chủ đề.
 
-| Vai trò | Biến CSS |
+| Vai trò | Biến |
 | --- | --- |
-| Nền, lớp nổi, hộp thoại | --ds-color-surface-base, --ds-color-surface-raised, --ds-color-surface-overlay |
-| Chữ, chú thích | --ds-color-text-primary, --ds-color-text-secondary |
+| Nền, lớp nổi, lớp chìm, hộp thoại | --ds-color-surface-base, -raised, -sunken, -overlay |
+| Chữ chính, chữ phụ | --ds-color-text-primary, -secondary |
 | Hành động chính | --ds-color-bg-action-primary, --ds-color-text-on-action |
-| Món đang mặc | --ds-color-bg-accent-subtle, --ds-color-border-focus |
-| Cảnh báo, xóa | --ds-color-text-danger |
-| Logo, tiêu đề, nhóm | --ds-text-headline-sm, --ds-text-title-lg, --ds-text-title-md |
-| Nội dung, ghi chú | --ds-text-body-md, --ds-text-body-sm |
+| Đang chọn | --ds-color-bg-accent-subtle, --ds-color-border-focus, --ds-color-text-accent |
+| Xóa, lỗi | --ds-color-text-danger, --ds-color-bg-danger-subtle |
 
-Dùng system-ui, thân chữ 14 px, tiêu đề nhóm 19 px, tiêu đề trang 25 px và thương hiệu 33 px. Chữ nhập liệu và hành động chính 16 px. Dùng độ đậm 400 cho nội dung, 600 cho tiêu đề và hành động chính. Khoảng cách theo thang 4, 8, 12, 16, 24, 48 px. Bo góc 8 px cho nút, 16 px cho hộp thoại và 20 px cho khung xem.
+Chữ system-ui: nội dung 14 px, ô nhập trên điện thoại 16 px, tiêu đề 19 và 25 px. Câu viết thường, có dấu, động từ ngắn.
 
-## Bố cục và trạng thái
+## Hình khối
 
-- Trên 960 px, chia khung xem và công cụ theo tỷ lệ 5:7. Giữ khung xem trong tầm mắt khi cuộn. Tủ có ba cột.
-- Từ 761 đến 960 px, dùng hai cột cho tủ. Từ 760 px trở xuống, xếp khung xem trên công cụ. Từ 680 px chiều cao, cho phần công cụ cuộn độc lập để giữ mannequin trong tầm nhìn.
-- Bốn nút nhóm hiển thị màu món đang mặc. Bấm nút để mở nhóm tương ứng. Mỗi ô có hình minh họa, tên và mẫu màu. Món tự thêm dùng cùng đường cắt với hình trên mannequin. Nút góc nhìn dùng aria-pressed và nền xanh đậm để chỉ mặt đang xem. Viền xanh và aria-pressed cho món đang mặc. Nút tim đánh dấu yêu thích. Dùng nhãn chữ cho sửa và xóa. Khi lọc trống, hiện thông báo ngay tại tủ.
-- Dùng vùng chạm tối thiểu 44 px cho nút và nhãn bao quanh hộp kiểm. Giữ viền bàn phím rõ và nhãn cho điều khiển. Hộp thoại dùng dialog, hỗ trợ Escape. Khi xóa, nêu số bộ bị ảnh hưởng trước khi xác nhận.
-- Ưu tiên một nút chính mỗi vùng. Dùng động từ ngắn, tiếng Việt có dấu. Tránh chuyển động tự phát.
-- Bảng màu quần áo gồm trắng, kem, be, xám, đen, navy, rêu và nâu. Các màu này là dữ liệu trang phục, độc lập với màu giao diện.
+Nút và ô nhập bo 12 px, mục trong menu 8 px, thẻ và hộp thoại 16 px, chip và segmented bo tròn hết. Phân lớp bằng viền, không bóng đổ, không gradient, không kính mờ, không thẻ lồng thẻ, không vạch màu một bên.
+
+## Điều khiển (css/ui.css)
+
+CSS của từng trang chỉ sắp xếp các lớp này, không vẽ lại.
+
+| Lớp | Dùng cho |
+| --- | --- |
+| .btn, --primary, --quiet, --danger, --icon | Nút. Mỗi vùng một nút chính |
+| .segmented | Chọn một trong vài mục (tab, góc nhìn) |
+| .chips > .chip[aria-pressed] | Lọc, chọn kiểu phối |
+| .toggle-chip | Bật tắt cách mặc (nút aria-pressed hoặc nhãn bọc hộp kiểm) |
+| .check | Hộp kiểm kèm nhãn |
+| .field, .select | Ô nhập, tìm kiếm, danh sách chọn |
+| .swatch | Chấm màu trang phục |
+| .menu | Menu popover (sửa, xóa) |
+| .sheet | Hộp thoại, trên điện thoại trượt từ dưới |
+| .notice | Thông báo ngắn, có thể kèm một nút |
+| .empty, .visually-hidden | Trạng thái trống, chữ cho trình đọc màn hình |
+
+Danh sách chọn dùng `appearance: base-select` để tạo popup bo tròn, có dấu chọn và cuộn (Chrome, Edge). Trình duyệt khác dùng popup gốc với ô đóng giống hệt. Thanh trượt, hộp kiểm và ô màu cùng một kiểu.
+
+Trạng thái lấy từ aria-pressed, :checked, :disabled. Vùng chạm tối thiểu 44 px. Viền focus 2 px. Chuyển động 100 đến 250 ms. Khi người dùng chọn giảm chuyển động thì bỏ phần trượt, chỉ còn đổi màu.
+
+## Năm ô và hàng phối lớp
+
+Thứ tự trên màn hình luôn là Áo, Lớp giữa, Quần, Giày, Áo khoác (`groupOrder`); chỉ số lưu trong dữ liệu không đổi. Trên điện thoại năm ô xếp sát để vừa khung ghim, chip nhóm xếp hai hàng ba cột. Kiểu phối lớp là một hàng cuộn ngang, mỗi thẻ là hình mannequin kèm tên ngắn, trạng thái đang mặc lấy từ aria-pressed.
+
+## Icon
+
+icons.js, hàm `icon(tên)`: nét 1.5 trên lưới 20 px, theo màu chữ, ẩn với trình đọc màn hình. Bộ icon tự vẽ cho dự án, không dùng nguồn ngoài. Không dùng emoji hay ký tự thay icon. Nút chỉ có icon phải có aria-label.
+
+## Tương phản đã đo
+
+Chữ đạt tối thiểu 4.5:1 ở cả sáng và tối (thấp nhất 4.84:1 ở chữ trên nút chính chủ đề tối). Viền ô nhập đạt trên 3:1. Viền nút thường thấp hơn 3:1, nút nhận ra bằng nhãn. Chữ bị tắt không tính theo WCAG.
 
 ## Kiểm tra
 
-Chạy kiểm tra ở 360, 390, 768 và 1440 px. Xem cả hai chủ đề, phóng to chữ, thử tên dài, bàn phím, lọc trống và khôi phục dữ liệu. Đối chiếu ảnh trước và sau. Kiểm tra lại chiều ngang và vùng chạm sau mỗi thay đổi.
+320, 390, 820, 1440 px, sáng và tối, bàn phím, chế độ tương phản cao, tủ ít món, dữ liệu cũ.

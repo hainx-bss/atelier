@@ -1,0 +1,160 @@
+/* The "Gợi ý màu" panel. Controls come from ui.css; this file only lays the panel out.
+   Garment colours (chips, dots, little mannequins) are set by script. */
+/* Every row has a fixed size, so changing a piece or a harmony never moves the page. */
+#colorsPanel { display: grid; gap: var(--ds-space-24); min-width: 0; padding-block-start: var(--ds-space-12) }
+.ideas__harmony { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.ideas__harmony button { padding-inline: var(--ds-space-4) }
+@media (max-width: 760px) { .ideas__harmony button { padding-inline: 0; font: var(--ds-text-label-md); letter-spacing: normal } }
+.ideas { display: grid; gap: var(--ds-space-8); min-width: 0 }
+.ideas__hint { color: var(--ds-color-text-secondary) }
+/* Room for the longest advice: three lines on a phone, two beside the mannequin. */
+#slotIdeasTitle + .ideas__hint { block-size: 3lh; overflow: hidden }
+
+/* Owned pieces: one row that scrolls sideways, whatever the wardrobe holds. */
+#ownedIdeasTitle + .ideas__hint, #outfitIdeasTitle + .ideas__hint { block-size: 2lh; overflow: hidden }
+.ownedIdeas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--ds-space-96) + var(--ds-space-8));
+  grid-template-rows: calc(var(--ds-space-96) + var(--ds-space-40));
+  gap: var(--ds-space-8);
+  justify-content: start;
+  overflow-x: auto;
+  padding: var(--ds-space-4);
+}
+.ownedIdea {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2lh;
+  gap: var(--ds-space-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-raised);
+  font: var(--ds-text-body-sm);
+  text-align: center;
+}
+.ownedIdea:hover { border-color: var(--ds-color-border-strong) }
+.ownedIdea[aria-pressed="true"] { border-color: var(--ds-color-border-focus); background: var(--ds-color-bg-accent-subtle) }
+.ownedIdea .product { width: 100%; height: 100%; min-height: 0; margin: 0 }
+.ownedIdea__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
+
+/* Always three rows of four colours. */
+.colorIdeas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, var(--ds-space-96));
+  gap: var(--ds-space-8);
+}
+.colorIdea {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2lh;
+  gap: var(--ds-space-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-raised);
+  font: var(--ds-text-body-sm);
+  text-align: center;
+  transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.colorIdea:hover, .outfitIdea__wear:hover { border-color: var(--ds-color-border-strong) }
+.colorIdea:active, .outfitIdea__wear:active { background: var(--ds-color-bg-neutral-subtle) }
+.colorIdea[aria-pressed="true"], .outfitIdea__wear[aria-pressed="true"] { border-color: var(--ds-color-border-focus); background: var(--ds-color-bg-accent-subtle) }
+.colorIdea__chip {
+  border: var(--ds-border-width-1) solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-control-sm);
+  forced-color-adjust: none;
+}
+.colorIdea__name { overflow: hidden; align-self: center; max-block-size: 2lh }
+.colorIdea__owned {
+  position: absolute;
+  inset-block-start: var(--ds-space-8);
+  inset-inline-end: var(--ds-space-8);
+  display: grid;
+  padding: var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-raised);
+  color: var(--ds-color-text-accent);
+}
+.colorIdea__owned .icon { width: var(--ds-size-icon-sm); height: var(--ds-size-icon-sm) }
+
+/* Cards of one size. The list is last in its view, so a shorter or longer one moves nothing. */
+.ideas__around { justify-self: start; max-width: 100% }
+.ideas__around span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ideas__more { justify-self: center }
+.outfitIdeas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: calc(var(--ds-space-96) * 2.5);
+  align-content: start;
+  min-block-size: calc(var(--ds-space-96) * 5);
+  gap: var(--ds-space-8);
+}
+.outfitIdeas > .empty { grid-column: 1 / -1 }
+.outfitIdea { position: relative; min-width: 0 }
+.outfitIdea__wear {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2lh;
+  gap: var(--ds-space-6);
+  width: 100%;
+  height: 100%;
+  padding: var(--ds-space-8);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  border-radius: var(--ds-radius-container);
+  background: var(--ds-color-surface-raised);
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-body-sm);
+  text-align: center;
+  transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.outfitIdea__figure {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding-block: var(--ds-space-4);
+  border-radius: var(--ds-radius-control-sm);
+  background: var(--ds-color-surface-sunken);
+  object-fit: contain;
+}
+.outfitIdea__items { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
+.outfitIdea__save {
+  position: absolute;
+  inset-block-start: var(--ds-space-12);
+  inset-inline-end: var(--ds-space-12);
+}
+@media (min-width: 761px) {
+  #slotIdeasTitle + .ideas__hint { block-size: 2lh }
+  .outfitIdeas { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+@media (min-width: 1100px) {
+  #slotIdeasTitle + .ideas__hint, #ownedIdeasTitle + .ideas__hint, #outfitIdeasTitle + .ideas__hint { block-size: 1lh }
+}
+/* Four columns are too narrow for the colour names here. */
+@media (max-width: 22.5em) {
+  .colorIdeas { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, var(--ds-space-96)) }
+}
+
+.favoriteColors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-4) }
+.favoriteColors__item {
+  display: grid;
+  place-items: center;
+  width: var(--ds-size-target-touch);
+  height: var(--ds-size-target-touch);
+  border: var(--ds-border-width-2) solid transparent;
+  border-radius: var(--ds-radius-full);
+}
+.favoriteColors__item:hover { background: var(--ds-color-bg-neutral-subtle) }
+.favoriteColors__item[aria-pressed="true"] { border-color: var(--ds-color-border-focus) }
+.favoriteColors__item .swatch { width: var(--ds-space-24); height: var(--ds-space-24) }
+.favoriteColors__custom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  margin-inline-start: var(--ds-space-8);
+  cursor: pointer;
+}

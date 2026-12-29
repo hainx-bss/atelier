@@ -65,6 +65,10 @@ const catalog = (() => {
     'brown', 'chocolate', 'olive', 'burgundy']
   const leather = ['black', 'chocolate', 'brown', 'camel', 'sand', 'taupe', 'navy', 'burgundy']
 
+  const knits = ['ivory', 'oatmeal', 'sand', 'camel', 'brown', 'chocolate', 'silver', 'grey', 'charcoal',
+    'black', 'blueBlack', 'navy', 'royal', 'sky', 'petrol', 'sage', 'olive', 'forest', 'mustard',
+    'rust', 'burgundy', 'rose', 'lavender']
+
   function style(group, cut, name, keys) {
     return { group, cut, name, colors: keys.map(key => palette[key]) }
   }
@@ -79,6 +83,12 @@ const catalog = (() => {
     style(0, 6, 'Sơ mi ngắn tay', shirts),
     style(0, 7, 'Áo thun dài tay', tees),
     style(0, 8, 'Áo thun cổ V', tees),
+    style(4, 0, 'Áo len cổ tròn', knits),
+    style(4, 1, 'Áo len cổ V', knits),
+    style(4, 2, 'Áo cardigan', knits),
+    style(4, 3, 'Áo gile len', knits),
+    style(4, 4, 'Áo len khóa kéo', knits),
+    style(4, 5, 'Sơ mi khoác', [...jackets, 'denim', 'rust']),
     style(1, 0, 'Quần âu', trousers),
     style(1, 1, 'Quần chino', trousers),
     style(1, 2, 'Quần jeans', jeans),

@@ -11,8 +11,8 @@ colors:
 typography:
   body-md: { fontFamily: "system-ui", fontSize: 14px, lineHeight: 20px }
 rounded:
-  control: 0px
-  container: 0px
+  control: 12px
+  container: 16px
 spacing:
   unit: 4px
 ---
@@ -65,7 +65,7 @@ No principles recorded yet (Q-brand-07). Until they are, the dials act as the ti
 - **Brand presence 20/100** (native to brand-led: native): typeface suggestion: system-font-per-platform, brand color placement: accent-only+content-layer, native component share about 92%, voice guidance: none.
 - **Density 50/100** (spacious to compact: balanced): body 14px on the web, default control 40px, density mode comfortable, icons 20px; hit areas never shrink.
 - **Energy 20/100** (calm to energetic: calm): standard easing [0.77, 0, 0.175, 1], duration multiplier 0.88, spring damping 1.0, heading weight 600, navigation: recessive.
-- **Roundness 12/100** (sharp to soft: sharp): control radius 0px, icon corners sharp, caps square.
+- **Roundness 12/100** (sharp to soft: sharp): control radius 12px, icon corners sharp, caps square.
 - **Depth 8/100** (flat to deep: flat): depth model: borders.
 - **Colorfulness 36/100** (monochrome to vivid: leaning monochrome): scheme tonalSpot, accent chroma 23.7 (HCT), 1 accent(s), surfaces: neutral+one-accent.
 - **Warmth 45/100** (cool/formal to warm/friendly: balanced): neutral tint chroma 0.005 at hue 264, borders: default, sentence-case, contractions allowed.
@@ -100,7 +100,7 @@ Designers: style brief, mood in words · Code: `taste.brief, taste.never`
 |---|---|---|
 | In your words | "Tủ đồ nam, phối màu và xem trên mannequin" | picked for you; say it in your own words to replace it |
 | Color | One accent color: your brand color `#254936` (exactly) marks buttons, links and focus. Everything else stays neutral. Keep the accent to small areas, about 15% of a screen at most (a rule of thumb, DC-L15-03). | brand color; colorfulness 36/100 |
-| Shape | Buttons and fields have 0px corners; cards have 0px corners. Surfaces are separated by thin borders, with no shadows. | roundness 12/100, depth 8/100 |
+| Shape | Buttons and fields have 12px corners; cards have 16px corners. Surfaces are separated by thin borders, with no shadows. | roundness 12/100, depth 8/100 |
 | Motion | Calm. Most movements take 200ms. They turn into fades when a person asks for less motion. | energy 20/100 |
 | Never | Nothing yet. Say what it should never look like, or rate real screens in the taste poll. | not asked yet |
 
@@ -341,25 +341,25 @@ Decisions: none recorded yet; values are defaults from references/levers.json.
 
 ## Shapes
 
-> Zoom: sketch (0 of 3), 0 decisions in this area. To zoom in, answer Q-shape-01.
+> Zoom: sketch (0 of 3), 5 decisions in this area. To zoom in, answer Q-shape-01.
 <!-- od:zoom area=shape level=0 -->
 
-**Buttons and fields have 0px corners; cards have 0px corners.**
+**Buttons and fields have 12px corners; cards have 16px corners.**
 Designers: corner radius, sharp to pill · Code: `radius.control, CSS border-radius`
 
 <details><summary>More</summary>
 
-**Intent.** Roundness 12/100 gives controls a **0** radius; details 0px, containers 0px, overlays 0px, people full. Controls under 32px tall use `radius.control-sm` (0).
-Buttons are **square**; square and pill corners are a choice (Q-shape-01), never a default.
+**Intent.** Roundness 12/100 gives controls a **12** radius; details 6px, containers 16px, overlays 16px, people full. Controls under 32px tall use `radius.control-sm` (8).
+Buttons are **rounded** (your choice).
 
 - One corner per kind of thing: `radius.control` for buttons and CTAs, inputs, selects, chips, toggles, tabs, carousel arrows; `radius.container` for cards, panels, photos and media; `radius.overlay` for dialogs, sheets, popovers; `radius.detail` for checkboxes, tags, small badges; `radius.person` for avatars, dots and status pips only.
-- Nested radius: inner = max(outer - padding, smallest step). Here it is 0px inside a container with `space.inset.lg` padding. Equal radii on nested shapes look uneven (DC-L04-05).
-- Focus ring: 2px, 2px offset, radius = control radius + offset (0).
+- Nested radius: inner = max(outer - padding, smallest step). Here it is 2px inside a container with `space.inset.lg` padding. Equal radii on nested shapes look uneven (DC-L04-05).
+- Focus ring: 2px, 2px offset, radius = control radius + offset (14).
 - Icons: sharp corners, square caps.
 - Corners (Q-shape-04, DC-L04-04): the radii are the same everywhere; iOS draws them continuous (`DS.Radius.shape(...)`, `.continuous`), Android circular (`RoundedCornerShape`), the web and Figma circular.
 - Signature shapes: none generated; a brand shape library is a designer asset (hook H-motif).
 
-Decisions: none recorded yet; values are defaults from references/levers.json.
+Decisions: D-0016 (overrides.radius.control), D-0017 (overrides.radius.control-sm), D-0019 (overrides.radius.overlay), D-0020 (overrides.radius.detail), D-0021 (overrides.radius.container).
 
 </details>
 
@@ -373,7 +373,7 @@ Designers: core set of about 25 components · Code: `button.* (proposed), APG pa
 
 <details><summary>More</summary>
 
-**Intent.** v1 components use the semantic tokens only. Base: not chosen yet (Q-comp-01). Buttons are 40px tall (comfortable), 0 radius, `text.label.lg`; one primary action per view.
+**Intent.** v1 components use the semantic tokens only. Base: not chosen yet (Q-comp-01). Buttons are 40px tall (comfortable), 12 radius, `text.label.lg`; one primary action per view.
 
 | Component | Status |
 |---|---|
@@ -686,7 +686,7 @@ Decisions: D-0008 (answers.Q-plat-01).
 
 ## Decisions
 
-**14 decisions so far.** Each one says who set it and why.
+**21 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -705,6 +705,12 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0012 | `taste.brief` | "Tủ đồ nam, phối màu và xem trên mannequin" | delegated | sketch: picked for them |
 | D-0013 | `answers.Q-dir-01` | "editorial" | delegated | sketch: the look words Editorial name this style (editorial style) |
 | D-0014 | `answers.Q-theme-01` | "system-light-dark" | delegated | sketch: picked for them |
+| D-0015 | `layout.container.max` | {"value": 1440, "unit": "px"} | delegated | Phòng thử đồ: mannequin luôn hiện cạnh lưới đồ 3 cột ở màn hình rộng (redesign-spec) |
+| D-0016 | `radius.control` | 12 | delegated | Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn) |
+| D-0017 | `radius.control-sm` | {"value": 8, "unit": "px"} | delegated | Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn) |
+| D-0019 | `radius.overlay` | 16 | delegated | Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn) |
+| D-0020 | `radius.detail` | 6 | delegated | Phòng thử đồ: bo góc 8–16px và nút pill theo redesign-spec (thay mặc định vuông chưa ai chọn) |
+| D-0021 | `radius.container` | 16 | delegated | Thẻ bo 16px để góc ngoài lớn hơn nút bên trong |
 | D-0006 | standards | House standards v4: 291 applied | standard (locked) | OpenDesigner's house standards (sources marked non-negotiable) are applied without asking and locked. Change one only when the person asks: engine.py... |
 
 </details>
@@ -715,7 +721,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 
 - Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Motion, Modes and Themes, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): pending; Brand guidelines PDF (H-brandbook): pending
-- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (delegated), answers.Q-scope-07 (assumed), macros (delegated), taste.feelWords (delegated), taste.brief (delegated), answers.Q-dir-01 (delegated), answers.Q-theme-01 (delegated)
+- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (delegated), answers.Q-scope-07 (assumed), macros (delegated), taste.feelWords (delegated), taste.brief (delegated), answers.Q-dir-01 (delegated), answers.Q-theme-01 (delegated), overrides.layout.container.max (delegated), overrides.radius.control (delegated), overrides.radius.control-sm (delegated), overrides.radius.container (delegated), overrides.radius.overlay (delegated), overrides.radius.detail (delegated)
 - Waivers: none.
 - Licence risks: none found.
 - Validation: 0 errors, 0 warnings.
@@ -732,6 +738,11 @@ Your own decisions first (the newest value per path), then your changes to stand
 | R1 Tủ đồ nam | responsive | Done | Đã triển khai trên index.html |
 | R2 Mannequin 3D | mesh | Done | Three.js, WebGL 2, màu sRGB, vân dệt |
 | R2 Mannequin 3D | cloth | Done | Three.js, WebGL 2, màu sRGB, vân dệt |
+| R3 Phòng thử đồ: kit điều khiển và gợi ý màu | comp.ui-kit | Done | Bộ điều khiển dùng chung |
+| R3 Phòng thử đồ: kit điều khiển và gợi ý màu | comp.icons | Done | Bộ icon nét tự vẽ |
+| R3 Phòng thử đồ: kit điều khiển và gợi ý màu | comp.colour-ideas | Done | Bảng Gợi ý màu |
+| R3 Phòng thử đồ: kit điều khiển và gợi ý màu | layout.width | Done | Khung trang tối đa 1440px |
+| R3 Phòng thử đồ: kit điều khiển và gợi ý màu | docs | Done | README.md, STYLE-GUIDE.md viết lại |
 
 Every item is done or skipped on purpose.
 

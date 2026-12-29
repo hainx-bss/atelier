@@ -1,40 +1,83 @@
 # Phối — Tủ đồ nam
 
-Mở index.html trong trình duyệt. model.html chuyển đến màn hình chính. flat.html giữ bản thử nghiệm trải phẳng riêng.
+Mở index.html trong trình duyệt. Không cần cài đặt hay build. model.html chuyển đến màn hình chính, flat.html giữ bản thử nghiệm trải phẳng riêng.
 
-Chọn một trong bốn nhóm đang mặc để mở phần tương ứng trong tủ. Chọn Tất cả trong bộ lọc để xem toàn bộ tủ. Thêm món theo kiểu và màu. Chọn màu yêu thích để xem ba bộ gợi ý. Bấm bảng màu để mặc thử. Lưu bộ để mở lại cùng cách mặc. Tủ đồ dùng localStorage trên trình duyệt hiện tại. Dữ liệu phụ thuộc vào quyền lưu của trình duyệt khi mở file trực tiếp.
+## Màn hình
 
-Mannequin 2D hiển thị chính diện và mặt sau. Ảnh PNG giữ góc hiện tại và nền trong suốt. Gợi ý xét tối đa tám món gần màu yêu thích mỗi nhóm, ưu tiên màu trung tính và bộ đa dạng. Áo khoác che tay sơ mi nên tùy chọn xắn tay hiện khi bỏ áo khoác.
+Mannequin và năm ô đang mặc (Áo, Lớp giữa, Quần, Giày, Áo khoác) luôn nằm trên màn hình. Phần còn lại là ba tab: Tủ của tôi, Kho mẫu, Gợi ý màu. Chạm món nào thì mannequin mặc ngay.
 
-## Kho mẫu
+- Từ 1100 px: khung mặc đứng yên bên trái (mannequin, cạnh đó là các ô và phần chỉnh), lưới đồ ba cột bên phải.
+- Từ 761 đến 1099 px: mannequin nằm trên các ô, lưới hai cột.
+- Từ 760 px trở xuống: khung mặc ở trên, đồ cuộn bên dưới. Phần chỉnh của một ô mở thành bảng trượt từ dưới lên.
 
-Kho mẫu có 25 kiểu trơn, 46 màu và 505 tổ hợp. Tìm kiếm hỗ trợ tiếng Việt không dấu. Lọc theo nhóm, kiểu dáng và họ màu. Chạm hình hoặc ô màu để thử trên mannequin, sau đó chọn Thêm vào tủ hoặc Bỏ thử. Mặc từ tủ dùng lại món cùng kiểu và mã màu. Chỉ những món trong Tủ của tôi được dùng để gợi ý phối đồ.
+## Lớp giữa
 
-## Quản lý tủ đồ
+Lớp giữa mặc ngoài áo, dưới áo khoác: áo len cổ tròn, len cổ V, cardigan, gile len, len khóa kéo, sơ mi khoác. Mặc định không mặc, có nút Bỏ lớp giữa. Áo len cổ lọ vẫn thuộc nhóm Áo vì là lớp trong.
 
-Thêm hoặc sửa món bằng tên, kiểu và màu. Chọn nhanh một trong tám màu hoặc dùng bộ chọn màu. Tìm kiếm, lọc theo nhóm và đánh dấu yêu thích bằng nút tim. Giữ ít nhất một áo, quần và đôi giày. Khi xóa món, hộp thoại thông báo số bộ đã lưu sẽ bị xóa cùng món đó. Thay đổi tên và màu được áp dụng cho các bộ đã lưu.
+Trong Kho mẫu, chọn nhóm Lớp giữa để thấy hàng Kiểu phối lớp (sáu cách phối sẵn). Chạm một kiểu để thử cả áo và lớp giữa cùng lúc; quần, giày, áo khoác và các ô đang khóa giữ nguyên, có Hoàn tác.
 
-Mở Gợi ý phối màu để chọn màu nhanh và khóa nhóm đồ. Các mục được khóa giữ nguyên khi đổi bộ và thử gợi ý. Chọn lại món đang mặc giữ nguyên cách mặc. Bấm Tải ảnh để lưu hình mannequin dạng PNG. Dữ liệu phoi-v1 được chuyển sang phoi-v2 khi mở trang.
+## Ô đang mặc
+
+Chạm một ô để chọn: phần chỉnh bên cạnh áp dụng cho món đó, tab Tủ của tôi và Kho mẫu lọc theo loại đồ đó. Phần chỉnh gồm cách mặc (sơ vin, xắn tay, xắn gấu, cài nút cho cardigan và sơ mi khoác, đóng áo khoác). Xắn tay chỉ hiện khi không có lớp giữa có tay hay áo khoác che, phom (độ rộng và chiều dài, năm mức) và họa tiết cho món đang thử.
+
+Món đang thử có nhãn Đang thử, nút Thêm vào tủ (hoặc Mặc từ tủ) và Bỏ thử. Nút khóa giữ món đó khi đổi bộ hoặc áp dụng gợi ý.
+
+## Thêm đồ
+
+- Từ kho mẫu: chạm hình hoặc ô màu để thử, nút +N mở hết màu. Thêm vào tủ giữ nguyên tab và các món đang thử khác, thông báo có nút Hoàn tác. Kho có 31 kiểu, 46 màu, 642 tổ hợp, bảy họa tiết (Trơn, Sọc dọc, Sọc ngang, Kẻ ô, Caro nhỏ, Caro lớn, Xương cá).
+- Tự thêm món: chọn kiểu bằng ô hình, chọn màu bằng ô màu hoặc màu riêng, chọn họa tiết, xem trước món đồ. Tên được gợi ý sẵn.
+
+Trong tủ: tim để đánh dấu yêu thích, nút ba chấm để sửa hoặc xóa. Tủ giữ ít nhất một áo, một quần và một đôi giày. Xóa món cũng xóa các bộ đã lưu có món đó, hộp xác nhận nêu số bộ.
+
+## Gợi ý màu
+
+- Bộ đồ từ tủ: chọn một món (ví dụ áo khoác xanh) thì mọi bộ đều giữ món đó và ghép phần còn lại từ đồ trong tủ. Món đang thử từ kho mẫu cũng dùng được. Hiện 12 bộ, Xem thêm tới 60. Bỏ dấu Giữ để xem mọi bộ.
+- Từng món: các món trong tủ hợp với bộ đang mặc, hợp nhất đứng trước, rồi tới Màu nên thêm vào tủ (tối đa 12 màu của kiểu đang mặc, dấu móc áo là màu đã có).
+- Chạm vào gợi ý thì các gợi ý khác đứng yên, mục đang mặc được đánh dấu. Khung có kích thước cố định nên trang không nhảy (kiểm trong work/colors-test.cjs).
+- Kiểu phối (Tất cả, Trung tính, Cùng tông, Tương phản) và màu bạn thích. Màu gần màu bạn thích được xếp lên trước.
+
+### Luật màu (suggestions.js, tính trên OKLCH)
+
+- Trung tính: trắng, xám, đen, navy, xanh denim, be đến nâu. Đi được với mọi màu.
+- Cùng tông: hai màu cùng sắc phải chênh độ sáng, nếu gần bằng nhau thì không gợi ý.
+- Tối đa hai món nổi (màu mạnh hoặc có họa tiết).
+- Ưu tiên áo và quần sáng tối khác nhau, giày và áo khoác trung tính.
+- Có lớp giữa thì quần được so với lớp giữa, lớp giữa so với áo bên trong, áo khoác so với lớp giữa.
+- Trên áo len cổ lọ chỉ gợi ý cardigan hoặc sơ mi khoác.
+- Bộ gợi ý xét tối đa 20 000 tổ hợp, tủ lớn thì mỗi ô chỉ lấy một phần món.
+
+Đây là quy tắc phối phổ biến, không phải điểm chấm khách quan.
+
+## Lưu trữ
+
+Lưu bộ giữ cả món đang thử, cách mặc, phom và họa tiết, không thêm gì vào tủ. Đã lưu hiện từng bộ bằng hình mannequin, có Mặc và Xóa. Dữ liệu nằm trong localStorage (khóa phoi-v2, tự chuyển từ phoi-v1) của trình duyệt đang dùng. Tủ lưu trước khi có lớp giữa được giữ nguyên, thêm hai món lớp giữa mẫu và không mặc sẵn.
+
+Tải ảnh lưu PNG nền trong suốt theo góc đang xem. Mannequin vẽ 2D, các mức phom là tỷ lệ minh họa, không phải số đo may mặc.
+
+## Cấu trúc
+
+| Tệp | Nội dung |
+| --- | --- |
+| index.html | Khung trang |
+| css/ui.css | Nền tảng và mọi điều khiển dùng chung |
+| css/look.css, css/wardrobe.css, css/colors.css | Bố cục khung mặc, tủ đồ, gợi ý màu |
+| icons.js | Bộ icon |
+| mannequin.js | Vẽ mannequin và trang phục trên Canvas |
+| suggestions.js | Luật màu và tab Gợi ý màu |
+| catalog.js, fabric-picker.js | Kho mẫu, bộ chọn họa tiết |
+| closet.js | Dữ liệu, tủ đồ, kho mẫu, form thêm món |
+| look.js | Ô đang mặc, phần chỉnh, bộ đã lưu |
+
+Thứ tự nạp: icons, mannequin, suggestions, dữ liệu trong index.html, catalog, fabric-picker, closet, look.
 
 Xem [hướng dẫn giao diện](STYLE-GUIDE.md), [hệ thống thiết kế](DESIGN.md) và [bảng mẫu](opendesigner/overview.html).
 
-## Chỉnh phom
+## Kiểm thử
 
-Chọn nhóm đang mặc, mở Chỉnh phom và điều chỉnh độ rộng, chiều dài theo năm mức. Về phom chuẩn đặt lại cả hai mức. Khi sơ vin, bỏ sơ vin để xem chiều dài áo. Với giày, chiều dài thay đổi phần mũi ở góc trước. Mỗi món nhớ phom gần nhất. Bộ đã lưu giữ thông số tại thời điểm lưu.
-
-Ngoài áo thun cổ tròn, cổ V, dài tay, polo và áo len, có sơ mi cổ bẻ, Oxford, cổ trụ và ngắn tay. Các kiểu quần gồm âu, chino, jeans, ống rộng và short. Giày gồm sneaker, loafer, sneaker cổ cao và boot. Áo khoác gồm denim, bomber, áo dài thân, Harrington, blouson, áo gió và blazer. Dùng Sửa để đổi kiểu trong cùng nhóm.
-
-mannequin.js vẽ các lớp trên Canvas 2D bằng tọa độ chung cho vai, cạp, gấu và cổ chân. Các mức là tỷ lệ minh họa, không phải số đo may mặc.
-
-## Kiểm tra giao diện
-
-Trên điện thoại cao từ 680 px, khung xem và thanh lưu bộ nằm ngoài vùng cuộn của tủ. Kiểm tra bằng Chrome ở chiều rộng 320, 360, 390, 768, 1024 và 1440 px. Khi đổi món, kiểm tra lần lượt áo thun, sơ mi, áo khoác mở và đóng, xắn tay, sơ vin và xắn gấu ở góc trước và sau. Kiểm tra cả thao tác chọn lại món, khóa món khi đổi bộ và chuyển tiêu điểm bằng Tab.
+Bộ kiểm thử Playwright nằm trong thư mục work/ cạnh outputs/, ngoài kho git. Chạy `node work/run-all.cjs` (cần Chrome).
 
 ## Lộ trình
 
-1. Kiểm tra trên điện thoại, bàn phím và trình duyệt khác nhau. Tách phần vẽ, lưu và gợi ý thành module có kiểm thử.
-2. Thêm lọc theo dịp, mùa, phong cách. Chuyển sang ID ổn định và IndexedDB để lưu ảnh. Kiểm tra bộ tham chiếu món đã xóa. Hỗ trợ sao lưu và khôi phục.
-3. Thêm phụ kiện và điều chỉnh từng lớp. Cho phép chọn ảnh tham khảo khi thêm đồ.
-4. Thêm màu tránh, lọc theo dịp và xử lý tủ thiếu món.
-5. Kiểm tra lưu qua lần tải lại, lỗi ảnh, tủ trống, màn hình 360px và thao tác bàn phím. Chạy kiểm thử tự động trên GitHub Actions trước khi phát hành bản tĩnh.
-6. Mở rộng lịch mặc, trạng thái đang giặt, gợi ý hành lý, thống kê món ít mặc và đồng bộ thiết bị.
+1. Kiểm tra trên điện thoại thật, Safari và Firefox.
+2. Lọc theo dịp, mùa, phong cách. ID ổn định và IndexedDB để lưu ảnh. Sao lưu, khôi phục.
+3. Phụ kiện, ảnh tham khảo khi thêm đồ, màu cần tránh.

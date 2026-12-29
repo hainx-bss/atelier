@@ -612,10 +612,15 @@
       "$type": "dimension",
       "max": {
         "$value": {
-          "value": 1280,
+          "value": 1440,
           "unit": "px"
         },
-        "$description": "The one content width (Primer full pages, S-L03-008)."
+        "$description": "The one content width (Primer full pages, S-L03-008).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
       }
     },
     "columns": {
@@ -703,23 +708,31 @@
       }
     },
     "detail": {
-      "$value": "{radius.0}",
+      "$value": "{radius.6}",
       "$description": "Checkboxes, tags, small badges."
     },
     "control": {
-      "$value": "{radius.0}",
+      "$value": "{radius.12}",
       "$description": "Buttons and ctas, inputs, selects, chips, toggles, tabs, carousel arrows: one corner for all of them (Roundness dial or Q-shape-01, DC-L04-02)."
     },
     "control-sm": {
-      "$value": "{radius.0}",
-      "$description": "Controls under 32px tall drop one step (Fluent, S-L04-007)."
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Controls under 32px tall drop one step (Fluent, S-L04-007).",
+      "$extensions": {
+        "opendesigner": {
+          "source": "person"
+        }
+      }
     },
     "container": {
-      "$value": "{radius.0}",
+      "$value": "{radius.16}",
       "$description": "Cards, panels, photos and media: one corner for all of them."
     },
     "overlay": {
-      "$value": "{radius.0}",
+      "$value": "{radius.16}",
       "$description": "Dialogs, sheets, popovers."
     },
     "person": {
@@ -728,14 +741,14 @@
     },
     "nested": {
       "$value": {
-        "value": 0,
+        "value": 2,
         "unit": "px"
       },
       "$description": "Inner radius for an element inset by space.inset.lg inside a container: max(outer - padding, smallest step) (DC-L04-05)."
     },
     "focus": {
       "$value": {
-        "value": 0,
+        "value": 14,
         "unit": "px"
       },
       "$description": "Focus ring radius = control radius + ring offset (Atlassian radius + 2px, S-L04-016)."

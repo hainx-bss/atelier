@@ -4,271 +4,94 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phối — Tủ đồ nam</title>
 <link rel="stylesheet" href="opendesigner/build/css/tokens.css">
-<link rel="stylesheet" href="app.css">
-<header>
-<strong>Phối.</strong><small>Tủ đồ nam</small>
-<button id="openSaved" onclick="saved.showModal()">Đã lưu</button>
-<button class="dark" onclick="save()">♡ Lưu bộ</button>
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/wardrobe.css">
+<link rel="stylesheet" href="css/colors.css">
+<header class="topbar">
+<strong class="brand">Phối.</strong><small>Tủ đồ nam</small>
+<button id="openSaved" class="btn" onclick="openSavedLooks()">Đã lưu</button>
+<button id="saveLook" class="btn btn--primary" onclick="save()">Lưu bộ</button>
 </header>
-<main>
-<figure>
-<div class="studio">
-<canvas width="520" height="1200" aria-label="Mannequin nam mặc bộ đồ đang chọn"></canvas>
+<main class="room">
+<!-- LOOK: always visible. Mannequin, the five worn slots, then the inspector of the chosen slot. -->
+<section id="look" class="look" aria-label="Bộ đang mặc">
+<figure class="stage">
+<canvas width="520" height="1200" role="img" aria-label="Mannequin nam mặc bộ đồ đang chọn"></canvas>
 <div class="views">
-<div class="angles" role="group" aria-label="Góc nhìn">
+<div class="segmented angles" role="group" aria-label="Góc nhìn">
 <button aria-pressed="true" onclick="changeView(false)">Chính diện</button>
 <button aria-pressed="false" onclick="changeView(true)">Mặt sau</button>
 </div>
-<button onclick="downloadLook()">Tải ảnh</button>
+<button id="shuffle" class="btn btn--quiet" onclick="next()">Đổi bộ</button>
+<button id="download" class="btn btn--quiet" onclick="downloadLook()">Tải ảnh</button>
 </div>
-</div>
-<figcaption id="caption" aria-live="polite"></figcaption>
-<section id="fitting" hidden>
-<span id="trying" aria-live="polite"></span>
-<button onclick="endTrial()">Bỏ thử</button>
-
-</section>
 </figure>
-<aside>
-<section><h1>Thử phối đồ</h1><button id="shuffle" onclick="next()">Đổi bộ ↻</button></section>
-<div id="worn" aria-label="Đang mặc"></div>
-<div id="styles" aria-label="Cách mặc"></div>
-<details id="fitPanel">
-<summary id="fitTitle">Chỉnh phom</summary>
-<div id="fitControls"></div>
-</details>
-<div id="options">
-<section class="wardrobeNav">
-<div class="angles">
-<button id="personal" onclick="switchMode(false)">Tủ của tôi</button>
-<button id="samples" onclick="switchMode(true)">Kho mẫu</button>
+<div id="outfit" class="outfit">
+<div id="worn" class="slots"></div>
+<div id="fitting" class="fitting" hidden>
+<b id="trying" aria-live="polite"></b>
+<button class="btn btn--quiet" data-key="trial-none" onclick="endTrial()">Bỏ thử tất cả</button>
 </div>
-<button id="manual">＋ Thêm đồ</button>
+<div id="inspector" class="inspector">
+<h2 id="slotTitle" class="inspector__title"></h2>
+<p id="slotHint" class="inspector__hint" hidden>Chọn một áo khoác trong Tủ của tôi hoặc Kho mẫu.</p>
+<div id="slotActions" class="inspector__actions"></div>
+<div id="fabricTools"><label for="fabric">Họa tiết</label><select id="fabric"></select></div>
+<div id="styles" class="inspector__styles" role="group" aria-label="Cách mặc"></div>
+<details id="fitPanel"><summary id="fitTitle">Chỉnh phom</summary><div id="fitControls"></div></details>
+</div>
+</div>
 </section>
+<!-- BROWSE: one panel at a time. -->
+<section class="browse" aria-label="Chọn đồ">
+<nav class="tabs segmented" aria-label="Khu vực">
+<button id="personal" onclick="showPanel('closet')">Tủ của tôi</button>
+<button id="samples" onclick="showPanel('catalog')">Kho mẫu</button>
+<button id="colorIdeas" onclick="showPanel('colors')">Gợi ý màu</button>
+</nav>
+<div id="wardrobePanel">
+<div class="toolbar">
+<div id="groupTabs" class="chips" role="group" aria-label="Loại đồ"></div>
+<button id="manual" class="btn">Tự thêm món</button>
+</div>
 <div class="filters">
-<input type="search" id="searchBox" aria-label="Tìm món đồ" placeholder="Tìm tên, kiểu, màu…">
-<select id="categoryBox" aria-label="Lọc loại đồ"></select>
-<select id="cutFilter" aria-label="Kiểu dáng"></select>
-<select id="colorFilter" aria-label="Màu sắc"></select>
+<input type="search" id="searchBox" class="field" aria-label="Tìm món đồ" placeholder="Tìm tên, kiểu, màu…">
+<select id="cutFilter" class="select" aria-label="Kiểu dáng"></select>
+<select id="colorFilter" class="select" aria-label="Màu sắc"></select>
+<label id="favoriteLabel" class="check"><input type="checkbox" id="onlyFav"> Yêu thích</label>
 </div>
-<section class="filterStatus">
-<label id="favoriteLabel"><input type="checkbox" id="onlyFav"> Yêu thích</label>
+<div class="filterStatus">
 <span id="resultCount" aria-live="polite"></span>
-<button id="clearFilters" onclick="setGroup('all')">Xóa bộ lọc</button>
-</section>
+<button id="clearFilters" class="btn btn--quiet" onclick="setGroup('all')">Xóa bộ lọc</button>
+</div>
 <div id="rack"></div>
 </div>
-<details><summary>Gợi ý phối màu</summary>
-<label>Màu yêu thích <input type="color" id="favorite" value="#456480" onchange="persist();suggest()"></label>
-<div id="suggestions"></div>
-</details>
-</aside>
+<div id="colorsPanel" hidden></div>
+</section>
 </main>
-<dialog id="editor"><form id="entry">
-<h2>Thêm vào tủ đồ</h2>
-<input required maxlength="40" placeholder="Tên món đồ" aria-label="Tên món đồ" id="itemName" pattern=".*\S.*">
-<select id="kind"></select>
-<label>Màu <input type="color" id="shade"></label>
-<button class="dark">Thêm</button><button type="button" onclick="editor.close()">Hủy</button>
-</form></dialog>
-<dialog id="saved"><h2>Bộ đã lưu</h2><div id="archive"></div><button onclick="saved.close()">Đóng</button></dialog>
+<dialog id="inspectorSheet" class="sheet" aria-labelledby="slotTitle">
+<button type="button" class="btn btn--quiet btn--icon inspector__close" aria-label="Đóng" onclick="inspectorSheet.close()"></button>
+<div id="inspectorBody"></div>
+</dialog>
+<dialog id="editor" class="sheet"><form id="entry"></form></dialog>
+<dialog id="saved" class="sheet"><h2>Bộ đã lưu</h2><p id="savedStatus" role="status"></p><div id="archive" class="saved__gallery"></div><button class="btn saved__close" onclick="saved.close()">Đóng</button></dialog>
+<div id="notice" class="notice" role="status"></div>
+<script src="icons.js"></script>
 <script src="mannequin.js"></script>
 <script src="suggestions.js"></script>
 <script>
-const groups=['Áo','Quần','Giày','Áo khoác']
-const names=[['Áo thun kem','Sơ mi rêu','Áo thun đen'],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu','Sneaker đen'],['Không mặc','Denim xanh','Bomber nâu']]
-const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['#ffffff','#754329','#222222'],['transparent','#456480','#805438']]
+// Group indices are stored in saved data, so they never change. groupOrder is the order on screen.
+const groups=['Áo','Quần','Giày','Áo khoác','Lớp giữa']
+const groupOrder=[0,4,1,2,3]
+const groupIcons=['shirt','trousers','shoe','jacket','knit']
+// An optional group starts with 'Không mặc' at index 0 and can be taken off.
+const optional=g=>g===3||g===4
+const names=[['Áo thun kem','Sơ mi rêu','Áo thun đen'],['Quần âu navy','Chino be','Jeans đen'],['Sneaker trắng','Loafer nâu','Sneaker đen'],['Không mặc','Denim xanh','Bomber nâu'],['Không mặc','Áo len cổ tròn navy','Cardigan xám']]
+const colors=[['#fffaf0','#65704b','#242529'],['#25354e','#c1a47c','#26282b'],['#ffffff','#754329','#222222'],['transparent','#456480','#805438'],['transparent','#25354e','#858889']]
 </script>
 <script src="catalog.js"></script>
+<script src="fabric-picker.js"></script>
 <script src="closet.js"></script>
-<script>
-function choose(group,index){
- if(selected[group]===index)return
- selected[group]=index
- settings[group]=itemFit(group,index)
- draw()
-}
-function control(group,key,label){
- const box=document.createElement('input')
- box.type='checkbox'
- box.checked=!!settings[group]?.[key]
- box.onchange=()=>{
- settings[group]??={}
- settings[group][key]=box.checked
- paintLook()
- if(key==='tuck')renderFit()
- persist()
- }
- const line=document.createElement('label')
- line.append(box,label)
- styles.append(line)
-}
-function save(){
- if(trial)return
- const current=structuredClone({selected,settings})
- if(!archiveData.some(o=>JSON.stringify(o)===JSON.stringify(current)))archiveData.push(current)
- persist()
- renderArchive()
- saved.showModal()
-}
-function renderArchive(){
- archive.replaceChildren()
- openSaved.textContent='Đã lưu ('+archiveData.length+')'
- if(!archiveData.length)archive.textContent='Bạn chưa lưu bộ đồ nào.'
- archiveData.forEach((outfit,i)=>{
- const row=document.createElement('p')
- const open=document.createElement('button')
- open.textContent=outfit.selected.map((v,g)=>names[g][v]).filter((_,g)=>g!==3||outfit.selected[g]).join(' · ')
- const palette=document.createElement('span')
- palette.className='palette'
- outfit.selected.forEach((v,g)=>{
-  if(g!==3||v)palette.append(swatch(colors[g][v]))
- })
- open.prepend(palette)
- open.onclick=()=>{
- selected=outfit.selected.slice()
- settings=structuredClone(outfit.settings)
- saved.close()
- draw()
-
- }
- const remove=document.createElement('button')
- remove.textContent='Xóa'
- remove.onclick=()=>{
- archiveData.splice(i,1)
- persist()
- renderArchive()
- }
- row.append(open,remove)
- archive.append(row)
- })
-}
-function apply(outfit){
- settings=Object.fromEntries(outfit.map((v,g)=>[g,v===selected[g]?settings[g]||{}:itemFit(g,v)]))
- selected=outfit.slice()
- draw()
-}
-const canvas=document.querySelector('canvas')
-const model=createMannequin(canvas)
-function changeView(back){
- model.showBack(back)
- document.querySelectorAll('.angles button').forEach((button,i)=>{
-  button.setAttribute('aria-pressed',String(i===Number(back)))
- })
-}
-function downloadLook(){
- const link=document.createElement('a')
- link.download='phoi-do.png'
- link.href=model.canvas.toDataURL()
- link.click()
-}
-function paintLook(){
- const styles=selected.map((v,g)=>itemMeta[g][v].cut)
- if(!trial){
-  model.paint(selected,colors,settings,styles)
-  return
- }
- const {group,cut,color}=trial
- const palette=colors.slice()
- palette[group]=[color,color]
- const outfit=selected.slice()
- outfit[group]=1
- styles[group]=cut
- model.paint(outfit,palette,{...settings,[group]:{}},styles)
-}
-function renderFit(){
- const group=Number(filterGroup)
- const item=selected[group]
- fitPanel.hidden=filterGroup==='all'||(group===3&&!item)
- if(fitPanel.hidden)return
- const meta=itemMeta[group][item]
- fitTitle.textContent='Chỉnh phom · '+names[group][item]+' · '+cuts[group][meta.cut]
- fitControls.replaceChildren()
- const fit=settings[group]??={}
- const labels=[['width','Độ rộng',['Ôm sát','Gọn','Chuẩn','Rộng','Rất rộng']],['length','Chiều dài',['Rất ngắn','Ngắn','Chuẩn','Dài','Rất dài']]]
- if(group===2)labels[0][2][0]='Hẹp'
- if(group===0&&settings[0]?.tuck){
-  const note=document.createElement('p')
-  note.textContent='Bỏ sơ vin để xem chiều dài áo.'
-  fitControls.append(note)
- }
- for(const [key,text,levels] of labels){
-  const line=document.createElement('label')
-  const slider=document.createElement('input')
-  slider.type='range'
-  slider.min=-2
-  slider.max=2
-  slider.step=1
-  slider.value=fit[key]??0
-  slider.disabled=group===0&&key==='length'&&!!fit.tuck
-  slider.setAttribute('aria-label',text)
-  const output=document.createElement('output')
-  function update(){
-   output.textContent=levels[Number(slider.value)+2]
-   slider.setAttribute('aria-valuetext',output.textContent)
-  }
-  update()
-  slider.oninput=()=>{
-   fit[key]=Number(slider.value)
-   meta.fit={...meta.fit,[key]:fit[key]}
-   update()
-   paintLook()
-   persist()
-  }
-  line.append(text,slider,output)
-  fitControls.append(line)
- }
- const reset=document.createElement('button')
- reset.textContent='Về phom chuẩn'
- reset.onclick=()=>{
-  delete fit.width
-  delete fit.length
-  delete meta.fit
-  renderFit()
-  paintLook()
-  persist()
- }
- fitControls.append(reset)
-}
-const slots=groups.map((group,g)=>{
- const slot=document.createElement('button')
- slot.append(swatch('transparent'),group)
- slot.onclick=()=>setGroup(String(g))
- worn.append(slot)
- return slot
-})
-function draw(){
- trial=null
- fitting.hidden=true
- document.querySelector('header .dark').disabled=false
- paintLook()
- const shirt=isShirt(selected[0])
- styles.replaceChildren()
- control(0,'tuck','Sơ vin')
- if(shirt&&!selected[3])control(0,'roll','Xắn tay')
- if(itemMeta[1][selected[1]].cut!==4)control(1,'cuff','Xắn gấu')
- if(selected[3])control(3,'close','Đóng áo khoác')
- persist()
- caption.replaceChildren()
- selected.forEach((v,g)=>{
-  if(g===3&&!v)return
-  const item=document.createElement('span')
-  item.append(swatch(colors[g][v]),names[g][v])
-  caption.append(item)
- })
- slots.forEach((slot,g)=>{
-  slot.firstChild.style.background=colors[g][selected[g]]
-  slot.title=names[g][selected[g]]
-  slot.setAttribute('aria-label',groups[g]+' · '+slot.title)
-  slot.setAttribute('aria-pressed',String(filterGroup===String(g)))
- })
- renderCloset()
- suggest()
-}
-function next(){
- apply(selected.map((v,g)=>suggestionLocks[g]?v:(v+1)%names[g].length))
-}
-renderArchive()
-draw()
-</script>
+<script src="look.js"></script>
 </html>

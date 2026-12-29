@@ -1,0 +1,379 @@
+/* Wardrobe: finding clothes (filters, catalog, closet), the add/edit sheet and the fabric picker.
+   Places and composes the classes of ui.css. Garment colours and pictures are set by script. */
+
+/* Garment pictures, also used by the outfit slots. */
+.product {
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--ds-space-96));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  color: var(--ds-color-text-secondary);
+}
+.illustration { background-position: center; background-size: contain; background-repeat: no-repeat }
+/* The starter items are photos: one sheet of 3 × 3 tiles. */
+.photo { background-image: url(../items.jpg); background-size: 300% 300%; border-radius: var(--ds-radius-8) }
+.photo[data-photo="0"] { background-position: 0 0 }
+.photo[data-photo="1"] { background-position: 50% 0 }
+.photo[data-photo="2"] { background-position: 100% 0 }
+.photo[data-photo="3"] { background-position: 0 50% }
+.photo[data-photo="4"] { background-position: 50% 50% }
+.photo[data-photo="5"] { background-position: 100% 50% }
+.photo[data-photo="6"] { background-position: 0 100% }
+.photo[data-photo="7"] { background-position: 50% 100% }
+
+/* Group chips and filters. The chips stay on one row and scroll sideways when narrow. */
+#wardrobePanel { min-width: 0 }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-8);
+  margin-block: var(--ds-space-8);
+}
+#groupTabs {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Room for the focus ring inside the scrolling row. */
+  padding: var(--ds-space-4);
+}
+#groupTabs .chip { flex-shrink: 0; padding-inline: var(--ds-space-12) }
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: var(--ds-space-8);
+}
+.filters > * { min-width: 0; width: 100% }
+#searchBox { grid-column: 1 / -1 }
+.filterStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  min-height: var(--ds-size-target-touch);
+  margin-block: var(--ds-space-8);
+  color: var(--ds-color-text-secondary);
+  font: var(--ds-text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+#resultCount { margin-inline-end: auto }
+/* Phones: six equal groups on two rows, so none is off screen or cut short. */
+@media (max-width: 760px) {
+  #groupTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-4) }
+  #groupTabs .chip {
+    justify-content: center;
+    gap: var(--ds-space-4);
+    padding-inline: var(--ds-space-4);
+    border-radius: var(--ds-radius-12);
+    font: var(--ds-text-body-sm);
+  }
+  #groupTabs .chip[aria-pressed="true"] { font-weight: var(--ds-font-weight-heading) }
+}
+#rack { min-width: 0; padding-bottom: var(--ds-space-64) }
+#rack .empty p { max-width: 36ch }
+
+/* Ready layerings, above the mid layer catalog: one row that scrolls sideways. */
+.recipes { min-width: 0; margin-bottom: var(--ds-space-16) }
+.recipes__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(calc(var(--ds-space-96) + var(--ds-space-8)), 1fr);
+  gap: var(--ds-space-8);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  /* Room for the focus ring inside the scrolling row. */
+  padding: var(--ds-space-4);
+}
+.recipe {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--ds-space-6);
+  min-width: 0;
+  padding: var(--ds-space-6);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-radius-12);
+  background: var(--ds-color-surface-raised);
+  text-align: center;
+  cursor: pointer;
+}
+.recipe:hover { border-color: var(--ds-color-border-strong) }
+.recipe:active { background: var(--ds-color-bg-neutral-subtle-pressed) }
+.recipe[aria-pressed="true"] { border-color: var(--ds-color-border-focus); background: var(--ds-color-bg-accent-subtle) }
+.recipe__figure {
+  width: 100%;
+  height: calc(var(--ds-space-80) * 2);
+  padding-block: var(--ds-space-4);
+  border-radius: var(--ds-radius-8);
+  background: var(--ds-color-surface-sunken);
+  object-fit: contain;
+}
+.recipe__name { font: var(--ds-text-body-sm) }
+
+/* Catalog */
+.samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--ds-space-8);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  min-width: 0;
+  padding: var(--ds-space-8);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-radius-16);
+  background: var(--ds-color-surface-raised);
+}
+.card.trying { border-color: var(--ds-color-border-focus); background: var(--ds-color-bg-accent-subtle) }
+.tryLook {
+  display: block;
+  width: 100%;
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-8);
+  background: var(--ds-color-surface-sunken);
+  transition: background-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.tryLook:hover { background: var(--ds-color-bg-neutral-subtle) }
+.tryLook:active { background: var(--ds-color-bg-neutral-subtle-pressed) }
+.tryLook .product { width: min(100%, 9rem) }
+.card__name { margin-top: var(--ds-space-4) }
+.card__shade { color: var(--ds-color-text-secondary); font: var(--ds-text-body-sm) }
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--ds-size-target-touch), 1fr));
+  justify-items: center;
+}
+.choices button {
+  display: grid;
+  place-items: center;
+  width: var(--ds-size-target-touch);
+  height: var(--ds-size-target-touch);
+  border-radius: var(--ds-radius-full);
+}
+.choices button:hover { background: var(--ds-color-bg-neutral-subtle) }
+.choices button:active { background: var(--ds-color-bg-neutral-subtle-pressed) }
+.choices .swatch { width: var(--ds-space-24); height: var(--ds-space-24) }
+.choices [aria-pressed="true"] .swatch {
+  outline: var(--ds-border-width-2) solid var(--ds-color-border-focus);
+  outline-offset: var(--ds-space-4);
+}
+.choices__more { color: var(--ds-color-text-secondary); font: var(--ds-text-label-lg) }
+.choices__more[aria-expanded="true"] .icon { rotate: 180deg }
+.card__add { width: 100%; margin-top: auto; padding-inline: var(--ds-space-8) }
+.card__add--owned { color: var(--ds-color-text-accent) }
+
+/* My wardrobe */
+.grid__title { margin-block: var(--ds-space-16) var(--ds-space-8) }
+.grid__title:first-child { margin-top: 0 }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--ds-space-8);
+}
+.item {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border: var(--ds-border-width-1) solid var(--ds-color-border-subtle);
+  border-radius: var(--ds-radius-16);
+  background: var(--ds-color-surface-raised);
+  transition: border-color var(--ds-motion-duration-short) var(--ds-motion-easing-hover);
+}
+.item:hover { border-color: var(--ds-color-border-strong) }
+.item--worn, .item--worn:hover { border-color: var(--ds-color-border-focus); background: var(--ds-color-bg-accent-subtle) }
+.item__pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-6);
+  width: 100%;
+  min-width: 0;
+  /* The top strip belongs to the heart and the menu. */
+  padding: var(--ds-space-48) var(--ds-space-8) var(--ds-space-8);
+  border-radius: var(--ds-radius-16);
+  text-align: center;
+}
+.item__pick:active .product { transform: scale(.97) }
+.productName { font: var(--ds-text-body-sm); overflow-wrap: anywhere }
+.productName .swatch { width: var(--ds-space-12); height: var(--ds-space-12); margin-inline-end: var(--ds-space-6) }
+.item__worn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  margin-top: auto;
+  color: var(--ds-color-text-accent);
+  font: var(--ds-text-label-lg);
+}
+.item__fav, .item__more { position: absolute; top: var(--ds-space-2) }
+.item__fav { left: var(--ds-space-2) }
+.item__more { right: var(--ds-space-2) }
+
+/* Add / edit sheet */
+#entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-16) }
+.editor__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-8) }
+#editor .editor__title { margin: 0 }
+.editor__summary {
+  display: grid;
+  grid-template-columns: var(--ds-space-96) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-12);
+}
+.editor__image { border-radius: var(--ds-radius-12); background-color: var(--ds-color-surface-sunken); background-size: 92% }
+.editor__name { display: grid; gap: var(--ds-space-4) }
+.editor__name .field { width: 100% }
+.editor__error { color: var(--ds-color-text-danger); font: var(--ds-text-body-sm) }
+.editor__error:empty { display: none }
+.editor__set { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-8); margin: 0 }
+.editor__legend { padding: 0; margin-bottom: var(--ds-space-8); font: var(--ds-text-title-sm) }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: var(--ds-space-8) }
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-6) var(--ds-space-4);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-12);
+  font: var(--ds-text-body-sm);
+  text-align: center;
+  cursor: pointer;
+}
+.tile .product { width: var(--ds-space-64) }
+.tile:hover { background: var(--ds-color-bg-neutral-subtle) }
+.tile:has(input:checked) {
+  border-color: var(--ds-color-border-focus);
+  background: var(--ds-color-bg-accent-subtle);
+  color: var(--ds-color-text-accent);
+  font-weight: var(--ds-font-weight-heading);
+}
+.tile:has(input:focus-visible), .palette__custom:has(input:focus-visible) {
+  outline: var(--ds-border-width-2) solid var(--ds-color-border-focus);
+  outline-offset: var(--ds-border-width-2);
+}
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: var(--ds-space-4) }
+.palette__color, .palette__custom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-4);
+  min-width: 0;
+  padding: var(--ds-space-6) var(--ds-space-2);
+  border: var(--ds-border-width-1) solid transparent;
+  border-radius: var(--ds-radius-12);
+  font: var(--ds-text-body-sm);
+  text-align: center;
+  cursor: pointer;
+}
+.palette__color:hover, .palette__custom:hover { background: var(--ds-color-bg-neutral-subtle) }
+.palette__color[aria-pressed="true"], .palette__custom--chosen {
+  border-color: var(--ds-color-border-focus);
+  background: var(--ds-color-bg-accent-subtle);
+  color: var(--ds-color-text-accent);
+  font-weight: var(--ds-font-weight-heading);
+}
+.palette__color .swatch { width: var(--ds-space-32); height: var(--ds-space-32) }
+.palette__custom input[type="color"] { width: var(--ds-space-32); height: var(--ds-space-32); padding: var(--ds-space-2) }
+/* Stays in reach while the form scrolls; the negative offset covers the sheet's padding. */
+.editor__actions {
+  position: sticky;
+  bottom: calc(var(--ds-space-24) * -1);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-space-8);
+  margin-block-end: calc(var(--ds-space-24) * -1);
+  padding-block: var(--ds-space-12) var(--ds-space-24);
+  border-top: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  background: var(--ds-color-surface-overlay);
+}
+@media (max-width: 760px) {
+  .editor__actions {
+    bottom: calc(var(--ds-space-16) * -1);
+    margin-block-end: calc(var(--ds-space-16) * -1);
+    padding-block: var(--ds-space-8) var(--ds-space-16);
+  }
+  .editor__actions .btn--primary { flex: 1 }
+}
+
+/* Fabric picker: a row of woven swatches standing in for a select. */
+select.fabricNative {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: var(--ds-space-2);
+  block-size: var(--ds-space-2);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+#fabricTools { position: relative; min-width: 0 }
+#fabricTools label { display: block; font: var(--ds-text-title-sm) }
+.fabricPicker {
+  position: relative;
+  display: flex;
+  gap: var(--ds-space-6);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--ds-space-4);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scroll-padding-inline: var(--ds-space-4);
+}
+.fabricPicker button {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  align-content: center;
+  gap: var(--ds-space-4);
+  min-width: var(--ds-space-64);
+  min-height: var(--ds-size-target-touch);
+  padding: var(--ds-space-6);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-default);
+  border-radius: var(--ds-radius-12);
+  background: var(--ds-color-surface-raised);
+  color: var(--ds-color-text-primary);
+  font: var(--ds-text-body-sm);
+  white-space: nowrap;
+}
+.fabricPicker button:hover { border-color: var(--ds-color-border-strong) }
+.fabricPicker button:active { background: var(--ds-color-bg-neutral-subtle-pressed) }
+.fabricPicker button[aria-pressed="true"] {
+  border-color: var(--ds-color-border-focus);
+  background: var(--ds-color-bg-accent-subtle);
+  color: var(--ds-color-text-accent);
+  font-weight: var(--ds-font-weight-heading);
+}
+select.fabricNative:focus-visible + .fabricPicker button[aria-pressed="true"] {
+  outline: var(--ds-border-width-2) solid var(--ds-color-border-focus);
+  outline-offset: calc(var(--ds-border-width-2) * -1);
+}
+.fabricPicker span { width: var(--ds-space-48); height: var(--ds-space-32); border-radius: var(--ds-radius-6) }
+#entry .fabricPicker { flex-wrap: wrap; padding-inline: 0 }
+@media (min-width: 761px) {
+  .fabricPicker { flex-wrap: wrap }
+}
+@media (prefers-reduced-motion: reduce) {
+  .item__pick:active .product { transform: none }
+}
+#entry .chips { flex-wrap: nowrap; gap: var(--ds-space-6); overflow-x: auto; padding: var(--ds-space-4) }
+#entry .chip { flex: 1 0 auto; gap: var(--ds-space-4); padding-inline: var(--ds-space-8) }
+#wardrobePanel > #fabricTools { margin-bottom: var(--ds-space-8) }
+@media (min-width: 761px) { .samples { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (min-width: 1100px) { .samples { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+/* Too narrow for two dropdowns and the checkbox on one row. */
+@media (max-width: 22.5em) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+/* Wider screens have the height to wrap the groups instead of hiding one. */
+@media (min-width: 761px) { #groupTabs { flex-wrap: wrap; overflow: visible } }
+@media (max-width: 22.5em) {
+  #entry .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+/* The catalog has no favourites box: the two dropdowns share the whole row. */
+.filters:has(> #favoriteLabel[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
