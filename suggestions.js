@@ -178,13 +178,42 @@ for(const [value,label] of harmonies){
  }
  harmonyBar.append(chip)
 }
-const slotSection=section('slotIdeasTitle','Màu hợp với bộ này')
+// Two views, so each stays short: whole outfits, or one piece at a time.
+let ideaView='outfits',aroundPiece=true,outfitCount=12
+const viewBar=make('div','chips ideas__views')
+viewBar.setAttribute('role','group')
+viewBar.setAttribute('aria-label','Loại đề xuất')
+for(const [value,label] of [['outfits','Bộ đồ từ tủ'],['pieces','Từng món']]){
+ const chip=make('button','chip',label)
+ chip.type='button'
+ chip.dataset.view=value
+ chip.dataset.key='view-'+value
+ chip.onclick=()=>{ideaView=value;renderColors()}
+ viewBar.append(chip)
+}
+const ownedSection=section('ownedIdeasTitle','Món trong tủ hợp với bộ này')
+const ownedHint=make('p','ideas__hint')
+const ownedList=make('ul','ownedIdeas')
+ownedSection.append(ownedHint,ownedList)
+const slotSection=section('slotIdeasTitle','Màu nên thêm vào tủ')
 const ideaHint=make('p','ideas__hint')
 const ideaList=make('ul','colorIdeas')
 slotSection.append(ideaHint,ideaList)
-const outfitSection=section('outfitIdeasTitle','Bộ gợi ý từ tủ của bạn')
+const outfitSection=section('outfitIdeasTitle','Phối từ tủ của bạn')
 const outfitList=make('ul','outfitIdeas')
-outfitSection.append(outfitList)
+const outfitHint=make('p','ideas__hint')
+const aroundLabel=make('label','toggle-chip ideas__around')
+const aroundBox=make('input')
+aroundBox.type='checkbox'
+aroundBox.dataset.key='ideas-around'
+aroundBox.onchange=()=>{aroundPiece=aroundBox.checked;renderColors()}
+const aroundText=make('span')
+aroundLabel.append(aroundBox,aroundText)
+const moreOutfits=make('button','btn ideas__more','Xem thêm bộ')
+moreOutfits.type='button'
+moreOutfits.dataset.key='ideas-more-outfits'
+moreOutfits.onclick=()=>{outfitCount+=12;renderColors()}
+outfitSection.append(outfitHint,aroundLabel,outfitList,moreOutfits)
 
 const favoriteSection=section('favoriteTitle','Màu bạn thích')
 const favoriteRow=make('div','favoriteColors')
@@ -213,7 +242,7 @@ customLabel.append(favorite,'Màu khác')
 favoriteRow.append(customLabel)
 favoriteSection.append(make('p','ideas__hint','Màu gần với màu này được xếp lên trước.'),favoriteRow)
 favorite.oninput=favoriteChanged
-colorPanel.append(harmonyBar,slotSection,outfitSection,favoriteSection)
+colorPanel.append(viewBar,harmonyBar,ownedSection,slotSection,favoriteSection,outfitSection)
 
 function syncFavorite(){
  for(const button of favoriteRow.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===favorite.value))
@@ -265,15 +294,15 @@ function slotIdeas(g){
  found.sort((a,b)=>b.rank-a.rank||Number(b.owned)-Number(a.owned))
  // Keep the list varied: no near-identical shades, no one reason or family taking over.
  const ideas=[],families={},said={},kinds={true:0,false:0}
- for(const idea of found){
+ for(const share of [1,2])for(const idea of found){
+  if(ideas.length===12)break
   const name=family(idea.hex)
-  if((families[name]||0)>=1||ideas.some(x=>colorDistance(x.hex,idea.hex)<.08))continue
-  if(harmony==='all'&&(kinds[idea.neutral]>=5||said[idea.reason]>=2))continue
+  if((families[name]||0)>=share||ideas.some(x=>colorDistance(x.hex,idea.hex)<.06))continue
+  if(harmony==='all'&&(kinds[idea.neutral]>=7||said[idea.reason]>=3))continue
   said[idea.reason]=(said[idea.reason]||0)+1
   families[name]=(families[name]||0)+1
   kinds[idea.neutral]++
   ideas.push(idea)
-  if(ideas.length===8)break
  }
  return {style,ideas}
 }
@@ -293,6 +322,41 @@ function tryColor(g,style,idea){
   draw()
  }
  announce('Đang thử '+style.name.toLowerCase()+' '+idea.label.toLowerCase()+'.')
+}
+
+// Owned pieces for one slot, best match with the rest of the outfit first.
+function ownedIdeas(g){
+ const others=groupOrder.filter(o=>o!==g).map(wornPiece).filter(Boolean)
+ const top=others.find(p=>p.g===0),mid=others.find(p=>p.g===4)
+ return colors[g].flatMap((hex,index)=>{
+  if(hex==='transparent')return []
+  const meta=itemMeta[g][index]
+  const piece=describe(hex,meta.pattern||'plain',meta.cut,g)
+  const result=judge([...others,piece])
+  if(result.veto||(harmony!=='all'&&!result.tags[harmony]))return []
+  if((g===4&&clashes(top,piece))||(g===0&&clashes(piece,mid)))return []
+  return [{index,reason:candidateReason(piece,others),rank:result.rank+(meta.favorite?.08:0)+favoriteBonus(hex)}]
+ }).sort((a,b)=>b.rank-a.rank)
+}
+function renderOwnedIdeas(g){
+ const locked=suggestionLocks[g]
+ const ideas=locked?[]:ownedIdeas(g)
+ ownedHint.textContent=locked?'Đang khóa '+nouns[g]+'. Mở khóa ở ô '+groups[g]+' để đổi món.'
+  :ideas.length?sentence(nouns[g])+' trong tủ, hợp nhất đứng trước. Chọn ô khác để xem món khác.'
+  :'Tủ chưa có '+nouns[g]+' hợp với bộ này'+(harmony==='all'?'.':' theo cách phối đã chọn.')
+ ownedList.replaceChildren(...ideas.map(({index,reason})=>{
+  const row=make('li')
+  const button=make('button','ownedIdea')
+  button.type='button'
+  button.dataset.key='owned-'+g+'-'+index
+  button.setAttribute('aria-pressed',String(!trials[g]&&selected[g]===index))
+  button.setAttribute('aria-label',names[g][index]+'. '+reason)
+  button.title=names[g][index]+'. '+reason
+  button.append(thumbnail(g,index),make('span','ownedIdea__name',names[g][index]))
+  button.onclick=()=>choose(g,index)
+  row.append(button)
+  return row
+ }))
 }
 
 function renderSlotIdeas(g){
@@ -332,9 +396,12 @@ function renderSlotIdeas(g){
 }
 
 // --- Whole outfits from owned pieces ---
+// The chosen piece is the heart of the ideas, also when it is only being tried on.
+const canHold=g=>!!wornPiece(g)
+const held=g=>suggestionLocks[g]||(aroundPiece&&g===selectedSlot&&canHold(g))
 // A big wardrobe stays quick: at most 10 choices a slot and 20 000 combinations in all.
 function choiceLimits(){
- const limits=colors.map((list,g)=>suggestionLocks[g]?1:Math.min(list.length,10))
+ const limits=colors.map((list,g)=>held(g)?1:Math.min(list.length,10))
  while(limits.reduce((a,b)=>a*b,1)>20000){
   // Trim the longest list; on a tie shoes, coat and mid layer go before trousers and top.
   const longest=[2,3,4,1,0].reduce((best,g)=>limits[g]>limits[best]?g:best,2)
@@ -343,7 +410,7 @@ function choiceLimits(){
  return limits
 }
 function slotChoices(g,limit){
- if(suggestionLocks[g]){
+ if(held(g)){
   const piece=wornPiece(g)
   return [{index:selected[g],piece,locked:true}]
  }
@@ -375,14 +442,15 @@ function outfitIdeas(){
   results.push({outfit,rank,result})
  }
  results.sort((a,b)=>b.rank-a.rank)
+ results.length=Math.min(results.length,5000)
  const chosen=[]
  const used=choices.map(()=>({}))
- while(chosen.length<6&&results.length){
+ while(chosen.length<outfitCount&&results.length){
   let best=-1,bestRank=-Infinity
   for(let i=0;i<results.length;i++){
    const {outfit,rank}=results[i]
    let penalty=0
-   outfit.forEach((v,g)=>{if(!suggestionLocks[g])penalty+=(used[g][v]||0)*(g<2?.3:.08)})
+   outfit.forEach((v,g)=>{if(!held(g))penalty+=(used[g][v]||0)*(g<2?.3:.08)})
    // Two ideas must differ in top or trousers while the wardrobe allows it.
    if(chosen.some(x=>x.outfit[0]===outfit[0]&&x.outfit[1]===outfit[1]))penalty+=1
    if(rank-penalty>bestRank){bestRank=rank-penalty;best=i}
@@ -391,7 +459,7 @@ function outfitIdeas(){
   next.outfit.forEach((v,g)=>{used[g][v]=(used[g][v]||0)+1})
   chosen.push(next)
  }
- return chosen
+ return {ideas:chosen,more:results.length>0}
 }
 
 // The look an idea would give: locked try-ons stay, changed pieces take their own saved fit.
@@ -399,7 +467,7 @@ function ideaLook(outfit){
  return {
   selected:outfit.slice(),
   settings:Object.fromEntries(outfit.map((v,g)=>[g,v===selected[g]?{...settings[g]}:itemFit(g,v)])),
-  trials:Object.fromEntries(Object.entries(trials).filter(([g])=>suggestionLocks[g]))
+  trials:Object.fromEntries(Object.entries(trials).filter(([g])=>held(Number(g))))
  }
 }
 function ideaNames(look){
@@ -419,10 +487,19 @@ function saveIdea(outfit){
  announce(known?'Bộ này đã lưu trước đó.':'Đã lưu bộ.',{label:'Xem',action:()=>saved.showModal()})
 }
 function renderOutfitIdeas(){
- const ideas=outfitIdeas()
+ const group=typeof selectedSlot==='number'?selectedSlot:0
+ aroundBox.disabled=!canHold(group)
+ aroundBox.checked=aroundPiece&&!aroundBox.disabled
+ aroundText.textContent=aroundBox.disabled?'Giữ món đang chọn':'Giữ '+wornItem(group).name
+ const {ideas,more}=outfitIdeas()
  const rows=[]
- const onBody=Object.keys(trials).some(g=>!suggestionLocks[g])?'':selected.join()
+ outfitHint.textContent=aroundBox.disabled?'Chọn một món đang mặc để phối quanh món đó.'
+  :aroundBox.checked?ideas.length+' bộ quanh '+wornItem(group).name+', ghép từ đồ trong tủ.'
+  :ideas.length+' bộ từ đồ trong tủ, không giữ món nào.'
+ moreOutfits.hidden=!more||outfitCount>=60
+ const onBody=Object.keys(trials).some(g=>!held(Number(g)))?'':selected.join()
  if(!ideas.some(idea=>idea.outfit.join()!==onBody)){
+  outfitHint.textContent='Chỉ dùng đồ bạn đã có.'
   const row=make('li','empty')
   const locked=suggestionLocks.some(Boolean)
   row.append(make('p','',harmony!=='all'?'Tủ chưa có bộ nào đúng cách phối đã chọn. Chọn Tất cả hoặc thêm món.':locked?'Không còn bộ khác với các món đang khóa. Mở khóa bớt hoặc thêm món.':'Tủ chưa đủ món để ghép bộ khác.'))
@@ -449,9 +526,16 @@ function renderOutfitIdeas(){
   figure.src=lookImage(look,240)
   wear.setAttribute('aria-pressed',String(outfit.join()===onBody))
   wear.title=items.join(' · ')+'. '+why
-  wear.append(figure,make('span','outfitIdea__items',items.join(' · ')))
+  wear.append(figure,make('span','outfitIdea__items',(aroundBox.checked?items.filter(name=>name!==wornItem(group).name):items).join(' · ')))
   wear.onclick=()=>{
+   // apply() keeps locked slots; the piece the ideas are built around stays the same way.
+   const locks=suggestionLocks.slice()
+   outfit.forEach((v,g)=>{suggestionLocks[g]=!!held(g)})
+   const wearing=ideaLook(outfit)
    apply(outfit)
+   locks.forEach((v,g)=>{suggestionLocks[g]=v})
+   trials=wearing.trials
+   draw()
    announce('Đã mặc bộ gợi ý.')
   }
   const keep=make('button','btn btn--quiet btn--icon outfitIdea__save')
@@ -472,12 +556,18 @@ function renderColors(){
  if(colorPanel.hidden)return
  syncFavorite()
  const slot=typeof selectedSlot==='number'?selectedSlot:0
- const signature=JSON.stringify([favorite.value,harmony,slot,suggestionLocks,selected,trials,settings,names,colors,itemMeta])
+ const signature=JSON.stringify([ideaView,aroundPiece,outfitCount,favorite.value,harmony,slot,suggestionLocks,selected,trials,settings,names,colors,itemMeta])
  if(signature===colorSignature)return
  colorSignature=signature
  const focused=colorPanel.contains(document.activeElement)?document.activeElement.dataset.key:null
- renderSlotIdeas(slot)
- renderOutfitIdeas()
+ const pieces=ideaView==='pieces'
+ for(const chip of viewBar.children)chip.setAttribute('aria-pressed',String(chip.dataset.view===ideaView))
+ for(const box of [ownedSection,slotSection,favoriteSection])box.hidden=!pieces
+ outfitSection.hidden=pieces
+ if(pieces){
+  renderOwnedIdeas(slot)
+  renderSlotIdeas(slot)
+ }else renderOutfitIdeas()
  if(focused){
   const again=colorPanel.querySelector('[data-key="'+focused+'"]')
   if(again&&again!==document.activeElement)again.focus({preventScroll:true})

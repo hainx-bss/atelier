@@ -293,7 +293,7 @@ function lookImage(outfit,height){
   sketch.small.height=Math.round(sketch.full.height*scale)
   sketch.small.getContext('2d').drawImage(sketch.full,0,0,sketch.small.width,sketch.small.height)
   lookImages.set(key,sketch.small.toDataURL())
-  if(lookImages.size>80)lookImages.delete(lookImages.keys().next().value)
+  if(lookImages.size>160)lookImages.delete(lookImages.keys().next().value)
  }
  return lookImages.get(key)
 }

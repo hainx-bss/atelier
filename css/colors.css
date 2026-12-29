@@ -10,11 +10,41 @@
 /* Room for the longest advice: three lines on a phone, two beside the mannequin. */
 #slotIdeasTitle + .ideas__hint { block-size: 3lh; overflow: hidden }
 
-/* Always two rows of four colours. */
+/* Owned pieces: one row that scrolls sideways, whatever the wardrobe holds. */
+#ownedIdeasTitle + .ideas__hint, #outfitIdeasTitle + .ideas__hint { block-size: 2lh; overflow: hidden }
+.ownedIdeas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--ds-space-96) + var(--ds-space-8));
+  grid-template-rows: calc(var(--ds-space-96) + var(--ds-space-40));
+  gap: var(--ds-space-8);
+  justify-content: start;
+  overflow-x: auto;
+  padding: var(--ds-space-4);
+}
+.ownedIdea {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2lh;
+  gap: var(--ds-space-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--ds-space-4);
+  border: var(--ds-border-width-1) solid var(--ds-color-border-separator);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-raised);
+  font: var(--ds-text-body-sm);
+  text-align: center;
+}
+.ownedIdea:hover { border-color: var(--ds-color-border-strong) }
+.ownedIdea[aria-pressed="true"] { border-color: var(--ds-color-border-focus); background: var(--ds-color-bg-accent-subtle) }
+.ownedIdea .product { width: 100%; height: 100%; min-height: 0; margin: 0 }
+.ownedIdea__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
+
+/* Always three rows of four colours. */
 .colorIdeas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, var(--ds-space-96));
+  grid-template-rows: repeat(3, var(--ds-space-96));
   gap: var(--ds-space-8);
 }
 .colorIdea {
@@ -53,11 +83,16 @@
 }
 .colorIdea__owned .icon { width: var(--ds-size-icon-sm); height: var(--ds-size-icon-sm) }
 
-/* Always six places: two by three on a phone, three by two on wider screens. */
+/* Cards of one size. The list is last in its view, so a shorter or longer one moves nothing. */
+.ideas__around { justify-self: start; max-width: 100% }
+.ideas__around span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ideas__more { justify-self: center }
 .outfitIdeas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, calc(var(--ds-space-96) * 2.5));
+  grid-auto-rows: calc(var(--ds-space-96) * 2.5);
+  align-content: start;
+  min-block-size: calc(var(--ds-space-96) * 5);
   gap: var(--ds-space-8);
 }
 .outfitIdeas > .empty { grid-column: 1 / -1 }
@@ -94,9 +129,15 @@
 }
 @media (min-width: 761px) {
   #slotIdeasTitle + .ideas__hint { block-size: 2lh }
-  .outfitIdeas { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, calc(var(--ds-space-96) * 2.5)) }
+  .outfitIdeas { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 }
-@media (min-width: 1100px) { #slotIdeasTitle + .ideas__hint { block-size: 1lh } }
+@media (min-width: 1100px) {
+  #slotIdeasTitle + .ideas__hint, #ownedIdeasTitle + .ideas__hint, #outfitIdeasTitle + .ideas__hint { block-size: 1lh }
+}
+/* Four columns are too narrow for the colour names here. */
+@media (max-width: 22.5em) {
+  .colorIdeas { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, var(--ds-space-96)) }
+}
 
 .favoriteColors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-4) }
 .favoriteColors__item {

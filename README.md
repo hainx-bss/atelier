@@ -31,9 +31,9 @@ Trong tủ: tim để đánh dấu yêu thích, nút ba chấm để sửa hoặ
 
 ## Gợi ý màu
 
-- Màu hợp với bộ này: màu cho ô đang chọn, lấy từ màu thật của kiểu đang mặc trong kho mẫu. Luôn hai hàng bốn màu, dấu móc áo là màu đã có trong tủ. Chạm để thử: màu được đánh dấu tại chỗ, lý do hiện ở dòng phía trên, phom và các món khác giữ nguyên.
-- Bộ gợi ý từ tủ của bạn: tối đa sáu bộ chỉ gồm đồ đã có, vẽ trên mannequin nhỏ. Chạm để mặc, nút đánh dấu để lưu. Bộ đang mặc vẫn ở nguyên chỗ và được đánh dấu.
-- Các khung có kích thước cố định: đổi món, đổi màu hay đổi kiểu phối không làm trang nhảy (kiểm trong work/colors-test.cjs).
+- Bộ đồ từ tủ: chọn một món (ví dụ áo khoác xanh) thì mọi bộ đều giữ món đó và ghép phần còn lại từ đồ trong tủ. Món đang thử từ kho mẫu cũng dùng được. Hiện 12 bộ, Xem thêm tới 60. Bỏ dấu Giữ để xem mọi bộ.
+- Từng món: các món trong tủ hợp với bộ đang mặc, hợp nhất đứng trước, rồi tới Màu nên thêm vào tủ (tối đa 12 màu của kiểu đang mặc, dấu móc áo là màu đã có).
+- Chạm vào gợi ý thì các gợi ý khác đứng yên, mục đang mặc được đánh dấu. Khung có kích thước cố định nên trang không nhảy (kiểm trong work/colors-test.cjs).
 - Kiểu phối (Tất cả, Trung tính, Cùng tông, Tương phản) và màu bạn thích. Màu gần màu bạn thích được xếp lên trước.
 
 ### Luật màu (suggestions.js, tính trên OKLCH)
