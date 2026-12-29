@@ -1,8 +1,13 @@
-// Runs every test script, three at a time, and prints the output of each. Usage: npm test.
+// Runs the test scripts, three at a time, and prints the output of each.
+// Usage: npm test, or npm test -- multi.cjs regress.cjs for some of them.
 const {spawn}=require('node:child_process')
 const path=require('node:path')
 // Longest first, so the short ones fill the gaps.
-const queue=['multi.cjs','regress.cjs','layers.cjs','colors-test.cjs','catalog-test.cjs','fit-test.cjs','test-textile.cjs','layers-draw.cjs']
+const all=['multi.cjs','regress.cjs','layers.cjs','colors-test.cjs','catalog-test.cjs','fit-test.cjs','test-textile.cjs','layers-draw.cjs']
+const asked=process.argv.slice(2)
+const unknown=asked.filter(name=>!all.includes(name))
+if(unknown.length)throw new Error('No such test: '+unknown.join(', '))
+const queue=asked.length?asked:all.slice()
 const results=[]
 function start(){
  const script=queue.shift()

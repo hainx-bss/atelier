@@ -7,7 +7,7 @@
 @media (max-width: 760px) { .ideas__harmony button { padding-inline: 0; font: var(--ds-text-label-md); letter-spacing: normal } }
 .ideas { display: grid; gap: var(--ds-space-8); min-width: 0 }
 .ideas__hint { color: var(--ds-color-text-secondary) }
-/* Room for the longest advice: three lines on a phone, two beside the mannequin. */
+/* Room for the longest advice: three lines on a phone, two beside the mannequin, also with wider system fonts. */
 #slotIdeasTitle + .ideas__hint { block-size: 3lh; overflow: hidden }
 
 /* Owned pieces: one row that scrolls sideways, whatever the wardrobe holds. */
@@ -130,9 +130,6 @@
 @media (min-width: 761px) {
   #slotIdeasTitle + .ideas__hint { block-size: 2lh }
   .outfitIdeas { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-}
-@media (min-width: 1100px) {
-  #slotIdeasTitle + .ideas__hint, #ownedIdeasTitle + .ideas__hint, #outfitIdeasTitle + .ideas__hint { block-size: 1lh }
 }
 /* Four columns are too narrow for the colour names here. */
 @media (max-width: 22.5em) {

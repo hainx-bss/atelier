@@ -1,5 +1,5 @@
 // The mid layer in the app: old saved data, ready layerings, taking it off, lock, buttons, saving, adding.
-const {assert,suite,state,canvas,run}=require('./lib.cjs')
+const {assert,suite,state,canvas,slow,run}=require('./lib.cjs')
 
 const slot=(page,g)=>page.locator('#worn > [data-group="'+g+'"]')
 const catalogMid=async page=>{
@@ -222,7 +222,7 @@ const checks=[
   assert(size<=20000,'combinations: '+size)
   const ms=await page.evaluate(()=>{const t=performance.now();showPanel('colors');return performance.now()-t})
   console.log('  colour panel, 12 pieces a slot: '+Math.round(ms)+' ms for '+size+' combinations')
-  assert(ms<400,'colour panel took '+ms+' ms')
+  assert(ms<400*slow,'colour panel took '+ms+' ms')
   const clash=await page.evaluate(()=>outfitIdeas().ideas.some(x=>itemMeta[0][x.outfit[0]].cut===3&&x.outfit[4]&&![2,5].includes(itemMeta[4][x.outfit[4]].cut)))
   assert.equal(clash,false,'outfit ideas')
   await page.evaluate(()=>{

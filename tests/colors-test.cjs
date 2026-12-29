@@ -1,5 +1,5 @@
 // Colour advice: harmony rules, reasons, trying a colour, locks, small wardrobes, whole outfits.
-const {assert,suite,state,canvas,run}=require('./lib.cjs')
+const {assert,suite,state,canvas,slow,run}=require('./lib.cjs')
 
 const openIdeas=page=>page.locator('#colorIdeas').click()
 const openPieces=async page=>{await openIdeas(page);await page.locator('[data-view=pieces]').click()}
@@ -238,7 +238,7 @@ async function bigWardrobe(page){
  await page.reload()
  const ms=await page.evaluate(()=>{const t=performance.now();colorIdeas.click();return performance.now()-t})
  console.log('  100 more pieces: opens in '+Math.round(ms)+' ms')
- assert.ok(ms<600,'took '+ms)
+ assert.ok(ms<600*slow,'took '+ms)
 }
 
 run(()=>suite('colors',[

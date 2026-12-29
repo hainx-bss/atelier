@@ -11,6 +11,9 @@ const url=pathToFileURL(path.join(site,'index.html')).href
 const shots=process.env.QA_DIR||path.join(os.tmpdir(),'phoi-qa')
 fs.mkdirSync(shots,{recursive:true})
 
+// GitHub's shared runners draw canvas without a graphics card; there the time limits only catch runaways.
+const slow=process.env.CI?10:1
+
 // Each check gets a fresh context (empty localStorage); one failure does not hide the others.
 async function suite(name,checks){
  const browser=await chromium.launch({channel:'chrome'})
@@ -51,4 +54,4 @@ function run(main){
  main().catch(e=>{console.error('FAIL',e);process.exitCode=1})
 }
 
-module.exports={assert,path,site,url,shots,suite,state,canvas,run,chromium}
+module.exports={slow,assert,path,site,url,shots,suite,state,canvas,run,chromium}
